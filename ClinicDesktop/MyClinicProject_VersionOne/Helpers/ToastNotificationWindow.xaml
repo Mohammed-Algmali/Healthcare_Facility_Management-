@@ -1,0 +1,31 @@
+﻿<Window x:Class="MyClinicProject_VersionOne.Helpers.ToastNotificationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        SizeToContent="WidthAndHeight"
+        FlowDirection="RightToLeft">
+
+    <!-- كبسولة الإشعار الداكنة المطابقة للتصميم -->
+    <Border Background="#0F172A"
+            CornerRadius="24"
+            Padding="20,12"
+            Margin="16">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="18" ShadowDepth="4" Opacity="0.35" Color="#000000"/>
+        </Border.Effect>
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <!-- النقطة المضيئة السماوية -->
+            <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#38BDF8" Margin="0,0,10,0"/>
+            <!-- نص الإشعار -->
+            <TextBlock x:Name="TxtMessage"
+                       Foreground="White"
+                       FontSize="13.5"
+                       FontWeight="Bold"
+                       VerticalAlignment="Center"/>
+        </StackPanel>
+    </Border>
+</Window>

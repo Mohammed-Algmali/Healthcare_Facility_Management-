@@ -5,162 +5,315 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.Laboratory"
         mc:Ignorable="d"
-        Title="CreateTestView" Height="450" Width="800"
+        Title="CreateTestView" Height="800" Width="800"
         Background="Transparent"
         WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"
         >
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-
-
-        <Grid Margin="5" >
+    <Border Margin="12"
+            Background="White"
+            BorderBrush="#E2E8F0"
+            BorderThickness="1"
+            CornerRadius="20"
+            Padding="24">
+        <Grid>
             <Grid.RowDefinitions>
-
                 <RowDefinition Height="Auto"/>
-                <!--شريط العنوان الرئيسي-->
-                <RowDefinition Height="120"/>
-                <!--بطاقه معلومات المريض-->
+                <!-- 1. الرأس -->
                 <RowDefinition Height="Auto"/>
-                <!--شريط التبويبات -->
+                <!-- 2. الخط الفاصل -->
                 <RowDefinition Height="*"/>
-                <!--شريط  البيانات الجدولية-->
+                <!-- 3. الأقسام + السلة -->
                 <RowDefinition Height="Auto"/>
-                <!-- ازرار حفظ الطلب و الحذف-->
+                <!-- 4. أزرار الإرسال -->
             </Grid.RowDefinitions>
 
-            <!-- 1. شريط العنوان الرئيسي -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
+            <!-- 1. الرأس -->
+            <Grid Grid.Row="0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <!-- الصورة -->
-                        <ColumnDefinition Width="*"/>
-                        <!-- العنوان والوصف -->
-                    </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="🧪 طلب فحوصات مخبرية للمريض"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="#0F172A"/>
+                    <TextBlock Text="{Binding VisitHeaderText}"
+                               FontSize="12"
+                               Foreground="#64748B"
+                               Margin="0,4,0,0"/>
+                </StackPanel>
 
+                <Button Grid.Column="1"
+                        Content="إغلاق"
+                        Command="{Binding CancelCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Padding="14,7"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="#475569"
+                        Background="#F1F5F9"
+                        BorderThickness="0"
+                        Cursor="Hand">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </Grid>
 
-                    <!-- صورة المستخدم -->
+            <!-- 2. خط فاصل -->
+            <Border Grid.Row="1" Height="1" Background="#F1F5F9" Margin="0,14,0,16"/>
 
-                    <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                   Width="42"
-                                   Height="42"
-                                   Margin="5"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Right"/>
+            <!-- 3. المحتوى: الأقسام القابلة للتوسيع يميناً + سلة المختارة يساراً -->
+            <Grid Grid.Row="2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.4*"/>
+                    <ColumnDefinition Width="16"/>
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
 
-                    <!-- العنوان والوصف -->
+                <!-- العمود الأيمن: البحث + الأقسام (Expander) -->
+                <Border Grid.Column="0" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                    <StackPanel Grid.Column="1"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center"
-                                Margin="10,0,0,0">
-
-                        <TextBlock Text="طلب تحليل جديد  "
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                    </StackPanel>
-
-                </Grid>
-            </Border>
-
-            <!--بطاقه معلومات المريض-->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-                <Grid >
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
-
-
-                    <!-- اسم المريض ورقم الملف -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" >
-                        <Border Width="40" Height="40" Background="#E2E8F0" CornerRadius="20" Margin="0,0,10,0">
-                            <TextBlock Text="👤" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"/>
+                        <!-- مربع البحث عن تحليل محدد -->
+                        <Border Grid.Row="0" Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Height="40" Margin="0,0,0,12">
+                            <Grid>
+                                <TextBox x:Name="TxtComponentSearch"
+                                         Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         VerticalContentAlignment="Center"
+                                         Padding="12,0"
+                                         FontSize="13"/>
+                                <TextBlock Text="ابحث عن تحليل محدد (مثل: FBS، HbA1c، كرياتينين، CBC)..."
+                                           Foreground="#94A3B8"
+                                           FontSize="12"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0"
+                                           IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=TxtComponentSearch}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
                         </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="أحمد محمد علي" FontWeight="Bold" FontSize="16" Foreground="#1E293B" />
-                            <TextBlock Text="رقم الملف: 100458" Foreground="#64748B" FontSize="12" />
+
+                        <!-- قائمة الأقسام القابلة للفتح والطي -->
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding FilteredGroups}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="White"
+                                                BorderBrush="#E2E8F0"
+                                                BorderThickness="1"
+                                                CornerRadius="12"
+                                                Margin="0,0,0,10"
+                                                Padding="10,6">
+                                            <Expander IsExpanded="{Binding IsExpanded, Mode=TwoWay}">
+                                                <Expander.Header>
+                                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="4,4">
+                                                        <Border Background="#E0F2FE" CornerRadius="6" Padding="7,2" Margin="0,0,8,0">
+                                                            <TextBlock Text="{Binding TestCode}" FontSize="11" FontWeight="Bold" Foreground="#0369A1"/>
+                                                        </Border>
+                                                        <TextBlock Text="{Binding TestName}" FontSize="13" FontWeight="Bold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                                    </StackPanel>
+                                                </Expander.Header>
+
+                                                <!-- التحاليل الفردية داخل القسم -->
+                                                <ItemsControl ItemsSource="{Binding Components}" Margin="4,8,4,4">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border Background="#F8FAFC"
+                                                                    BorderBrush="#E2E8F0"
+                                                                    BorderThickness="1"
+                                                                    CornerRadius="8"
+                                                                    Padding="10,8"
+                                                                    Margin="0,0,0,6">
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <CheckBox Grid.Column="0"
+                                                                              IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                                                              VerticalAlignment="Center"
+                                                                              Margin="0,0,10,0"
+                                                                              Cursor="Hand"/>
+
+                                                                    <TextBlock Grid.Column="1"
+                                                                               Text="{Binding ComponentName}"
+                                                                               FontSize="12"
+                                                                               FontWeight="SemiBold"
+                                                                               Foreground="#1E293B"
+                                                                               VerticalAlignment="Center"/>
+
+                                                                    <TextBlock Grid.Column="2"
+                                                                               Text="{Binding ComponentCode}"
+                                                                               FontSize="11"
+                                                                               FontWeight="Bold"
+                                                                               Foreground="#0284C7"
+                                                                               VerticalAlignment="Center"/>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Expander>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- العمود الأيسر: التحاليل المختارة + الملاحظات -->
+                <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock Text="🧾 التحاليل المختارة"
+                                       FontSize="14"
+                                       FontWeight="Bold"
+                                       Foreground="#0F172A"
+                                       VerticalAlignment="Center"/>
+                            <Border Background="#DCFCE7" CornerRadius="8" Padding="8,3" HorizontalAlignment="Right">
+                                <TextBlock Text="{Binding SelectedCountText}"
+                                           FontSize="11"
+                                           FontWeight="Bold"
+                                           Foreground="#15803D"/>
+                            </Border>
+                        </Grid>
+
+                        <ListBox Grid.Row="1"
+                                 ItemsSource="{Binding SelectedComponents}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemContainerStyle>
+                                <Style TargetType="ListBoxItem">
+                                    <Setter Property="Padding" Value="0"/>
+                                    <Setter Property="Margin" Value="0,0,0,8"/>
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                </Style>
+                            </ListBox.ItemContainerStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="White" BorderBrush="#BAE6FD" BorderThickness="1" CornerRadius="10" Padding="10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock Text="{Binding ComponentName}" FontSize="12" FontWeight="Bold" Foreground="#0F172A"/>
+                                                <TextBlock Text="{Binding ComponentCode}" FontSize="11" Foreground="#0284C7" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Button Grid.Column="1"
+                                                    Content="✕"
+                                                    Command="{Binding DataContext.RemoveComponentCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                                    CommandParameter="{Binding}"
+                                                    Width="28" Height="28"
+                                                    Background="#FEE2E2"
+                                                    Foreground="#DC2626"
+                                                    BorderThickness="0"
+                                                    FontWeight="Bold"
+                                                    Cursor="Hand">
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="CornerRadius" Value="6"/>
+                                                    </Style>
+                                                </Button.Resources>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+                            <TextBlock Text="ملاحظات الطبيب للمخبري"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="#334155"
+                                       Margin="0,0,0,6"/>
+                            <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Height="64">
+                                <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"
+                                         BorderThickness="0"
+                                         Background="Transparent"
+                                         TextWrapping="Wrap"
+                                         AcceptsReturn="True"
+                                         Padding="10,8"
+                                         FontSize="12"/>
+                            </Border>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
+                </Border>
+            </Grid>
 
-                    <!-- الجنس -->
-                    <HeaderedContentControl Grid.Column="1" Header="الجنس" Content="ذكر" Style="{StaticResource PatientMetaItemStyle}" />
+            <!-- 4. أزرار الإرسال والإلغاء -->
+            <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+                <Button Content="🚀 إرسال الطلب إلى المختبر"
+                        Command="{Binding SaveOrderCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="40"
+                        Padding="22,0"
+                        Background="#2563EB"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="13"
+                        FontWeight="Bold"
+                        Cursor="Hand"
+                        Margin="0,0,10,0">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="10"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
 
-                    <!-- العمر -->
-                    <HeaderedContentControl Grid.Column="2" Header="العمر" Content="45 سنة" Style="{StaticResource PatientMetaItemStyle}" />
-
-                    <!-- تاريخ الميلاد -->
-                    <HeaderedContentControl Grid.Column="3" Header="تاريخ الميلاد" Content="1980/05/12" Style="{StaticResource PatientMetaItemStyle}" />
-
-                </Grid>
-            </Border>
-
-            <!--شريط التبويبات -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-
-
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton Content="الكيمياء الحيوية" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="أمراض الدم" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="المناعه والسيرولوجيا" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="الهرمونات" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="تحليل البول" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="تحليل البراز" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="علم الانسجة " Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content=" اختبارات خاصة " Style="{StaticResource PatientTabButtonStyle}"/>
-                </StackPanel>
-
-            </Border>
-
-
-            <!-- البيانات التي سوف تطلع من خلال اختيار التبويب -->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
-
-            </Border>
-
-
-            <Border Grid.Row="4" 
-                Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight"
->
-                    <!-- زر الإلغاء -->
-
-                    <Button Style="{StaticResource ButtonExit}"
-                            x:Name="btnEditChronicDiseasesExit"
-                             />
-
-
-                    <!-- زر الحفظ تم تسميه كل مافي الواجهه -->
-
-                    <Button Style="{StaticResource ButtonSave}"
-                            x:Name="btnEditChronicDiseasesSave"
-                                 />
-                    <RadioButton Content="عرض تفاصيل الطلب" Style="{StaticResource ButtonShow}" />
-
-
-                </StackPanel>
-
-            </Border>
-
-
-
-
-
-
+                <Button Content="إلغاء"
+                        Command="{Binding CancelCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="40"
+                        Padding="20,0"
+                        Background="#F1F5F9"
+                        Foreground="#334155"
+                        BorderThickness="0"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Cursor="Hand">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="10"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
         </Grid>
-
-
     </Border>
 </Window>

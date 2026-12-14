@@ -12,15 +12,35 @@ global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResource
 global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources;
 global using MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.RoleAndPermissios;
 global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Notification;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.Notification;
 global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.OperationAudit;
+global using MyClinicProject_VersionOne.ViewModel.Dashboard;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Patients;
+global using MyClinicProject_VersionOne.View.PlatformAdmin.UserAndPermissions.RoleAndPermissios;
+
 global using MyClinicProject_VersionOne.Model.PlatformAdmin.UserAndPermissions.PlatformTeam;
 global using MyClinicProject_VersionOne.Model.PlatformAdmin.FacilitiesManagement.Facility;
 global using MyClinicProject_VersionOne.Model.HealthCareSystem.Notification;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.MedicalHistory;
 global using MyClinicProject_VersionOne.Model.PlatformAdmin.UserAndPermissions.RoleAndPermissios;
 global using MyClinicProject_VersionOne.Model.BaseModel;
 global using MyClinicProject_VersionOne.Model.HealthCareSystem.HumanResources;
-global using MyClinicProject_VersionOne.Model.HealthCareSystem.Shift;
-global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.HumanResources.Shift;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.Surgery;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Surgery;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Surgery;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.ChronicDiseases;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.ChronicDiseases;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.Shift;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.EmployShift;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Allergy;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.ChronicDiseases;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.Allergy;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.Patients;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.Patients;
 global using MyClinicProject_VersionOne.Model.PlatformAdmin.UserAndPermissions.FacilityManagers;
 global using MyClinicProject_VersionOne.Helpers;
 global using MyClinicProject_VersionOne.ViewModel.Sidebar;
@@ -31,7 +51,40 @@ global using MyClinicProject_VersionOne.Services;
 
 global using MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Job;
 global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.Job;
-global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.Shift;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Allergy;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Diagnosis;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.EmployeeShift;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription;
+
+
+global using MyClinicProject_VersionOne.ViewModel.PlatformAdmin.SubscriptionsAndFinance.Subscription;
+global using MyClinicProject_VersionOne.View.PlatformAdmin.SubscriptionsAndFinance.Subscription;
+global using MyClinicProject_VersionOne.ViewModel.PlatformAdmin.SubscriptionsAndFinance.SubscriptionAuditLog;
+
+global using MyClinicProject_VersionOne.Model.PlatformAdmin.SubscriptionsAndFinance;
+global using MyClinicProject_VersionOne.View.PlatformAdmin.UserAndPermissions.PlatformTeam;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Settings;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.Settings;
+
+
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.Appointment;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Appointment;
+
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.MedicalAdministration.Laboratory;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.Laboratory;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.Laboratory;
+
+
+global using MyClinicProject_VersionOne.ViewModel;
+global using MyClinicProject_VersionOne.Model.Enums;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Settings.Tabs;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.Settings.Tabs;
 
 
 

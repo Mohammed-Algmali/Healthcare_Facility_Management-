@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Diagnosis"
         mc:Ignorable="d"
         Title="CreateDiagnosisView" Height="500" Width="700"
-        Background="Transparent"
+         Background="Transparent"
         WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"
@@ -18,11 +18,13 @@
                 <RowDefinition Height="Auto"/>
                 <!--المحتوي-->
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="150"/>                   <!--الصف الثالث الذي يحتوي علي الملاحظات-->
+                <RowDefinition Height="150"/>
+                <!--الصف الثالث الذي يحتوي علي الملاحظات-->
 
-                <RowDefinition Height="Auto"/>                 <!--الصف الرابع والذي يحتوي على الازرار-->
+                <RowDefinition Height="Auto"/>
+                <!--الصف الرابع والذي يحتوي على الازرار-->
             </Grid.RowDefinitions>
-            
+
             <!--العنوان-->
             <Border Grid.Row="0"  Style="{StaticResource MainBorderStyle}"
                             >
@@ -70,12 +72,14 @@
             <Border  Grid.Row="1" Style="{StaticResource MainBorderStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>                 <!--الصف الاول والذي يحتوي علي اسم التشخيص و الرمز-->
-                        
-                        <RowDefinition Height="Auto"/>                 <!--الصف الثاني والذي يحتوي علي الحاله و النوع-->
-                                  
+                        <RowDefinition Height="Auto"/>
+                        <!--الصف الاول والذي يحتوي علي اسم التشخيص و الرمز-->
+
+                        <RowDefinition Height="Auto"/>
+                        <!--الصف الثاني والذي يحتوي علي الحاله و النوع-->
+
                     </Grid.RowDefinitions>
-                    
+
                     <!--الصف الاول والذي يحتوي علي اسم التشخيص و الرمز-->
                     <Grid Grid.Row="0" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
@@ -89,7 +93,7 @@
                             <TextBox Grid.Column="0" 
                                      Tag="اكتب اسم التشخيص  او ICD-10"
                                      x:Name="txtDiagnosisName" Style="{DynamicResource searchTextBoxStyle}"/>
-                            
+
                         </StackPanel>
 
                         <!--هذا ب يكون ثابت نفس Id-->
@@ -99,7 +103,7 @@
                         </StackPanel>
 
 
-                        
+
                     </Grid>
                     <!--الصف الثاني والذي يحتوي علي الحاله و النوع-->
                     <Grid Grid.Row="1" Margin="0,0,0,10" >
@@ -124,13 +128,13 @@
 
                     </Grid>
 
-                   
-                    
+
+
 
 
 
                 </Grid>
-              
+
             </Border>
             <!--الصف الثالث الذي يحتوي علي الملاحظات-->
             <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
@@ -173,6 +177,7 @@
 
 
         </Grid>
-        
+
     </Border>
 </Window>
+

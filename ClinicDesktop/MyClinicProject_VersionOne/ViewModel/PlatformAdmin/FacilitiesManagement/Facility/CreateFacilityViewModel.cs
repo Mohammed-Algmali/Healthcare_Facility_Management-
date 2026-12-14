@@ -1,435 +1,348 @@
-﻿using MyClinicProject_VersionOne.Model.Enums;
-using System;
-using System.Collections.ObjectModel;
-using System.Linq;
-using System.Threading.Tasks;
-using System.Windows;
+using MyClinicProject_VersionOne.Model.Enums;                      // استيراد تعداد أنواع المنشآت
+using System;                                                        // استيراد الأنواع الأساسية
+using System.Collections.ObjectModel;                                // استيراد المجموعات المراقبة للربط
+using System.Linq;                                                   // استيراد LINQ لتحويل التعداد لقائمة
+using System.Threading.Tasks;                                        // استيراد المهام غير المتزامنة
+using System.Windows;                                                // استيراد Window لاستخدامه في أمر الإغلاق
 
-namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.FacilitiesManagement.Facility
+namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.FacilitiesManagement.Facility // مساحة أسماء فيومودل المنشآت
 {
-    //هذا الكلاس المسؤول عن انشاء منشاه
-    // ============================================================
-    // CreateFacilityViewModel
-    //
-    // الـ ViewModel الخاص بصفحة إنشاء منشاه جديد.
-    //
-    // مسؤول عن:
-    // 1. الاحتفاظ ببيانات المنشاه الجديد.
-    // 2. توفير قائمة الانواع للواجهة.
-    // 3. 
-    // 4. استقبال أمر الحفظ من زر الحفظ.
-    // 5. استقبال أمر الإلغاء من زر الإلغاء.
-    //
-    // لاحقًا:
-    // سيتم ربط SaveCommand مع 
-    // لإرسال بيانات المنشاه إلى FastAPI.
-    // ============================================================
-    public class CreateFacilityViewModel : ViewModelBase
+    /// <summary>
+    /// الـ ViewModel الخاص بصفحة إنشاء منشأة طبية جديدة مع مديرها
+    /// </summary>
+    public class CreateFacilityViewModel : ViewModelBase             // وراثة ViewModelBase للتحقق والإشعارات
     {
-        // خدمة الأدوار المسؤولة عن التواصل مع FastAPI
-        private readonly FacilityService _facilityService;
+        private readonly FacilityService _facilityService;           // خدمة الاتصال بمسارات المنشآت في FastAPI
 
-        private bool _isLoading = false;
-        private string _statusMessage = string.Empty;
-        private bool _isSuccess = false;
+        /// <summary>
+        /// دالة استدعاء لإغلاق نافذة إضافة المنشأة مع إرجاع true عند نجاح الحفظ
+        /// </summary>
+        public Action? CloseWithSuccess { get; set; }                // دالة رد نداء لإغلاق النافذة
 
-        private string _facilityName = string.Empty;
-        private string _facilityLicenseNumber = string.Empty;
-        private FacilityTypes _selectedFacilityType;
-        private DateTime _facilityLicenseIssueDate;
-        private DateTime _facilityLicenseExpiryDate;
-        private string _facilityCode = String.Empty;
-        private string _facilityCountry = String.Empty;
-        private string _facilityCity = String.Empty;
-        private string _facilityPhone = String.Empty;
-        private string _facilityEmail = String.Empty;
-        private string _facilityAddress = String.Empty;
-        private string _facilityWebsiteUrl = String.Empty;
+        /// <summary>
+        /// يحفظ بيانات المنشأة الجديدة العائدة من السيرفر لإضافتها مباشرة إلى الجدول بدون إعادة تحميل
+        /// </summary>
+        public FacilityListModel? CreatedFacility { get; private set; } // كائن المنشأة المضافة للجدول
 
+        private bool _isLoading = false;                             // مؤشر التحميل أثناء الطلب
+        private string _statusMessage = string.Empty;                // رسالة الحالة النصية
+        private bool _isSuccess = false;                             // مؤشر نجاح العملية
 
+        private string _facilityName = string.Empty;                 // اسم المنشأة
+        private string _facilityLicenseNumber = string.Empty;        // رقم ترخيص المنشأة
+        private FacilityTypes _selectedFacilityType;                 // نوع المنشأة المختار
+        private DateTime _facilityLicenseIssueDate = DateTime.Today; // تاريخ إصدار الترخيص الافتراضي
+        private DateTime _facilityLicenseExpiryDate = DateTime.Today.AddYears(1); // تاريخ انتهاء الترخيص الافتراضي
+        private string _facilityCode = string.Empty;                 // كود المنشأة
+        private string _facilityCountry = "اليمن";                   // الدولة الافتراضية
+        private string _facilityCity = "صنعاء";                      // المدينة أو المحافظة الافتراضية
+        private string _facilityPhone = string.Empty;                // هاتف المنشأة
+        private string _facilityEmail = string.Empty;                // بريد المنشأة
+        private string _facilityAddress = string.Empty;              // عنوان المنشأة
+        private string _facilityWebsiteUrl = string.Empty;           // الموقع الإلكتروني للمنشأة
 
+        private string _managerFullName = string.Empty;              // الاسم الكامل لمدير المنشأة
+        private string _managerUsername = string.Empty;              // اسم المستخدم للمدير
+        private string _managerPhone = string.Empty;                 // رقم هاتف المدير
+        private string _managerEmail = string.Empty;                 // البريد الإلكتروني للمدير
+        private string _managerTemporaryPassword = string.Empty;     // كلمة المرور المؤقتة للمدير
 
-
-        // =========================================================================
-        // 2. بيانات مدير المنشأة الجديد (Facility Manager Fields) - 
-        // =========================================================================
-        private string _managerFullName = string.Empty;
-        private string _managerUsername = string.Empty;
-        private string _managerPhone = string.Empty;
-        private string _managerEmail = string.Empty;
-        private string _managerTemporaryPassword = string.Empty;
-        private int _selectedManagerRoleId = 1; // رقم معرّف دور مدير المنشأة افتراضياً
-
-        public string FacilityName
+        public string FacilityName                                   // خاصية اسم المنشأة
         {
-            get => _facilityName;
-            set
+            get => _facilityName;                                    // إرجاع الاسم الحالي
+            set                                                      // تعيين الاسم والتحقق منه
             {
-                _facilityName = value ?? string.Empty;
-                OnPropertyChanged();
-
-                //
-                // استدعاء دالة التحقق من اسم  بسطر واحد
-                ValidateProperty(nameof(FacilityName), Validations.ValidateTextField(_facilityName,"اسم المنشاه"));
-
-                // إعادة تقييم زر الحفظ
-              
+                _facilityName = value ?? string.Empty;               // حفظ القيمة بأمان
+                OnPropertyChanged();                                 // إشعار الواجهة بالتغيير
+                ValidateProperty(nameof(FacilityName), Validations.ValidateTextField(_facilityName, "اسم المنشاه")); // التحقق من صحة النص
             }
         }
 
-
-        public string FacilityLicenseNumber
+        public string FacilityLicenseNumber                          // خاصية رقم الترخيص
         {
-            get => _facilityLicenseNumber;
-            set
-            {
-                _facilityLicenseNumber = value ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(FacilityLicenseNumber), Validations.ValidateTextField(_facilityLicenseNumber, "اسم المنشاه"));
-            }
+            get => _facilityLicenseNumber;                           // إرجاع رقم الترخيص
+            set { _facilityLicenseNumber = value ?? string.Empty; OnPropertyChanged(); } // تحديث رقم الترخيص
         }
 
-
-        public FacilityTypes SelectedFacilityType
+        public FacilityTypes SelectedFacilityType                    // خاصية نوع المنشأة المختار
         {
-            get => _selectedFacilityType;//جلب القيمه الحاليه وعرضها في الواجهه
-
-            set
-            {  //فحص ما اذا كانت الخيار الجديد يتخلف عن الخيار القديم منع تكرار المعالجه
-                if (_selectedFacilityType != value)
+            get => _selectedFacilityType;                            // إرجاع النوع المختار
+            set                                                      // تحديث النوع عند التغيير
+            {
+                if (_selectedFacilityType != value)                  // منع التحديث المكرر
                 {
-                    _selectedFacilityType = value;  //تحديث القيمه في الذاكره بالقيمه الجديدة
-                    OnPropertyChanged(); //اطلاق جرس الانذار لاعلام الواجهه بالتحديث واعاده رسم الحقل فورا
+                    _selectedFacilityType = value;                   // حفظ النوع الجديد
+                    OnPropertyChanged();                             // إشعار الواجهة بالتحديث
                 }
-
             }
         }
 
-
-
-        public DateTime FacilityLicenseIssueDate
+        public DateTime FacilityLicenseIssueDate                     // خاصية تاريخ إصدار الترخيص
         {
-            get => _facilityLicenseIssueDate;
-
-            set
-            {
-                _facilityLicenseIssueDate = value;
-                OnPropertyChanged();
-            }
+            get => _facilityLicenseIssueDate;                        // إرجاع تاريخ الإصدار
+            set { _facilityLicenseIssueDate = value; OnPropertyChanged(); } // تحديث تاريخ الإصدار
         }
 
-        public DateTime FacilityLicenseExpiryDate
+        public DateTime FacilityLicenseExpiryDate                    // خاصية تاريخ انتهاء الترخيص
         {
-            get => _facilityLicenseExpiryDate;
-
-            set
-            {
-                _facilityLicenseExpiryDate = value;
-                OnPropertyChanged();
-            }
+            get => _facilityLicenseExpiryDate;                       // إرجاع تاريخ الانتهاء
+            set { _facilityLicenseExpiryDate = value; OnPropertyChanged(); } // تحديث تاريخ الانتهاء
         }
 
-        public string FacilityCode
+        public string FacilityCode                                   // خاصية كود المنشأة
         {
-            get => _facilityCode;
-            set
-            {
-                _facilityCode = value ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(FacilityCode), Validations.ValidateTextField(_facilityCode, "اسم المنشاه"));
-            }
+            get => _facilityCode;                                    // إرجاع الكود
+            set { _facilityCode = value ?? string.Empty; OnPropertyChanged(); } // تحديث الكود
         }
 
-        public string FacilityCountry
+        public string FacilityCountry                                // خاصية الدولة المختارة
         {
-            get => _facilityCountry;
-            set
-            {
-                _facilityCountry = value ?? string.Empty;
-                OnPropertyChanged();
-            }
+            get => _facilityCountry;                                 // إرجاع الدولة
+            set { _facilityCountry = value ?? string.Empty; OnPropertyChanged(); } // تحديث الدولة
         }
 
-        public string FacilityCity
+        public string FacilityCity                                   // خاصية المحافظة / المدينة المختارة
         {
-            get => _facilityCity;
-            set
-            {
-                _facilityCity = value ?? string.Empty;
-                OnPropertyChanged();
-            }
+            get => _facilityCity;                                    // إرجاع المدينة
+            set { _facilityCity = value ?? string.Empty; OnPropertyChanged(); } // تحديث المدينة
         }
 
-        public string FacilityPhone
+        public string FacilityPhone                                  // خاصية هاتف المنشأة
         {
-            get => _facilityPhone;
-            set
+            get => _facilityPhone;                                   // إرجاع الهاتف
+            set                                                      // تعيين الهاتف والتحقق منه
             {
-                _facilityPhone = value ?? string.Empty;
-                OnPropertyChanged();
-
-                ValidateProperty(nameof(FacilityPhone), Validations.ValidatePhone(_facilityPhone));
+                _facilityPhone = value ?? string.Empty;              // حفظ القيمة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(FacilityPhone), Validations.ValidatePhone(_facilityPhone)); // التحقق من رقم الهاتف
             }
         }
 
-
-        public string FacilityEmail
+        public string FacilityEmail                                  // خاصية بريد المنشأة
         {
-            get => _facilityEmail;
-            set
+            get => _facilityEmail;                                   // إرجاع البريد
+            set                                                      // تعيين البريد والتحقق منه
             {
-                _facilityEmail = value ?? string.Empty;
-                OnPropertyChanged();
-
-                ValidateProperty(nameof(FacilityEmail), Validations.ValidateEmail(_facilityEmail));
+                _facilityEmail = value ?? string.Empty;              // حفظ القيمة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(FacilityEmail), Validations.ValidateEmail(_facilityEmail)); // التحقق من صيغة البريد
             }
         }
 
-        public string FacilityAddress
+        public string FacilityAddress                                // خاصية عنوان المنشأة
         {
-            get => _facilityAddress;
-            set
-            {
-                _facilityAddress = value ?? string.Empty;
-                OnPropertyChanged();
-            }
+            get => _facilityAddress;                                 // إرجاع العنوان
+            set { _facilityAddress = value ?? string.Empty; OnPropertyChanged(); } // تحديث العنوان
         }
 
-        public string FacilityWebsiteUrl
+        public string FacilityWebsiteUrl                             // خاصية الموقع الإلكتروني
         {
-            get => _facilityWebsiteUrl;
-            set
-            {
-                _facilityWebsiteUrl = value ?? string.Empty;
-                OnPropertyChanged();
-            }
+            get => _facilityWebsiteUrl;                              // إرجاع الرابط
+            set { _facilityWebsiteUrl = value ?? string.Empty; OnPropertyChanged(); } // تحديث الرابط
         }
 
-
-
-        public string ManagerFullName
+        public string ManagerFullName                                // خاصية الاسم الكامل للمدير
         {
-            get => _managerFullName;
-            set
+            get => _managerFullName;                                 // إرجاع اسم المدير
+            set                                                      // تعيين الاسم والتحقق منه
             {
-                _managerFullName = value ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(ManagerFullName), Validations.ValidateFullName(_managerFullName));
-                
+                _managerFullName = value ?? string.Empty;            // حفظ القيمة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(ManagerFullName), Validations.ValidateFullName(_managerFullName)); // التحقق من الاسم الكامل
             }
         }
 
-        public string ManagerUsername
+        public string ManagerUsername                                // خاصية اسم المستخدم للمدير
         {
-            get => _managerUsername;
-            set
+            get => _managerUsername;                                 // إرجاع اسم المستخدم
+            set                                                      // تعيين اسم المستخدم والتحقق منه
             {
-                _managerUsername = value?.Trim().ToLower() ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(ManagerUsername), Validations.ValidateUsername(_managerUsername));
-               
+                _managerUsername = value?.Trim().ToLower() ?? string.Empty; // تنظيف وتحويل لحروف صغيرة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(ManagerUsername), Validations.ValidateUsername(_managerUsername)); // التحقق من اسم المستخدم
             }
         }
 
-        public string ManagerPhone
+        public string ManagerPhone                                   // خاصية هاتف المدير
         {
-            get => _managerPhone;
-            set
+            get => _managerPhone;                                    // إرجاع هاتف المدير
+            set                                                      // تعيين الهاتف والتحقق منه
             {
-                _managerPhone = value ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(ManagerPhone), Validations.ValidatePhone(_managerPhone));
-              
+                _managerPhone = value ?? string.Empty;               // حفظ القيمة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(ManagerPhone), Validations.ValidatePhone(_managerPhone)); // التحقق من رقم الهاتف
             }
         }
 
-        public string ManagerEmail
+        public string ManagerEmail                                   // خاصية بريد المدير
         {
-            get => _managerEmail;
-            set
+            get => _managerEmail;                                    // إرجاع بريد المدير
+            set                                                      // تعيين البريد والتحقق منه
             {
-                _managerEmail = value ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(ManagerEmail), Validations.ValidateEmail(_managerEmail));
-              
+                _managerEmail = value ?? string.Empty;               // حفظ القيمة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(ManagerEmail), Validations.ValidateEmail(_managerEmail)); // التحقق من البريد
             }
         }
 
-        public string ManagerTemporaryPassword
+        public string ManagerTemporaryPassword                       // خاصية كلمة المرور المؤقتة للمدير
         {
-            get => _managerTemporaryPassword;
-            set
+            get => _managerTemporaryPassword;                        // إرجاع كلمة المرور
+            set                                                      // تعيين كلمة المرور والتحقق منها
             {
-                _managerTemporaryPassword = value ?? string.Empty;
-                OnPropertyChanged();
-                ValidateProperty(nameof(ManagerTemporaryPassword), Validations.ValidatePassword(_managerTemporaryPassword));
-               
+                _managerTemporaryPassword = value ?? string.Empty;   // حفظ القيمة
+                OnPropertyChanged();                                 // إشعار الواجهة
+                ValidateProperty(nameof(ManagerTemporaryPassword), Validations.ValidatePassword(_managerTemporaryPassword)); // التحقق من قوة كلمة المرور
             }
         }
 
-        public int SelectedManagerRoleId
+        public bool IsLoading                                        // خاصية حالة التحميل
         {
-            get => _selectedManagerRoleId;
-            set
-            {
-                _selectedManagerRoleId = value;
-                OnPropertyChanged();
-            }
+            get => _isLoading;                                       // إرجاع حالة التحميل
+            set { _isLoading = value; OnPropertyChanged(); }         // تحديث حالة التحميل
         }
 
+        public string StatusMessage                                  // خاصية رسالة الحالة
+        {
+            get => _statusMessage;                                   // إرجاع رسالة الحالة
+            set { _statusMessage = value; OnPropertyChanged(); }     // تحديث رسالة الحالة
+        }
 
-        /// حالة التحميل: تكون true أثناء اتصال البرنامج بالسيرفر لتعطيل الزر
+        public bool IsSuccess                                        // خاصية نجاح العملية
+        {
+            get => _isSuccess;                                       // إرجاع حالة النجاح
+            set { _isSuccess = value; OnPropertyChanged(); }         // تحديث حالة النجاح
+        }
+
+        public RelayCommand SaveFacilityCommand { get; }             // أمر حفظ المنشأة
+        public RelayCommand CancelCommand { get; }                   // أمر إغلاق النافذة بدون حفظ
+
+        public ObservableCollection<FacilityTypes> FacilityType { get; set; } // قائمة أنواع المنشآت للـ ComboBox
+
+        public ObservableCollection<string> CountriesList { get; } = new() // قائمة الدول للـ ComboBox
+        {
+            "اليمن",
+            "السعودية",
+            "الإمارات",
+            "عُمان",
+            "الأردن",
+            "مصر" // أسماء الدول المتاحة
+        };
+
+        public ObservableCollection<string> CitiesList { get; } = new() // قائمة المحافظات للـ ComboBox
+        {
+            "صنعاء",
+            "عدن",
+            "تعز",
+            "إب",
+            "الحديدة",
+            "حضرموت",
+            "البيضاء",
+            "ذمار",
+            "مأرب" // المحافظات الرئيسية
+        };
+
+        /// <summary>
+        /// مشيد الـ ViewModel وتهيئة القوائم والأوامر
         /// </summary>
-        public bool IsLoading
+        public CreateFacilityViewModel()                             // دالة البناء
         {
-            get => _isLoading;
-            set
-            {
-                _isLoading = value;
-                OnPropertyChanged();
-                //SaveRoleCommand.RaiseCanExecuteChanged();
-            }
-        }
+            _facilityService = new FacilityService();                // تهيئة خدمة المنشآت
 
+            var enumValues = Enum.GetValues(typeof(FacilityTypes)).Cast<FacilityTypes>(); // جلب قيم أنواع المنشآت
+            FacilityType = new ObservableCollection<FacilityTypes>(enumValues); // تعبئة القائمة المنسدلة
+            SelectedFacilityType = FacilityType.FirstOrDefault();    // تحديد أول نوع افتراضياً
+            FacilityCountry = CountriesList.First();                 // تحديد الدولة الافتراضية
+            FacilityCity = CitiesList.First();                       // تحديد المحافظة الافتراضية
 
-        /// رسالة تنبيه نصية تظهر أسفل الزر (سواء بنجاح الحفظ أو نص الخطأ من السيرفر)
-        /// </summary>
-        public string StatusMessage
-        {
-            get => _statusMessage;
-            set
-            {
-                _statusMessage = value;
-                OnPropertyChanged();
-            }
-        }
-
-        public bool IsSuccess
-        {
-            get => _isSuccess;
-            set
-            {
-                _isSuccess = value;
-                OnPropertyChanged();
-            }
-        }
-
-
-        // 3. أوامر الأزرار (Commands)
-        // =========================================================================
-        public RelayCommand SaveFacilityCommand { get; }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-        //القائمه التي ستقرا منها ال ComboBox لتعرضها
-        public ObservableCollection<FacilityTypes> FacilityType { get; set; }
-
-
-        //المتغير الخاص لتخزين القيمه المحدده الحاليه في الذاكرة
-       
-
-        //الخاصيه الذكيه المربوطه ب العنصر المختار في ComboBox
-       
-
-        // داله البناء
-        public CreateFacilityViewModel()
-        {
-            _facilityService = new FacilityService();
-
-            //جلب جميه القيم المكتوبه داخل FacilityTypes 
-            //وتحويلها الي قائمه منسدله مدعومه برمجيا باستخدام داله Cast
-            var enumValues = Enum.GetValues(typeof(FacilityTypes)).Cast<FacilityTypes>();
-
-            //وضع القيم وتخزينها داخل الخاصيه FacilityType لكي تظهر فورا للمستخدم عند فتح القائمه
-            FacilityType = new ObservableCollection<FacilityTypes>(enumValues);
-
-             SaveFacilityCommand= new RelayCommand(
-                executeAsync: async (param) => await ExecuteSaveFacilityAsync(),
-                canExecute: (param) => CanSaveFacility()
+            SaveFacilityCommand = new RelayCommand(                  // ربط أمر الحفظ
+                executeAsync: async (param) => await ExecuteSaveFacilityAsync(), // تنفيذ الحفظ غير المتزامن
+                canExecute: (param) => CanSaveFacility()             // شرط تفعيل الزر
             );
-        }
-        private bool CanSaveFacility()
-        {
-            return !HasErrors &&
-                   !IsLoading &&
-                   !string.IsNullOrWhiteSpace(FacilityName) &&
-                   !string.IsNullOrWhiteSpace(FacilityPhone);
-        }
 
-
-
-        private async Task ExecuteSaveFacilityAsync()
-        {
-            StatusMessage = string.Empty;
-            IsLoading = true;
-
-            // تجهيز كائن الطلب مع تحويل المستوى لرقم صحيح
-            var registrationRequest = new FacilityRegistrationRequestModel
+            CancelCommand = new RelayCommand(param =>                // ربط أمر الإغلاق
             {
-                Facility = new CreateFacilityModel
+                if (param is Window win)                             // التحقق من تمرير النافذة
                 {
-                    FacilityName = this.FacilityName.Trim(),
-                    FacilityCode = this.FacilityCode.Trim(),
-                   // FacilityType = this.SelectedFacilityType,
-                    FacilityLicenseNumber = this.FacilityLicenseNumber,
-                    FacilityLicenseIssueDate = this.FacilityLicenseIssueDate,
-                    FacilityLicenseExpiryDate = this.FacilityLicenseExpiryDate,
-                    FacilityCountry = this.FacilityCountry.Trim(),
-                    FacilityCity = this.FacilityCity.Trim(),
-                    FacilityAddress = this.FacilityAddress.Trim(),
-                    FacilityPhone = this.FacilityPhone.Trim(),
-                    FacilityEmail = string.IsNullOrWhiteSpace(this.FacilityEmail) ? null : this.FacilityEmail.Trim(),
-                    FacilityWebsiteUrl = string.IsNullOrWhiteSpace(this.FacilityWebsiteUrl) ? null : this.FacilityWebsiteUrl.Trim()
+                    win.DialogResult = false;                        // إرجاع نتيجة الإلغاء
+                    win.Close();                                     // إغلاق النافذة فوراً
+                }
+            });
+        }
+
+        /// <summary>
+        /// شرط تفعيل زر الحفظ عند اكتمال الحقول الأساسية
+        /// </summary>
+        private bool CanSaveFacility()                               // التحقق من إمكانية الحفظ
+        {
+            return !HasErrors &&                                     // خلو الحقول من أخطاء التحقق
+                   !IsLoading &&                                     // عدم وجود عملية إرسال جارية
+                   !string.IsNullOrWhiteSpace(FacilityName) &&       // توفر اسم المنشأة
+                   !string.IsNullOrWhiteSpace(FacilityPhone);        // توفر هاتف المنشأة
+        }
+
+        /// <summary>
+        /// إرسال طلب تسجيل المنشأة والمدير للخادم ومعالجة النتيجة محلياً
+        /// </summary>
+        private async Task ExecuteSaveFacilityAsync()                // دالة تنفيذ الحفظ
+        {
+            StatusMessage = string.Empty;                            // تصفير رسالة الحالة
+            IsLoading = true;                                        // تفعيل مؤشر التحميل
+
+            var registrationRequest = new FacilityRegistrationRequestModel // تجهيز كائن الطلب المرسل
+            {
+                Facility = new CreateFacilityModel                   // تعبئة بيانات المنشأة
+                {
+                    FacilityName = this.FacilityName.Trim(),         // اسم المنشأة
+                    FacilityCode = this.FacilityCode.Trim(),         // كود المنشأة
+                    FacilityType = this.SelectedFacilityType.ToString(), // تحويل نوع المنشأة لنص
+                    FacilityLicenseNumber = this.FacilityLicenseNumber, // رقم الترخيص
+                    FacilityLicenseIssueDate = this.FacilityLicenseIssueDate, // تاريخ الإصدار
+                    FacilityLicenseExpiryDate = this.FacilityLicenseExpiryDate, // تاريخ الانتهاء
+                    FacilityCountry = this.FacilityCountry.Trim(),   // الدولة
+                    FacilityCity = this.FacilityCity.Trim(),         // المدينة
+                    FacilityAddress = this.FacilityAddress.Trim(),   // العنوان
+                    FacilityPhone = this.FacilityPhone.Trim(),       // الهاتف
+                    FacilityEmail = string.IsNullOrWhiteSpace(this.FacilityEmail) ? null : this.FacilityEmail.Trim(), // البريد الإلكتروني
+                    FacilityWebsiteUrl = string.IsNullOrWhiteSpace(this.FacilityWebsiteUrl) ? null : this.FacilityWebsiteUrl.Trim() // الموقع الإلكتروني
                 },
-                Manager = new FacilityManagerModel
+                Manager = new FacilityManagerModel                   // تعبئة بيانات مدير المنشأة
                 {
-                    UserFullName = this.ManagerFullName.Trim(),
-                    UserName = this.ManagerUsername.Trim(),
-                    UserPassword = this.ManagerTemporaryPassword,
-                    UserPhone = this.ManagerPhone.Trim(),
-                    UserEmail = this.ManagerEmail.Trim(),
-                    RoleId = this.SelectedManagerRoleId // رقم الدور المحدد
+                    UserFullName = this.ManagerFullName.Trim(),      // الاسم الكامل للمدير
+                    UserName = this.ManagerUsername.Trim(),          // اسم المستخدم
+                    UserPassword = this.ManagerTemporaryPassword,    // كلمة المرور المؤقتة
+                    UserPhone = this.ManagerPhone.Trim(),            // هاتف المدير
+                    UserEmail = this.ManagerEmail.Trim()             // بريد المدير
                 }
             };
 
-                // إرسال الطلب عبر خدمة الأدوار
-                var (success, data, error) = await _facilityService.CreateFacilityAsync(registrationRequest);
+            var (success, data, error) = await _facilityService.CreateFacilityAsync(registrationRequest); // إرسال الطلب للـ API
+            IsLoading = false;                                       // إيقاف مؤشر التحميل
 
-            IsLoading = false;
-
-            if (success && data != null)
+            if (success && data != null)                             // التحقق من نجاح التسجيل
             {
-                IsSuccess = true;
-                StatusMessage = $"تم إنشاء الدور ({data.FacilityName}) بنجاح في النظام برقم معرّف #{data.FacilityName}!";
+                IsSuccess = true;                                    // تفعيل مؤشر النجاح
+                StatusMessage = $"تم تسجيل المنشأة ({this.FacilityName}) بنجاح!"; // تحديث رسالة الحالة
 
-                MessageBox.Show($"تم حفظ الدور الوظيفي الجديد ({data.FacilityName}) بنجاح!",
-                                "نجاح العملية",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
+                CreatedFacility = new FacilityListModel              // تجهيز صف المنشأة للجدول بكل الأعمدة الظاهرة
+                {
+                    FacilityId = data.FacilityId,                    // رقم المنشأة
+                    FacilityName = this.FacilityName.Trim(),         // اسم المنشأة
+                    ManagerFullName = this.ManagerFullName.Trim(),   // اسم المدير المسؤول
+                    FacilityCity = this.FacilityCity.Trim(),         // المحافظة
+                    FacilityAddress = this.FacilityAddress.Trim(),   // العنوان
+                    FacilityStatus = "Active"                        // الحالة الافتراضية نشطة
+                };
 
-                // تفريغ الحقول بعد الحفظ الناجح
+                ToastNotificationWindow.ShowToast($"تم تسجيل المنشأة \"{this.FacilityName.Trim()}\" بنجاح"); // إظهار الإشعار الداكن العائم
+                CloseWithSuccess?.Invoke();                          // إغلاق نافذة الإضافة وإرجاع النتيجة للجدول
             }
-            else
+            else                                                     // في حال فشل التسجيل
             {
-                IsSuccess = false;
-                StatusMessage = error;
+                IsSuccess = false;                                   // تعيين حالة الفشل
+                StatusMessage = error;                               // حفظ نص الخطأ
+                ToastNotificationWindow.ShowToast(error, isError: true); // عرض الخطأ في الإشعار العائم
             }
         }
-
-
-
     }
 }

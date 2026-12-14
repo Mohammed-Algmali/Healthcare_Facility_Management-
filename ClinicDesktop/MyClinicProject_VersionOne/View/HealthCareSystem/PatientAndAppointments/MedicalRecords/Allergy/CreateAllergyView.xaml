@@ -18,11 +18,13 @@
                 <RowDefinition Height="Auto"/>
                 <!--المحتوي-->
                 <RowDefinition Height="*"/>
-                <RowDefinition Height="150"/>                   <!--الصف الثالث الذي يحتوي علي الملاحظات-->
+                <RowDefinition Height="150"/>
+                <!--الصف الثالث الذي يحتوي علي الملاحظات-->
 
-                <RowDefinition Height="Auto"/>                 <!--الصف الرابع والذي يحتوي على الازرار-->
+                <RowDefinition Height="Auto"/>
+                <!--الصف الرابع والذي يحتوي على الازرار-->
             </Grid.RowDefinitions>
-            
+
             <!--العنوان-->
             <Border Grid.Row="0"  Style="{StaticResource MainBorderStyle}"
                             >
@@ -70,17 +72,21 @@
             <Border  Grid.Row="1" Style="{StaticResource MainBorderStyle}">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>                 <!--الصف الاول والذي يحتوي علي اسم الحساسيه و الرمز-->
-                        
-                        <RowDefinition Height="Auto"/>                 <!--الصف الثاني والذي يحتوي علي الحاله و النوع-->
-                                  
+                        <RowDefinition Height="Auto"/>
+                        <!--الصف الاول والذي يحتوي علي اسم الحساسيه و الرمز-->
+
+                        <RowDefinition Height="Auto"/>
+                        <!--الصف الثاني والذي يحتوي علي الحاله و النوع-->
+
                     </Grid.RowDefinitions>
-                    
+
                     <!--الصف الاول والذي يحتوي علي اسم الحساسيه و الرمز-->
                     <Grid Grid.Row="0" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/> <!--العمود الاول الذي يحتوي على مربع البحث الخاص ب اسم الحساسيه-->
-                            <ColumnDefinition Width="*"/> <!--العمود الثاني الذي يحتوي على المرز الخاص ب الحساسيه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الاول الذي يحتوي على مربع البحث الخاص ب اسم الحساسيه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الثاني الذي يحتوي على المرز الخاص ب الحساسيه-->
                         </Grid.ColumnDefinitions>
 
                         <!--العمود الاول الذي يحتوي على مربع البحث الخاص ب اسم الحساسيه-->
@@ -89,7 +95,7 @@
                             <TextBox Grid.Column="0" 
                                      Tag="اكتب اسم الحساسيه او ICD-10"
                                      x:Name="txtAllergyName" Style="{DynamicResource searchTextBoxStyle}"/>
-                            
+
                         </StackPanel>
 
                         <!--العمود الثاني الذي يحتوي على الرمز الخاص ب الحساسيه بيكون نفس ثابت Id-->
@@ -99,13 +105,15 @@
                         </StackPanel>
 
 
-                        
+
                     </Grid>
                     <!--الصف الثاني والذي يحتوي علي الحاله و النوع-->
                     <Grid Grid.Row="1" Margin="0,0,0,10" >
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/> <!--العمود الاول الذي يحتوي على الحاله  الخاص ب  الحساسيه-->
-                            <ColumnDefinition Width="*"/> <!--العمود الثاني الذي يحتوي على النوع الخاص ب الحساسيه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الاول الذي يحتوي على الحاله  الخاص ب  الحساسيه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الثاني الذي يحتوي على النوع الخاص ب الحساسيه-->
                         </Grid.ColumnDefinitions>
 
                         <!--العمود الاول الذي يحتوي على الحاله  الخاص ب  الحساسيه-->
@@ -128,13 +136,13 @@
 
                     </Grid>
 
-                   
-                    
+
+
 
 
 
                 </Grid>
-              
+
             </Border>
             <!--الصف الثالث الذي يحتوي علي الملاحظات-->
             <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
@@ -177,6 +185,6 @@
 
 
         </Grid>
-        
+
     </Border>
 </Window>

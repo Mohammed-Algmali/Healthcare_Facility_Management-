@@ -1,4 +1,5 @@
-﻿using System;
+﻿using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.Laboratory;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,6 +23,7 @@ namespace MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration
         public CreateTestView()
         {
             InitializeComponent();
+            DataContext = new CreateLabOrderViewModel();
         }
     }
 }

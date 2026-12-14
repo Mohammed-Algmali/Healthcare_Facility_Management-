@@ -1,0 +1,259 @@
+﻿<Window x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Allergy.AddPatientAllergy"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Allergy"
+        mc:Ignorable="d"
+        Title="AddPatientAllergy" Height="500"
+        Width="700"
+        Background="Transparent"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft">
+
+    <Border Background="#FFB4D7FA"
+            CornerRadius="5">
+
+        <Grid>
+
+            <Grid.RowDefinitions>
+
+                <!-- العنوان -->
+                <RowDefinition Height="Auto"/>
+
+                <!-- بيانات الحساسية -->
+                <RowDefinition Height="*"/>
+
+                <!-- الملاحظات الطبية -->
+                <RowDefinition Height="110"/>
+
+                <!-- أزرار الحفظ والإلغاء -->
+                <RowDefinition Height="Auto"/>
+
+            </Grid.RowDefinitions>
+
+            <!-- القسم الأول: العنوان -->
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Width="42"
+                           Height="42"
+                           Margin="5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"/>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="إضافة حساسية للمريض"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+
+                        <TextBlock Text="قم بإدخال بيانات الحساسية الخاصة بالمريض"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+            <!-- القسم الثاني: بيانات الحساسية -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- الصف الأول: مسبب الحساسية والكود -->
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,10">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- اختيار مسبب الحساسية -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="مسبب الحساسية *"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox x:Name="txtAllergyName"
+                              IsEditable="True"
+                              IsTextSearchEnabled="True"
+                              IsTextSearchCaseSensitive="False"
+                              TextSearch.TextPath="AllergenName"
+                              StaysOpenOnEdit="True"
+                              ItemsSource="{Binding Allergies}"
+                              DisplayMemberPath="AllergenName"
+                              SelectedValuePath="AllergyCatalogId"
+                              SelectedValue="{Binding NewAllergy.AllergyCatalogId, Mode=TwoWay}"
+                              Style="{x:Null}"       
+                              />
+
+                        </StackPanel>
+
+                        <!-- كود الحساسية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="كود الحساسية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="txtAllergyCode"
+                                     IsReadOnly="True"
+                                     Text="{Binding SelectedItem.AllergyCode,
+                                             ElementName=txtAllergyName,
+                                             Mode=OneWay}"
+                                     Style="{StaticResource TextBoxStyle}"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+                    <!-- الصف الثاني: الخطورة وتاريخ التشخيص -->
+                    <Grid Grid.Row="1"
+                          Margin="0,0,0,10">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- درجة الخطورة -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="درجة الخطورة *"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <!-- عرض درجات الخطورة القادمة من السيرفر وربط الاختيار بالحساسية الجديدة -->
+                            <ComboBox x:Name="txtAllergySeverity"
+                              ItemsSource="{Binding SeverityOptions}"
+                              SelectedItem="{Binding NewAllergy.Severity, Mode=TwoWay}"
+                              Style="{StaticResource ModernComboBoxStyle}"/>
+
+                        </StackPanel>
+
+                        <!-- تاريخ التشخيص -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="تاريخ التشخيص"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <DatePicker x:Name="txtAllergyDiagnosedDate"
+                                Height="38"
+                                Language="en-GB"
+                                SelectedDateFormat="Short"
+                                SelectedDate="{Binding DiagnosedDate, Mode=TwoWay}"/>
+                        </StackPanel>
+
+                    </Grid>
+
+                    <!-- الصف الثالث: رد الفعل التحسسي -->
+                    <Grid Grid.Row="2"
+                          Margin="0,0,5,0">
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="رد الفعل التحسسي"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox Grid.Row="1"
+                                 x:Name="txtAllergyReaction"
+                                 Height="Auto"
+                                 MinHeight="45"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding NewAllergy.Reaction, UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True"
+                                 VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="8"
+                                 BorderBrush="#D1D5DB"
+                                 BorderThickness="1"/>
+
+                    </Grid>
+
+                </Grid>
+
+            </Border>
+
+            <!-- القسم الثالث: الملاحظات الطبية -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="📝 ملاحظات طبية إضافية"
+                               Style="{StaticResource CardHeaderStyle}"
+                               Margin="0,0,0,5"/>
+
+                    <TextBox Grid.Row="1"
+                             x:Name="txtAllergyNotes"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalContentAlignment="Top"
+                             VerticalScrollBarVisibility="Auto"
+                             Padding="8"
+                             BorderBrush="#D1D5DB"
+                             Text="{Binding NewAllergy.Notes, UpdateSourceTrigger=PropertyChanged}"
+                             BorderThickness="1"/>
+
+                </Grid>
+
+            </Border>
+
+            <!-- القسم الرابع: أزرار الحفظ والإلغاء -->
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <StackPanel Orientation="Horizontal"
+                            FlowDirection="LeftToRight">
+
+                    <!-- زر الإلغاء -->
+                    <Button x:Name="btnCreateAllergyExit"
+                            Style="{StaticResource ButtonExit}"/>
+
+                    <!-- زر الحفظ -->
+                    <Button x:Name="btnCreateAllergySave"
+                        Command="{Binding SaveCommand}"
+                        Style="{StaticResource ButtonSave}"/>
+
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
+    </Border>
+</Window>

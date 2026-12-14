@@ -8,169 +8,208 @@
               d:DesignHeight="450" d:DesignWidth="1000"
              FlowDirection="RightToLeft"
              Background="White">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>
-            <RowDefinition Height="Auto"/>
-        </Grid.RowDefinitions>
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <!-- 1. العنوان والنص التوضيحي -->
+                <RowDefinition Height="Auto"/>
+                <!-- 2. بطاقات الإحصائيات -->
+                <RowDefinition Height="Auto"/>
+                <!-- 3. شريط البحث والفلترة -->
+                <RowDefinition Height="Auto"/>
+                <!-- 4. جدول البيانات -->
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0"
-                        Orientation="Horizontal"
-                        >
+            <!-- 1. العنوان والنص التوضيحي -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- الصورة -->
+                        <ColumnDefinition Width="Auto"/>
+                        <!-- العنوان والوصف -->
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                <Image Source="/Styles/Images/user.png"
-                        Style="{StaticResource ImageHeaderStyle}"/>
-                <StackPanel Orientation="Vertical">
+                    <!-- صورة المستخدم -->
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
+                    <!-- العنوان والوصف -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="إدارة المستخدمين"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="عرض وإدارة جميع المستخدمين، فريق المنصة، ومدراء المنشآت"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-                    <TextBlock Text="ادارة فرق المنصه"
-                               Style="{StaticResource PrimaryTextTitleadd}"
-                    />
+            <!-- 2. بطاقات الإحصائيات -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="عرض وادارة جميع المستخدمين الموجودين في النظام" 
-                               Style="{StaticResource SecondaryTextTitlePage}"
-                    />
-                    
-                </StackPanel>
-            </StackPanel>
+                    <!-- البطاقة الأولى -->
+                    <HeaderedContentControl Grid.Column="0"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="إجمالي المستخدمين"
+                                            Content="{Binding TotalUsersCount, FallbackValue=0}"
+                                            Tag="👥"/>
 
-            <!-- ============================================================
-                     مربع البحث عن المستخدمين
+                    <!-- البطاقة الثانية -->
+                    <HeaderedContentControl Grid.Column="1"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="المستخدمون النشطون"
+                                            Content="{Binding ActiveUsersCount, FallbackValue=0}"
+                                            Tag="✅"/>
 
-                     Text:
-                     ربط النص الذي يكتبه المستخدم بالخاصية SearchText
-                     الموجودة داخل UserControllerViewModel.
+                    <!-- البطاقة الثالثة -->
+                    <HeaderedContentControl Grid.Column="2"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="مدراء المنشآت"
+                                            Content="{Binding FacilityManagersCount, FallbackValue=0}"
+                                            Tag="🏥"/>
 
-                     UpdateSourceTrigger=PropertyChanged:
-                     تحديث SearchText مباشرة مع كل حرف يتم كتابته،
-                     حتى نستطيع تنفيذ البحث بشكل مباشر لاحقًا.
-                     ============================================================ -->
+                    <!-- البطاقة الرابعة -->
+                    <HeaderedContentControl Grid.Column="3"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="فريق المنصة"
+                                            Content="{Binding PlatformTeamCount, FallbackValue=0}"
+                                            Tag="🛡️"/>
+                </Grid>
+            </Border>
 
-            <TextBox Grid.Column="1"
-                     Style="{DynamicResource searchTextBoxStyle}"
-                     Tag="ابحث باسم المستخدم او رقم الهاتف"
-                   />
+            <!-- 3. شريط البحث والفلترة -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
+                    <!-- مربع البحث بالاسم أو اسم الدخول أو الهاتف -->
+                    <TextBox Grid.Column="0"
+                             Margin="0,0,5,0"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Tag="ابحث بالاسم، اسم المستخدم، أو رقم الهاتف"/>
 
+                    <!-- فلتر تصنيف المستخدم (الكل / فريق المنصة / مدراء المنشآت) -->
+                    <ComboBox Grid.Column="1"
+                              Margin="0,0,5,0"
+                              ItemsSource="{Binding UserScopeFilters}"
+                              SelectedItem="{Binding SelectedScopeFilter}"
+                              Style="{StaticResource ModernComboBoxStyle}"/>
 
-                <RadioButton Grid.Column="2"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه مستخدم"
-                             x:Name="BtnPlatformTeamAddUser"
-                             Click="BtnPlatformTeamAddUser_Click"
-                />
+                    <!-- فلتر حالة الحساب -->
+                    <ComboBox Grid.Column="2"
+                              Margin="0,0,5,0"
+                              ItemsSource="{Binding StatusFilters}"
+                              SelectedItem="{Binding SelectedStatusFilter}"
+                              VerticalContentAlignment="Center"
+                              Style="{StaticResource ModernComboBoxStyle}"/>
 
-            
+                    <!-- زر إضافة مستخدم جديد -->
+                    <RadioButton Grid.Column="3"
+                                 Command="{Binding AddUserCommand}"
+                                 Style="{StaticResource ButtonADD}"
+                                 Content="إضافة مستخدم جديد"/>
+                </Grid>
+            </Border>
+
+            <!-- 4. جدول بيانات المستخدمين -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+                <DataGrid x:Name="dataGridUser"
+                          ItemsSource="{Binding UsersList}"
+                          SelectedItem="{Binding SelectedUser}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          AlternationCount="2">
+                    <DataGrid.Columns>
+                        <!-- 1. رقم المستخدم -->
+                        <DataGridTextColumn Header="رقم المستخدم"
+                                            Binding="{Binding UserId}"
+                                            Width="95"/>
+
+                        <!-- 2. المنشأة / الجهة -->
+                        <DataGridTextColumn Header="المنشأة / الجهة"
+                                            Binding="{Binding FacilityName, TargetNullValue='إدارة المنصة'}"
+                                            Width="150"/>
+
+                        <!-- 3. الصلاحية / الدور -->
+                        <DataGridTextColumn Header="الصلاحية"
+                                            Binding="{Binding RoleName}"
+                                            Width="115"/>
+
+                        <!-- 4. الاسم الكامل -->
+                        <DataGridTextColumn Header="الاسم الكامل"
+                                            Binding="{Binding FullName}"
+                                            Width="160"/>
+
+                        <!-- 5. اسم المستخدم -->
+                        <DataGridTextColumn Header="اسم المستخدم"
+                                            Binding="{Binding UserName}"
+                                            Width="120"/>
+
+                        <!-- 6. رقم الهاتف -->
+                        <DataGridTextColumn Header="رقم الهاتف"
+                                            Binding="{Binding UserPhone}"
+                                            Width="115"/>
+
+                        <!-- 7. البريد الإلكتروني -->
+                        <DataGridTextColumn Header="البريد الإلكتروني"
+                                            Binding="{Binding UserEmail}"
+                                            Width="*"/>
+
+                        <!-- 8. العنوان -->
+                        <DataGridTextColumn Header="العنوان"
+                                            Binding="{Binding UserAddress}"
+                                            Width="100"/>
+
+                        <!-- 9. الحالة -->
+                        <DataGridTextColumn Header="الحالة"
+                                            Binding="{Binding UserStatus}"
+                                            Width="85"/>
+
+                        <!-- 10. تاريخ الإنشاء -->
+                        <DataGridTextColumn Header="تاريخ الإنشاء"
+                                            Binding="{Binding UserCreatedAt, StringFormat=yyyy-MM-dd}"
+                                            Width="105"/>
+
+                        <!-- 11. الإجراءات -->
+                        <DataGridTemplateColumn Header="الإجراءات" Width="175">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="🔑 كلمة المرور"
+                                                Style="{StaticResource ViewBButtonStyle}"
+                                                Margin="0,0,5,0"
+                                                Command="{Binding DataContext.ResetPasswordCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"/>
+
+                                        <Button Content="تعديل"
+                                                Style="{StaticResource EditButtonStyle}"
+                                                Command="{Binding DataContext.EditUserCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
         </Grid>
-
-        <!-- ============================================================
-             DataGrid المستخدمين
-
-             ItemsSource:
-             مصدر البيانات المعروضة في الجدول.
-
-             SelectedItem:
-             المستخدم الذي قام المستخدم بتحديده من الجدول.
-
-             عند تحديد صف:
-             يتم وضع المستخدم المحدد داخل
-             UserControllerViewModel.SelectedUser
-             ============================================================ -->
-
-        <DataGrid Grid.Row="1"
-                  x:Name="dataGridUser"
-               
-                  ItemsSource="{Binding PlatformUsersList}"
-                  AutoGenerateColumns="False" >
-            <DataGrid.Columns >
-
-                <!-- رقم المستخدم -->
-                <DataGridTextColumn Header="رقم المستخدم" 
-                            Width="80"
-                            Binding="{Binding UserId}"/>
-
-                <!-- رقم الصلاحيه او سمهاء -->
-                <DataGridTextColumn Header="الصلاحيه"
-                            Width="70"
-                            Binding="{Binding RoleId}"/>
-
-                <!-- الاسم الكامل  -->
-                <DataGridTextColumn Header="الاسم الكامل" 
-                            Width="*"
-                            Binding="{Binding FullName}"/>
-
-                <!-- اسم المستخدم -->
-                <DataGridTextColumn Header="اسم المستخدم"
-                            Width="*"
-                            Binding="{Binding UserName}"/>
-
-                <!-- رقم الهاتف -->
-                <DataGridTextColumn Header="رقم الهاتف"
-                            Width="*"
-                            Binding="{Binding UserPhone}"/>
-
-                <!-- البريد الإلكتروني -->
-                <DataGridTextColumn Header="البريد الإلكتروني"
-                            Width="*"
-                            Binding="{Binding UserEmail}"/>
-
-                <DataGridTextColumn Header="العنوان" 
-                            Width="80"
-                            Binding="{Binding UserAddress}"/>
-
-
-                <!-- الحالة -->
-                <DataGridTextColumn Header="الحالة"
-                            Width="60"
-                            Binding="{Binding UserStatus}"/>
-
-
-
-                <!-- تاريخ الانشاء -->
-                <DataGridTextColumn Header="تاريخ الانشاء"
-                            Width="*"
-                            Binding="{Binding UserCreatedAt, StringFormat=yyyy-MM-dd}"/>
-
-                <!-- الإجراءات سنضيفها لاحقًا -->
-                <!-- ============================================================
-                     الإجراءات
-
-                     هذا العمود مخصص للأزرار التي سنتعامل من خلالها
-                     مع المستخدم المحدد.
-
-                     حاليًا سنضع زر "تعديل" فقط.
-                     وسنضيف لاحقًا:
-                     - تعديل
-                     - تعطيل
-                     - حذف
-                     ============================================================ -->
-                <DataGridTemplateColumn Header="الاجراءات" Width="*" >
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <StackPanel >
-                                <Button Content="✎"
-                                        Width="30"
-                                        Height="30"
-                                        BorderThickness="0"
-                                        Foreground="Blue"
-                                       x:Name="BtnEditUser"
-                                        Click="BtnEditUser_Click"
-                                        />
-
-                            </StackPanel>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-                                     
-
-
-            </DataGrid.Columns>
-        </DataGrid>
-    </Grid>
+    </Border>
 </UserControl>

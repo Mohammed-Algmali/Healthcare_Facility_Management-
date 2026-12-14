@@ -1,0 +1,97 @@
+﻿<Window x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen.CreateMedicineView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen"
+        mc:Ignorable="d"
+        Title="CreateMedicineView" Height="350" Width="600"
+         Background="Transparent"
+         WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        FlowDirection="RightToLeft">
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. العنوان -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                       Source="/Styles/Images/user.png"
+                       Style="{StaticResource ImageHeaderStyle}"/>
+
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="إضافة دواء جديد"
+                               Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="قم بإدخال بيانات الدواء الجديد في الدليل الدوائي للنظام"
+                               Style="{StaticResource SecondaryTextTitlePage}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 2. حقول بيانات الدواء -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- اسم الدواء -->
+                    <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                        <TextBlock Text="اسم الدواء *"
+                               Style="{StaticResource FiledLabelStyle}"/>
+                        <TextBox x:Name="txtMedicenlName"
+                             Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource TextBoxStyle}"/>
+                    </StackPanel>
+
+                    <!-- التركيز -->
+                    <StackPanel Grid.Column="1" Margin="0,0,5,0">
+                        <TextBlock Text="التركيز (مثل: 500mg)"
+                               Style="{StaticResource FiledLabelStyle}"/>
+                        <TextBox x:Name="txtFocsedName"
+                             Text="{Binding Strangth, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{StaticResource TextBoxStyle}"/>
+                    </StackPanel>
+
+                    <!-- الشكل الصيدلاني -->
+                    <StackPanel Grid.Column="2" Margin="0,0,5,0">
+                        <TextBlock Text="الشكل الصيدلاني"
+                               Style="{StaticResource FiledLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding DosageFormsList}"
+                              SelectedItem="{Binding DosageFrom}"
+                              Text="{Binding DosageFrom}"
+                              IsEditable="True"
+                             
+                              VerticalContentAlignment="Center"
+                              Style="{StaticResource ModernComboBoxStyle}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 3. أزرار العمليات -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                    <RadioButton Content="إلغاء"
+                             Command="{Binding ResetCommand}"
+                             Style="{StaticResource ButtonCancel}"/>
+                    <RadioButton Content="حفظ الدواء"
+                             Command="{Binding SaveMedicineCommand}"
+                             Style="{StaticResource ButtonADD}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

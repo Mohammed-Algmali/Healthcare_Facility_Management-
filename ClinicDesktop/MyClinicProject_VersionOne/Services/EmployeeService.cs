@@ -20,5 +20,23 @@ namespace MyClinicProject_VersionOne.Services
             return await SendGetRequestAsync<List<EmployeeListModel>>("/employees/");
         }
 
+
+        // 1. جلب التفاصيل الكاملة لفتح نافذة التعديل (يحتاج كل الحقول لتعبئة المربعات)
+        public async Task<(bool Success, EmployeeDetailResponseModel? Data, string ErrorMessage)> GetEmployeeByIdAsync(
+            int employeeId)
+        {
+            return await SendGetRequestAsync<EmployeeDetailResponseModel>($"/employees/{employeeId}");
+        }
+
+        // 2. إرسال التعديلات واستقبال EmployeeResponseModel كما تستخدمه في الإنشاء
+        public async Task<(bool Success, EmployeeResponseModel? Data, string ErrorMessage)> UpdateEmployeeAsync(
+            int employeeId,
+            EmployeeUpdateRequestModel model)
+        {
+            return await SendPutRequestAsync<EmployeeResponseModel, EmployeeUpdateRequestModel>(
+                $"/employees/{employeeId}",
+                model
+            );
+        }
     }
 }

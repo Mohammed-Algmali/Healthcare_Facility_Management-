@@ -13,6 +13,8 @@ namespace MyClinicProject_VersionOne.Model.Enums
 
     public enum FacilityTypes
     {
+
+        Platform,   // منصة الإدارة
         Hospital,   //مستشفى
         Clinic,    //عياده
         Center,    //مركز طبي

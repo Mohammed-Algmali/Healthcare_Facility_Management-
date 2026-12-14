@@ -1,6 +1,6 @@
 # system_core/base_repository.py
 from typing import Any, Dict, Generic, List, Optional, Type, TypeVar
-from sqlalchemy import select
+from sqlalchemy import select, or_, func, desc
 from sqlalchemy.orm import Session
 from app.core.database import Base
 from pydantic import BaseModel
@@ -137,7 +137,16 @@ class BaseRepository(Generic[ModelType]):
     # =========================================================================
   # 6. دالة تحديث البيانات في الذاكرة دون Commit
   # =========================================================================
-  
+  def apply_updates(self, db_obj: ModelType, schema_data: BaseModel) -> ModelType:
+        update_dict = (
+            schema_data.model_dump(exclude_unset=True)
+            if hasattr(schema_data, "model_dump")
+            else schema_data.dict(exclude_unset=True)
+        )
+        for field, value in update_dict.items():
+            if hasattr(db_obj, field):
+                setattr(db_obj, field, value)
+        return db_obj
 
 
   # =========================================================================
@@ -177,3 +186,85 @@ class BaseRepository(Generic[ModelType]):
   def flush(self):
         """تفريغ التغييرات إلى قاعدة البيانات وتوليد المعرفات الأولية بدون إنهاء المعاملة"""
         self.db.flush()
+
+
+   # =========================================================================
+  # 10. دالة البحث النصي الموحد (apply_text_search)
+  #
+  # • الوظيفة: إضافة شرط "يحتوي النص" على الأعمدة الممررة (ILIKE %term%) —
+  #   كانت الكتلة نفسها منسوخة ثلاث مرات (قائمة المرضى، المتاحون للربط،
+  #   قائمة الموظفين) بنفس أعمدة جدول Users.
+  # • النص الفارغ أو None = بلا فلترة (يعيد الاستعلام كما هو).
+  # • مثال عملي:
+  #     query = repo.apply_text_search(query, search,
+  #                                    User.UserFullName, User.Username,
+  #                                    User.UserPhone, User.UserEmail)
+  # =========================================================================
+  def apply_text_search(self, query, term, *columns):
+    term = (term or "").strip()
+    if not term:
+      return query
+      # لا نص بحث → لا شرط إضافي
+
+    like = f"%{term}%"
+    return query.filter(or_(*[column.ilike(like) for column in columns]))
+    # شرط واحد يجمع الأعمدة بـ OR — يكفي أن يطابق البحث أي عمود منها
+
+  # =========================================================================
+  # 11. دالة الصفحات الموحدة (paginate)
+  #
+  # • الوظيفة: عدّ النتائج الكلي ثم قطع الصفحة المطلوبة مع الترتيب التنازلي
+  #   — كانت البنية (count ثم order_by ثم offset/limit وإرجاع ثنائية)
+  #   منسوخة في مستودعي المرضى والموظفين.
+  # • تُرجع (العناصر, العدد الكلي) حتى تعرض الواجهة عداد النتائج.
+  # • مثال عملي:
+  #     items, total = repo.paginate(query, skip, limit, order_by=Plan.PlanId.desc())
+  # =========================================================================
+  def paginate(self, query, skip: int = 0, limit: int = 100, order_by=None):
+    total = query.count()
+    # العدد الكلي قبل القطع — لحساب عدد الصفحات في الواجهة
+
+    if order_by is not None:
+      query = query.order_by(order_by)
+      # الترتيب قبل القطع (إلزامي لاستقرار الصفحات بين الطلبات)
+
+    items = query.offset(skip).limit(limit).all()
+    return items, total
+
+  
+  def search_and_paginate(
+        self,
+        search_term: Optional[str] = None,
+        search_columns: Optional[list[Any]] = None,   # الأعمدة التي نبحث فيها بالنص (ILIKE)
+        filters: Optional[dict[Any, Any]] = None,     # فلاتر التطابق الدقيق (الحالة، النوع، المنشأة...)
+        order_by_col: Optional[Any] = None,           # عمود الترتيب التنازلي
+        skip: int = 0,
+        limit: int = 20
+    ):
+        """
+        دالة بحث وفلترة وترقيم موحدة صالحة لجميع جداول النظام
+        """
+        query = select(self.model)
+
+        # 1. البحث النصي المرن (ILIKE) في أي عدد من الأعمدة تحدده
+        if search_term and search_term.strip() and search_columns:
+            term = f"%{search_term.strip()}%"
+            query = query.where(or_(*[col.ilike(term) for col in search_columns]))
+
+        # 2. تطبيق الفلاتر الاختيارية تلقائياً (يتجاهل أي فلتر فارغ أو None)
+        if filters:
+            for col, value in filters.items():
+                if value is not None and value != "":
+                    query = query.where(col == value)
+
+        # 3. حساب العدد الإجمالي قبل تقطيع الصفحات
+        total_count = self.db.execute(
+            select(func.count()).select_from(query.subquery())
+        ).scalar() or 0
+
+        # 4. الترتيب والتقطيع (Pagination)
+        if order_by_col is not None:
+            query = query.order_by(desc(order_by_col))
+
+        items = self.db.execute(query.offset(skip).limit(limit)).scalars().all()
+        return items, total_count

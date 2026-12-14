@@ -14,14 +14,20 @@
     <Border  Background="#FFB4D7FA" CornerRadius="5">
         <Grid>
             <Grid.RowDefinitions>
-                
-                <RowDefinition Height="Auto"/>               <!--العنوان-->
-                 <RowDefinition Height="Auto"/>              <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
-             
-                <RowDefinition Height="Auto"/>              <!--الصف الثاني بيانات العمليه-->
-                 <RowDefinition Height="Auto"/>              <!--الصف الثالث تفاصيل الاجراء العمليه-->
-                <RowDefinition Height="Auto"/>              <!--الصف الثالث الذي يحتوي علي بيانات المنشاه والجراح -->
-                <RowDefinition Height="150"/>              <!--الصف الربع الذي يحتوي علي تفاصيل الاجرات-->
+
+                <RowDefinition Height="Auto"/>
+                <!--العنوان-->
+                <RowDefinition Height="Auto"/>
+                <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
+
+                <RowDefinition Height="Auto"/>
+                <!--الصف الثاني بيانات العمليه-->
+                <RowDefinition Height="Auto"/>
+                <!--الصف الثالث تفاصيل الاجراء العمليه-->
+                <RowDefinition Height="Auto"/>
+                <!--الصف الثالث الذي يحتوي علي بيانات المنشاه والجراح -->
+                <RowDefinition Height="150"/>
+                <!--الصف الربع الذي يحتوي علي تفاصيل الاجرات-->
 
                 <RowDefinition Height="Auto"/>
                 <!--الصف الرابع والذي يحتوي على الازرار-->
@@ -115,8 +121,10 @@
                     <TextBlock Text="📝 بيانات العمليه" Style="{StaticResource CardHeaderStyle}"/>
                     <Grid  Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>                           <!--العمود الاول الذي يحتوي على مربع البحث الخاص ب اسم العمليه-->
-                            <ColumnDefinition Width="*"/>                          <!--العمود الثاني الذي يحتوي على المرز الخاص ب العمليه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الاول الذي يحتوي على مربع البحث الخاص ب اسم العمليه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الثاني الذي يحتوي على المرز الخاص ب العمليه-->
                         </Grid.ColumnDefinitions>
 
                         <!--العمود الاول الذي يحتوي على مربع البحث الخاص ب اسم الحساسيه-->
@@ -146,19 +154,22 @@
                     <TextBlock Text="📝 تفاصيل الاجراء" Style="{StaticResource CardHeaderStyle}"/>
                     <Grid  Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>                           <!--العمود الاول الذي يحتوي على تاريخ اجراء  العمليه ومكان الجراحه في الجسم-->
-                            <ColumnDefinition Width="*"/>                           <!--العمود الثاني الذي يحتوي على سبب اجراء   العمليه-->
-                            <ColumnDefinition Width="*"/>                           <!--العمود الثالث الذي يحتوي على سبب اجراء   العمليه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الاول الذي يحتوي على تاريخ اجراء  العمليه ومكان الجراحه في الجسم-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الثاني الذي يحتوي على سبب اجراء   العمليه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الثالث الذي يحتوي على سبب اجراء   العمليه-->
 
                         </Grid.ColumnDefinitions>
 
                         <!--العمود الاول الذي يحتوي على تاريخ اجراء  العمليه ومكان الجراحه في الجسم-->
 
-                            <StackPanel Grid.Column="0" Margin="0,0,5,0" >
-                                <TextBlock Text="تاريخ اجراء العمليه*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   x:Name="txtSurgeyDate"  Text="E11.9" Style="{StaticResource TextBoxStyle}" />
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0" >
+                            <TextBlock Text="تاريخ اجراء العمليه*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox   x:Name="txtSurgeyDate"  Text="E11.9" Style="{StaticResource TextBoxStyle}" />
 
-                            </StackPanel>
+                        </StackPanel>
 
                         <!--العمود الثاني الذي يحتوي على مكان العمليه في الجسم-->
                         <StackPanel Grid.Column="1" Margin="0,0,5,0" >
@@ -171,8 +182,8 @@
                             <TextBlock Text="سبب اجراء العمليه*"  Style="{StaticResource FiledLabelStyle}"/>
                             <TextBox x:Name="txtSurgeyIndiction" MinHeight="60" Text="حقول الادخال و شريط البحث يجب اضافه مسافه للمؤشر"  Style="{StaticResource TextBoxStyle}"/>
                         </StackPanel>
-                        
-                       
+
+
 
 
 
@@ -187,15 +198,17 @@
                     <TextBlock Text="📝 بيانات المنشاه والجراح" Style="{StaticResource CardHeaderStyle}"/>
                     <Grid  Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>     <!--العمود الاول الذي يحتوي على   اسم المنشاه-->
-                            <ColumnDefinition Width="*"/>     <!--العمود الثاني الذي يحتوي على اسم الجراح -->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الاول الذي يحتوي على   اسم المنشاه-->
+                            <ColumnDefinition Width="*"/>
+                            <!--العمود الثاني الذي يحتوي على اسم الجراح -->
                         </Grid.ColumnDefinitions>
 
                         <!--العمود الاول الذي يحتوي على   اسم المنشاه-->
                         <StackPanel Grid.Column="0" Margin="0,0,5,0">
                             <TextBlock Text="اسم المستشفى*" Style="{StaticResource FiledLabelStyle}"/>
                             <TextBox x:Name="txtHospitalName" Text="مستشفى الجمالي" Style="{StaticResource TextBoxStyle}"/>
-                                        
+
 
                         </StackPanel>
                         <!--العمود الثاني الذي يحتوي على اسم الجراح -->

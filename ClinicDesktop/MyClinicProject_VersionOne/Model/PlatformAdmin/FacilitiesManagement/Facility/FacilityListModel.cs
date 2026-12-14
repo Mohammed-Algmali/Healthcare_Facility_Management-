@@ -1,4 +1,4 @@
-﻿
+﻿/*
 using System;
 
 using System.Text.Json.Serialization;
@@ -6,14 +6,14 @@ namespace MyClinicProject_VersionOne.Model.PlatformAdmin.FacilitiesManagement.Fa
 {
     public  class FacilityListModel
     {
-        /* [JsonPropertyName("FacilityId")]
+        *//* [JsonPropertyName("FacilityId")]
          public int FacilityId { get; set; } // المفتاح الأساسي المتولد في قاعدة البيانات
 
          [JsonPropertyName("IsActive")]
          public bool IsActive { get; set; } = true; // حالة المنشأة (مفعلة / موقوفة)
 
          [JsonPropertyName("CreatedAt")]
-         public DateTime? CreatedAt { get; set; } // تاريخ تسجيل المنشأة في النظام*/
+         public DateTime? CreatedAt { get; set; } // تاريخ تسجيل المنشأة في النظام*//*
 
 
 
@@ -43,3 +43,4 @@ namespace MyClinicProject_VersionOne.Model.PlatformAdmin.FacilitiesManagement.Fa
 
 
 
+*/

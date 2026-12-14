@@ -23,6 +23,25 @@ namespace MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointment
         public PatientListView()
         {
             InitializeComponent();
+            DataContext = new PatientListViewModel();
+        }
+
+        private void btnAddPatient_Click(object sender, RoutedEventArgs e)
+        {
+            PatientAdd view = new PatientAdd();
+            view.ShowDialog();
+
+        }
+        private void ViewMedicalRecord_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button button &&
+                button.DataContext is PatientListModel patient)
+            {
+                if (Window.GetWindow(this)?.DataContext is DashboardViewModel dashboard)
+                {
+                    dashboard.CurrentView = new MedicalRecordView(patient);
+                }
+            }
         }
     }
 }

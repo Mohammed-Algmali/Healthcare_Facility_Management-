@@ -1,6 +1,6 @@
-﻿
-
+﻿using System;
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Threading.Tasks;
 using System.Windows;
 
@@ -10,6 +10,16 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
     {
         // خدمة الاتصال بالسيرفر
         private readonly EmployeeService _employeeService;
+
+        /// <summary>
+        /// دالة استدعاء لإغلاق نافذة إضافة الموظف مع إرجاع true عند نجاح الحفظ
+        /// </summary>
+        public Action? CloseWithSuccess { get; set; }
+
+        /// <summary>
+        /// يحفظ بيانات الموظف الجديد العائد من السيرفر لإضافته مباشرة إلى الجدول بدون إعادة تحميل
+        /// </summary>
+        public EmployeeListModel? CreatedEmployee { get; private set; }
 
         // =========================================================================
         // 1. متغيرات الحالة العامة (Status & Loading)
@@ -27,7 +37,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
         private string _userEmail = string.Empty;
         private string _userPassword = string.Empty;
         private int _selectedRoleId = 1;
-        private string _birthDate = string.Empty;
+        private DateTime? _birthDate = new DateTime(1995, 1, 1);
         private string _userAddress = string.Empty;
 
         // =========================================================================
@@ -50,7 +60,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _userFullName = value ?? string.Empty;
                 OnPropertyChanged();
-              
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -62,7 +71,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _userName = value?.Trim().ToLower() ?? string.Empty;
                 OnPropertyChanged();
-               
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -74,7 +82,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _userPhone = value ?? string.Empty;
                 OnPropertyChanged();
-               
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -86,7 +93,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _userEmail = value ?? string.Empty;
                 OnPropertyChanged();
-               
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -98,7 +104,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _userPassword = value ?? string.Empty;
                 OnPropertyChanged();
-               
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -110,7 +115,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _selectedRoleId = value;
                 OnPropertyChanged();
-             
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -134,14 +138,13 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             }
         }
 
-        public string BirthDate
+        public DateTime? BirthDate
         {
             get => _birthDate;
             set
             {
-                _birthDate = value ?? string.Empty;
+                _birthDate = value;
                 OnPropertyChanged();
-              
                 SaveEmployeeCommand?.RaiseCanExecuteChanged();
             }
         }
@@ -195,7 +198,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             {
                 _emergencyContactPhone = value ?? string.Empty;
                 OnPropertyChanged();
-             
             }
         }
 
@@ -243,7 +245,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
         // =========================================================================
         // 5. القوائم المنسدلة والأوامر (Commands & Collections)
         // =========================================================================
-       // public ObservableCollection<RoleResponseModel> RolesList { get; set; } = new ObservableCollection<RoleResponseModel>();
+        // public ObservableCollection<RoleResponseModel> RolesList { get; set; } = new ObservableCollection<RoleResponseModel>();
 
         public RelayCommand SaveEmployeeCommand { get; }
 
@@ -266,7 +268,6 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             ResetFormCommand = new RelayCommand(
                 execute: (param) => ResetForm()
             );
-
 
             // أمر الإلغاء: يقوم بتفريغ الحقول وإغلاق النافذة الحالية
             CancelCommand = new RelayCommand((param) =>
@@ -316,7 +317,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
                     UserPassword = this.UserPassword,
                     RoleId = this.SelectedRoleId,
                     Gender = this.Gender,
-                    BirthDate = this.BirthDate,
+                    BirthDate = this.BirthDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) ?? string.Empty,
                     UserAdress = this.UserAddress.Trim()
                 },
 
@@ -341,27 +342,35 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
                 IsSuccess = true;
                 StatusMessage = $"تم تسجيل الموظف ({this.UserFullName}) بنجاح في النظام!";
 
+                // 1. حفظ بيانات الموظف الجديد للجدول قبل تفريغ الحقول
+                CreatedEmployee = new EmployeeListModel
+                {
+                    EmployeeId = data?.EmployeeId ?? 0, // تأكد من اسم خاصية رقم الموظف في data
+                    UserFullName = this.UserFullName.Trim(),
+                    Username = this.UserName.Trim(),
+                    // RoleName = RolesList?.FirstOrDefault(r => r.RoleId == this.SelectedRoleId)?.RoleName ?? "", // عدّل RolesList إذا كان اسمها Roles عندك
+                    Specialization = string.IsNullOrWhiteSpace(this.Specialization) ? null : this.Specialization.Trim(),
+                    MedicalLicenseNumber = this.MedicalLicenseNumber.Trim(),
+                    UserPhone = this.UserPhone.Trim(),
+                    UserEmail = this.UserEmail.Trim(),
+                    EmployeeStatus = "Active"
+                };
+
                 MessageBox.Show($"تم حفظ بيانات الموظف ({this.UserFullName}) بنجاح!",
                                 "نجاح العملية",
                                 MessageBoxButton.OK,
                                 MessageBoxImage.Information);
 
                 ResetForm();
-            }
-            else
-            {
-                IsSuccess = false;
-                StatusMessage = error;
+
+                // 2. إغلاق نافذة الإضافة وإرجاع true ليُضاف الصف للجدول فوراً
+                CloseWithSuccess?.Invoke();
             }
         }
 
         /// <summary>
         /// تفريغ الحقول وإعادة تعيين الأخطاء (نفس أسلوب المنشأة)
-        
         /// </summary>
-        
-
-
         public void ResetForm()
         {
             UserFullName = string.Empty;
@@ -371,7 +380,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources
             UserPassword = string.Empty;
             SelectedRoleId = 0;
             Gender = "ذكر";
-            BirthDate = string.Empty;
+            BirthDate = null;
             UserAddress = string.Empty;
 
             MedicalLicenseNumber = string.Empty;

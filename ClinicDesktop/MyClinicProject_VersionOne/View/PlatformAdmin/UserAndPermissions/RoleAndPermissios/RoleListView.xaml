@@ -7,15 +7,11 @@
              mc:Ignorable="d" 
             d:DesignHeight="600" d:DesignWidth="900"
                FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-
-
-        <Grid Margin="5" >
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="5">
             <Grid.RowDefinitions>
-
                 <!-- العنوان والنص التوضيحي -->
                 <RowDefinition Height="Auto"/>
-
                 <!-- بطاقات الإحصائيات -->
                 <RowDefinition Height="Auto"/>
                 <!-- شريط البحث والفلترة -->
@@ -25,168 +21,130 @@
             </Grid.RowDefinitions>
 
             <!-- 1. العنوان والنص التوضيحي -->
-            <!-- العنوان والوصف -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
-
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
                     </Grid.ColumnDefinitions>
-
-
-                    <!-- صورة المستخدم -->
 
                     <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                  Style="{StaticResource ImageHeaderStyle}"/>
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                               
-                                >
-
-
-                        <TextBlock Text=" ادارة جميع الادوار "
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock   Text="عرض وادارة جميع المواعيد  في النظام" 
-                                      Style="{StaticResource SecondaryTextTitlePage}"/>
-
-
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="إدارة جميع الأدوار"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="عرض وإدارة جميع الأدوار والصلاحيات في النظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
                     </StackPanel>
-
                 </Grid>
             </Border>
 
-            <!-- بطاقات الإحصائيات -->
+            <!-- 2. بطاقات الإحصائيات -->
             <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-
-
-                <Grid Grid.Row="1">
+                <Grid>
                     <Grid.ColumnDefinitions>
-                        <!--البطاقه الاولى-->
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثانيه-->
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثالث-->
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الرابعه-->
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!--البطاقه الاولى وهي تجريبي-->
-                    <Border  Grid.Column="0"   CornerRadius="8"   >
+                    <Border Grid.Column="0" CornerRadius="8">
                         <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="إجمالي الادوار" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
+                                                Header="إجمالي الأدوار"
+                                                Content="{Binding TotalRolesCount, FallbackValue=0}"
+                                                Tag="👥"/>
                     </Border>
 
-
-
-                    <!--البطاقه الثانيه-->
-                    <Border  Grid.Column="1"   CornerRadius="8"   >
+                    <Border Grid.Column="1" CornerRadius="8">
                         <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="الادوار النشطه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}" 
-                            Tag="👥" />
+                                                Header="الأدوار النشطة"
+                                                Content="{Binding ActiveRolesCount, FallbackValue=0}"
+                                                Tag="✅"/>
                     </Border>
 
-                    <!--البطاقه الثالثه-->
-                    <Border  Grid.Column="2"   CornerRadius="8"   >
+                    <Border Grid.Column="2" CornerRadius="8">
                         <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="االادوار الموقفه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-                    <!--البطاقه الرابعه-->
-                    <Border  Grid.Column="3"   CornerRadius="8"   >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="الادوار الملغاه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=3}"
-                            Tag="👥"/>
+                                                Header="الأدوار الموقفة"
+                                                Content="{Binding InactiveRolesCount, FallbackValue=0}"
+                                                Tag="⏸️"/>
                     </Border>
 
-
-
+                    <Border Grid.Column="3" CornerRadius="8">
+                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
+                                                Header="الأدوار الملغاة"
+                                                Content="{Binding CancelledRolesCount, FallbackValue=0}"
+                                                Tag="🚫"/>
+                    </Border>
                 </Grid>
-
             </Border>
 
-            <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
+            <!-- 3. شريط البحث والفلترة -->
             <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                    <TextBox Grid.Column="0"
+                             Margin="0,0,5,0"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Tag="ابحث باسم الدور أو الوصف..."/>
 
+                    <ComboBox Grid.Column="1"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              ItemsSource="{Binding LevelFilters}"
+                              SelectedItem="{Binding SelectedLevelFilter}"
+                              Margin="0,0,5,0"/>
 
+                    <ComboBox Grid.Column="2"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              ItemsSource="{Binding StatusFilters}"
+                              SelectedItem="{Binding SelectedStatusFilter}"
+                              Margin="0,0,5,0"/>
 
-                        <TextBox Grid.Column="0"  Margin="0,0,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                 />
-
-                        <ComboBox Grid.Column="1"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                            <ComboBoxItem Content="كل الادوار" />
-                        </ComboBox>
-
-                        <ComboBox Grid.Column="2"  Style="{StaticResource ModernComboBoxStyle}"  Margin="0,0,5,0">
-                            <ComboBoxItem Content="حاله الادوار"/>
-                        </ComboBox>
-
-
-
-
-                       
-                        <RadioButton Grid.Column="4"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه دور جديد" Checked="RadioButton_Checked"
-                             />
-
-
-                    </Grid>
-                </StackPanel>
+                    <RadioButton Grid.Column="3"
+                                 Style="{StaticResource ButtonADD}"
+                                 Content="إضافة دور جديد"
+                                 Command="{Binding OpenAddRoleCommand}"/>
+                </Grid>
             </Border>
 
-            <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
-
-                <DataGrid >
+            <!-- 4. جدول البيانات -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+                <DataGrid ItemsSource="{Binding RolesList}"
+                          SelectedItem="{Binding SelectedRole}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          AlternationCount="2">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Width="50"/>
-                        <DataGridTextColumn Header="اسم الدور" Width="2*"/>
-                        <DataGridTextColumn Header="اسم المستخدم" Width="2*"/>
-                        <DataGridTextColumn Header="المستوى" Width="1.5*"/>
-                        <DataGridTextColumn Header="الحاله" Width="1.5*"/>
-                        <DataGridTextColumn Header="الوصف" Width="120"/>
-                        <DataGridTextColumn Header="تاريخ الانشاء" Width="2*"/>
-                        <DataGridTextColumn Header="الإجراءات" Width="100"/>
+                        <DataGridTextColumn Header="#" Binding="{Binding RoleId}" Width="60"/>
+                        <DataGridTextColumn Header="اسم الدور" Binding="{Binding RoleName}" Width="1.5*"/>
+                        <DataGridTextColumn Header="المستوى" Binding="{Binding RoleLevel}" Width="90"/>
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding RoleStatus, TargetNullValue='Active'}" Width="100"/>
+                        <DataGridTextColumn Header="الوصف" Binding="{Binding RoleDescription}" Width="2*"/>
+                        <DataGridTextColumn Header="تاريخ الإنشاء" Binding="{Binding RoleCreatedAt, StringFormat=yyyy-MM-dd}" Width="120"/>
+
+                        <DataGridTemplateColumn Header="الإجراءات" Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="تعديل"
+                                            Style="{StaticResource EditButtonStyle}"
+                                            Command="{Binding DataContext.EditRoleCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
-
             </Border>
-
-
-
-
-
         </Grid>
-
-
     </Border>
 </UserControl>

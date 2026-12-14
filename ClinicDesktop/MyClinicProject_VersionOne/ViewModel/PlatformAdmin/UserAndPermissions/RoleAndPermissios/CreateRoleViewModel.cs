@@ -1,45 +1,47 @@
 ﻿
 
+using System;
 using System.Threading.Tasks;
 using System.Windows;
 
 namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.RoleAndPermissios
 {
-    public class CreateRoleViewModel:ViewModelBase
-    { 
-        // خدمة الأدوار المسؤولة عن التواصل مع FastAPI
-        private readonly RoleService _roleService;
+    public class CreateRoleViewModel : ViewModelBase
+    {
+        private readonly RoleService _roleService;                     // خدمة الأدوار المسؤولة عن التواصل مع FastAPI
 
-        // =========================================================================
-        // 1. المتغيرات الخاصة (Backing Fields)
-        // =========================================================================
-        private string _roleName = string.Empty;
-        private string _description = string.Empty;
-        private string _levelText ; // القيمة الافتراضية لأعلى صلاحية
-        private bool _isLoading = false;
-        private string _statusMessage = string.Empty;
-        private bool _isSuccess = false;
+        // =====================================================================
+        // 1. خصائص الربط مع RoleListViewModel للتحديث المحلي
+        // =====================================================================
+        public RoleListModel? CreatedRole { get; private set; } // حفظ الدور المنشأ من نوع RoleListModel    // حفظ الدور الجديد لإضافته للجدول محلياً دون طلب السيرفر
+        public Action? CloseWithSuccess { get; set; }                  // دالة تُستدعى لإغلاق النافذة وإرجاع DialogResult = true
 
-        // =========================================================================
-        // 2. الخصائص العامة المربوطة بالواجهة XAML
-        // =========================================================================
+        // =====================================================================
+        // 2. المتغيرات الخاصة (Backing Fields)
+        // =====================================================================
+        private string _roleName = string.Empty;                       // المتغير الداخلي لاسم الدور
+        private string _description = string.Empty;                    // المتغير الداخلي لوصف الدور
+        private string _levelText = "1";                               // المتغير الداخلي لمستوى الدور (الافتراضي 1)
+        private bool _isLoading = false;                               // مؤشر التحميل أثناء الاتصال بالسيرفر
+        private string _statusMessage = string.Empty;                  // نص رسالة الحالة الظاهرة في النافذة
+        private bool _isSuccess = false;                               // مؤشر نجاح العملية لتلوين الرسالة
+
+        // =====================================================================
+        // 3. الخصائص العامة المربوطة بالواجهة XAML
+        // =====================================================================
 
         /// <summary>
         /// خاصية اسم الدور الوظيفي (مثل: طبيب، ممرض، موظف استقبال)
         /// </summary>
         public string RoleName
         {
-            get => _roleName;
+            get => _roleName;                                          // إرجاع اسم الدور
             set
             {
-                _roleName = value ?? string.Empty;
-                OnPropertyChanged(); // إشعار الواجهة بتحديث القيمة
-
-                // استدعاء دالة التحقق من اسم الدور بسطر واحد
-                ValidateProperty(nameof(RoleName), Validations.ValidateTextField(_roleName,"اسم الدور"));
-
-                // إعادة تقييم زر الحفظ
-                SaveRoleCommand.RaiseCanExecuteChanged();
+                _roleName = value ?? string.Empty;                     // تعيين القيمة مع منع null
+                OnPropertyChanged();                                   // إشعار الواجهة بتحديث القيمة
+                ValidateProperty(nameof(RoleName), Validations.ValidateTextField(_roleName, "اسم الدور")); // التحقق من صحة اسم الدور
+                SaveRoleCommand.RaiseCanExecuteChanged();              // إعادة تقييم تفعيل زر الحفظ
             }
         }
 
@@ -48,16 +50,13 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         /// </summary>
         public string Description
         {
-            get => _description;
+            get => _description;                                       // إرجاع وصف الدور
             set
             {
-                _description = value ?? string.Empty;
-                OnPropertyChanged();
-
-                // التحقق من الوصف (اختياري)
-                ValidateProperty(nameof(Description), Validations.ValidateRoleDescription(_description, isRequired: false));
-
-                SaveRoleCommand.RaiseCanExecuteChanged();
+                _description = value ?? string.Empty;                  // تعيين الوصف مع منع null
+                OnPropertyChanged();                                   // إشعار الواجهة بالتغيير
+                ValidateProperty(nameof(Description), Validations.ValidateRoleDescription(_description, isRequired: false)); // التحقق الاختياري من الوصف
+                SaveRoleCommand.RaiseCanExecuteChanged();              // إعادة تقييم تفعيل زر الحفظ
             }
         }
 
@@ -66,16 +65,13 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         /// </summary>
         public string LevelText
         {
-            get => _levelText;
+            get => _levelText;                                         // إرجاع نص المستوى
             set
             {
-                _levelText = value ?? string.Empty;
-                OnPropertyChanged();
-
-                // التحقق من أن المستوى رقم صحيح بين 1 و 10
-                ValidateProperty(nameof(LevelText), Validations.ValidateRoleLevel(_levelText, min: 1, max: 10));
-
-                SaveRoleCommand.RaiseCanExecuteChanged();
+                _levelText = value ?? string.Empty;                    // تعيين نص المستوى
+                OnPropertyChanged();                                   // إشعار الواجهة بالتغيير
+                ValidateProperty(nameof(LevelText), Validations.ValidateRoleLevel(_levelText, min: 1, max: 10)); // التحقق أن المستوى بين 1 و 10
+                SaveRoleCommand.RaiseCanExecuteChanged();              // إعادة تقييم تفعيل زر الحفظ
             }
         }
 
@@ -84,26 +80,22 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         /// </summary>
         public bool IsLoading
         {
-            get => _isLoading;
+            get => _isLoading;                                         // إرجاع حالة التحميل
             set
             {
-                _isLoading = value;
-                OnPropertyChanged();
-                SaveRoleCommand.RaiseCanExecuteChanged();
+                _isLoading = value;                                    // تحديث حالة التحميل
+                OnPropertyChanged();                                   // إشعار الواجهة بالتغيير
+                SaveRoleCommand.RaiseCanExecuteChanged();              // تعطيل أو تفعيل زر الحفظ
             }
         }
 
         /// <summary>
-        /// رسالة تنبيه نصية تظهر أسفل الزر (سواء بنجاح الحفظ أو نص الخطأ من السيرفر)
+        /// رسالة تنبيه نصية تظهر أسفل الزر (بنجاح الحفظ أو نص الخطأ من السيرفر)
         /// </summary>
         public string StatusMessage
         {
-            get => _statusMessage;
-            set
-            {
-                _statusMessage = value;
-                OnPropertyChanged();
-            }
+            get => _statusMessage;                                     // إرجاع رسالة الحالة
+            set { _statusMessage = value; OnPropertyChanged(); }       // تحديث رسالة الحالة
         }
 
         /// <summary>
@@ -111,49 +103,39 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         /// </summary>
         public bool IsSuccess
         {
-            get => _isSuccess;
-            set
-            {
-                _isSuccess = value;
-                OnPropertyChanged();
-            }
+            get => _isSuccess;                                         // إرجاع حالة النجاح
+            set { _isSuccess = value; OnPropertyChanged(); }           // تحديث حالة النجاح
         }
 
-        // =========================================================================
-        // 3. أوامر الأزرار (Commands)
-        // =========================================================================
-        public RelayCommand SaveRoleCommand { get; }
-        public RelayCommand ResetFormCommand { get; }
+        // =====================================================================
+        // 4. أوامر الأزرار (Commands)
+        // =====================================================================
+        public RelayCommand SaveRoleCommand { get; }                   // أمر حفظ الدور الجديد
+        public RelayCommand ResetFormCommand { get; }                  // أمر تفريغ الحقول
 
-        // =========================================================================
-        // 4. دالة البناء (Constructor)
-        // =========================================================================
         public CreateRoleViewModel()
         {
-            _roleService = new RoleService();
+            _roleService = new RoleService();                          // تهيئة خدمة الأدوار
 
-            // تجهيز أمر الحفظ
             SaveRoleCommand = new RelayCommand(
-                executeAsync: async (param) => await ExecuteSaveRoleAsync(),
-                canExecute: (param) => CanSaveRole()
+                executeAsync: async (param) => await ExecuteSaveRoleAsync(), // تنفيذ الحفظ
+                canExecute: (param) => CanSaveRole()                   // شرط تفعيل زر الحفظ
             );
 
-            // أمر تفريغ الحقول لإدخال دور جديد
             ResetFormCommand = new RelayCommand(
-                execute: (param) => ResetForm()
+                execute: (param) => ResetForm()                        // تنفيذ تفريغ الحقول
             );
         }
 
         /// <summary>
-        /// شرط تفعيل زر الحفظ:
-        /// لا يمكن الضغط إلا إذا كانت الحقول خالية من الأخطاء والاسم والمستوى غير فارغين
+        /// شرط تفعيل زر الحفظ: الحقول خالية من الأخطاء والاسم والمستوى غير فارغين
         /// </summary>
         private bool CanSaveRole()
         {
-            return !HasErrors &&
-                   !IsLoading &&
-                   !string.IsNullOrWhiteSpace(RoleName)&&
-                   !string.IsNullOrWhiteSpace(LevelText);
+            return !HasErrors &&                                       // عدم وجود أخطاء تحقق
+                   !IsLoading &&                                       // عدم وجود عملية إرسال جارية
+                   !string.IsNullOrWhiteSpace(RoleName) &&             // اسم الدور غير فارغ
+                   !string.IsNullOrWhiteSpace(LevelText);              // مستوى الدور غير فارغ
         }
 
         /// <summary>
@@ -161,40 +143,38 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         /// </summary>
         private async Task ExecuteSaveRoleAsync()
         {
-            StatusMessage = string.Empty;
-            IsLoading = true;
+            StatusMessage = string.Empty;                              // تفريغ رسالة الحالة السابقة
+            IsLoading = true;                                          // تفعيل حالة التحميل
 
-            // تجهيز كائن الطلب مع تحويل المستوى لرقم صحيح
-            var newRole = new CreateRoleModel
+            var newRole = new CreateRoleModel                          // تجهيز كائن الطلب
             {
-                RoleName = this.RoleName.Trim(),
-                RoleDescription = string.IsNullOrWhiteSpace(this.Description) ? null : this.Description.Trim(),
-              
-                RoleLevel = int.TryParse(this.LevelText, out int lvl) ? lvl : 1
+                RoleName = this.RoleName.Trim(),                       // إزالة المسافات الزائدة من الاسم
+                RoleDescription = string.IsNullOrWhiteSpace(this.Description) ? null : this.Description.Trim(), // الوصف اختياري
+                RoleLevel = int.TryParse(this.LevelText, out int lvl) ? lvl : 1 // تحويل المستوى لرقم صحيح
             };
 
-            // إرسال الطلب عبر خدمة الأدوار
-            var (success, data, error) = await _roleService.CreateRoleAsync(newRole);
+            var (success, data, error) = await _roleService.CreateRoleAsync(newRole); // إرسال الطلب إلى FastAPI
 
-            IsLoading = false;
+            IsLoading = false;                                         // إيقاف حالة التحميل
 
-            if (success && data != null)
+            if (success && data != null)                               // إذا نجح الحفظ وعادت بيانات الدور من السيرفر
             {
-                IsSuccess = true;
-                StatusMessage = $"تم إنشاء الدور ({data.RoleName}) بنجاح في النظام برقم معرّف #{data.RoleId}!";
+                CreatedRole = data;                                    // حفظ الدور المنشأ لتمريره لجدول الأدوار
+                IsSuccess = true;                                      // تعيين حالة النجاح
+                StatusMessage = $"تم إنشاء الدور ({data.RoleName}) بنجاح في النظام برقم معرّف #{data.RoleId}!"; // رسالة النجاح
 
                 MessageBox.Show($"تم حفظ الدور الوظيفي الجديد ({data.RoleName}) بنجاح!",
                                 "نجاح العملية",
                                 MessageBoxButton.OK,
-                                MessageBoxImage.Information);
+                                MessageBoxImage.Information);          // عرض رسالة تأكيد
 
-                // تفريغ الحقول بعد الحفظ الناجح
-                ResetForm();
+                ResetForm();                                           // تفريغ الحقول
+                CloseWithSuccess?.Invoke();                            // إغلاق النافذة وإرجاع true للتحديث المحلي في الجدول
             }
             else
             {
-                IsSuccess = false;
-                StatusMessage = error;
+                IsSuccess = false;                                     // تعيين حالة الفشل
+                StatusMessage = error;                                 // عرض نص الخطأ القادم من السيرفر
             }
         }
 
@@ -203,12 +183,12 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         /// </summary>
         public void ResetForm()
         {
-            RoleName = string.Empty;
-            Description = string.Empty;
-            LevelText = "1";
-            ClearErrors(nameof(RoleName));
-            ClearErrors(nameof(Description));
-            ClearErrors(nameof(LevelText));
+            RoleName = string.Empty;                                   // تصفير اسم الدور
+            Description = string.Empty;                                // تصفير الوصف
+            LevelText = "1";                                           // إعادة المستوى للافتراضي
+            ClearErrors(nameof(RoleName));                             // مسح أخطاء الاسم
+            ClearErrors(nameof(Description));                          // مسح أخطاء الوصف
+            ClearErrors(nameof(LevelText));                            // مسح أخطاء المستوى
         }
     }
 }

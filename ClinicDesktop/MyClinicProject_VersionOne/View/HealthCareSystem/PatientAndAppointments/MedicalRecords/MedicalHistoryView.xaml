@@ -1,0 +1,145 @@
+﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.MedicalHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords"
+             mc:Ignorable="d" 
+          d:DesignHeight="450"
+             d:DesignWidth="900"
+             FlowDirection="RightToLeft">
+
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="5">
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- عنوان الواجهة -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Width="42"
+                           Height="42"
+                           Margin="5"
+                           VerticalAlignment="Center"/>
+
+                    <StackPanel Grid.Column="1"
+                                Margin="10,0,0,0"
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="التاريخ المرضي"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+
+                        <TextBlock Text="تحديث بيانات الملف الطبي للمريض المحدد"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- بيانات الملف الطبي -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <!-- فصيلة الدم -->
+                        <StackPanel Grid.Row="0" Grid.Column="0" Margin="5">
+                            <TextBlock Text="فصيلة الدم"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox ItemsSource="{Binding BloodGroups}"
+                                      SelectedItem="{Binding BloodGroup, Mode=TwoWay}"
+                                      FlowDirection="LeftToRight"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+
+                        <!-- حالة التدخين -->
+                        <StackPanel Grid.Row="0" Grid.Column="1" Margin="5">
+                            <TextBlock Text="حالة التدخين"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox ItemsSource="{Binding SmokingStatuses}"
+                                      SelectedItem="{Binding SmokingStatus, Mode=TwoWay}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                        </StackPanel>
+
+                        <!-- حالة الملف الطبي -->
+                        <StackPanel Grid.Row="0" Grid.Column="2" Margin="5">
+                            <TextBlock Text="حالة الملف الطبي"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox ItemsSource="{Binding MedicalFileStatuses}"
+                                      SelectedItem="{Binding Status, Mode=TwoWay}"
+                                      Style="{StaticResource ModernComboBoxStyle}">
+
+                                <!-- عرض الحالة بالعربي مع حفظ قيمتها الأصلية -->
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Text" Value="{Binding}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding}" Value="Active">
+                                                            <Setter Property="Text" Value="نشط"/>
+                                                        </DataTrigger>
+                                                        <DataTrigger Binding="{Binding}" Value="Archived">
+                                                            <Setter Property="Text" Value="مؤرشف"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- الملاحظات الطبية -->
+                        <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="5,10,5,5">
+                            <TextBlock Text="الملاحظات الطبية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     MaxLength="255"
+                                     MinHeight="75"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalContentAlignment="Top"
+                                     VerticalScrollBarVisibility="Auto"/>
+                        </StackPanel>
+
+                        <!-- حفظ التعديلات للمريض المحدد -->
+                        <Button Grid.Row="2"
+                                Grid.ColumnSpan="3"
+                                Margin="5,10,5,5"
+                                HorizontalAlignment="Right"
+                                Style="{StaticResource ButtonSave}"
+                                Command="{Binding SaveCommand}"/>
+                    </Grid>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

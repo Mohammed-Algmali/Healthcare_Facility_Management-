@@ -20,9 +20,41 @@ namespace MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointment
     /// </summary>
     public partial class MedicalRecordView : UserControl
     {
+        private PatientListModel? _patient;
         public MedicalRecordView()
         {
             InitializeComponent();
         }
+        public MedicalRecordView(PatientListModel patient)
+        {
+            InitializeComponent();
+            _patient = patient;
+            DataContext = patient;
+        }
+        private void Allergies_Click(object sender, RoutedEventArgs e)
+        {
+            MedicalContentPanel.Content =
+                new AllergiesView(_patient!.MedicalFileId);
+        }
+        private void Surgeries_Click(object sender, RoutedEventArgs e)
+        {
+            MedicalContentPanel.Content =
+                new PatientSurgeriesView(_patient!.MedicalFileId);
+        }
+        // عرض الأمراض المزمنة الخاصة بالمريض
+        private void ChronicDiseases_Click(object sender, RoutedEventArgs e)
+        {
+            MedicalContentPanel.Content =
+                new PatientChronicDiseasesView(_patient!.MedicalFileId);
+        }
+
+        // فتح نموذج التاريخ المرضي للمريض المحدد
+        private void MedicalHistory_Click(object sender, RoutedEventArgs e)
+        {
+
+            MedicalContentPanel.Content = new MedicalHistoryView(_patient!.MedicalFileId);
+
+        }
+
     }
 }

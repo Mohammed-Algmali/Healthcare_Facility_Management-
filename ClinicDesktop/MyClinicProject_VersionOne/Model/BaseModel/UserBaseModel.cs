@@ -51,7 +51,7 @@ namespace MyClinicProject_VersionOne.Model.BaseModel
         /// /////////UserAdress
         /// </summary>
         [JsonPropertyName("UserAddress")]
-        public string UserAdress { get; set; } = string.Empty;
+        public string UserAdress { get; set; } 
 
 
 

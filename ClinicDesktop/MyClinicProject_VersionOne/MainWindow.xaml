@@ -5,585 +5,326 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne"
         mc:Ignorable="d"
-        Title="MainWindow" Height="730" Width="800" FlowDirection="RightToLeft"
-        WindowStartupLocation="CenterScreen"
-        WindowStyle="None">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-        <Grid>
+        Title="MainWindow"
+        Width="780"
+        SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        NumberSubstitution.Substitution="European"
+        FlowDirection="RightToLeft">
 
-            <Grid.RowDefinitions>
+    <Border Margin="12"
+            Background="White"
+            BorderBrush="#E2E8F0"
+            BorderThickness="1"
+            CornerRadius="20"
+            Padding="24">
+        <StackPanel>
 
-                <!-- عنوان الصفحة -->
-                <RowDefinition Height="80"/>
+            <!-- 1. الرأس -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
 
-               
-                <RowDefinition Height="Auto"/> <!-- معلومات المنشاه -->
-                <RowDefinition Height="Auto"/> <!-- 3 - معلومات مدير المنشاه   -->
-                <RowDefinition Height="Auto"/> <!-- 3 - معلومات مدير المنشاه  -->
+                <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                    <TextBlock Text="🧾 إنشاء فاتورة جديدة للمريض"
+                               FontSize="19"
+                               FontWeight="Bold"
+                               Foreground="#0F172A"/>
+                    <TextBlock Text="ابحث عن المريض وأضف بنود الكشف أو الخدمات الطبية لإصدار الفاتورة"
+                               FontSize="12"
+                               Foreground="#64748B"
+                               Margin="0,3,0,0"/>
+                </StackPanel>
 
+                <Button Grid.Column="1"
+                        Content="إغلاق"
+                        Command="{Binding CancelCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Padding="14,7"
+                        FontSize="12"
+                        FontWeight="SemiBold"
+                        Foreground="#475569"
+                        Background="#F1F5F9"
+                        BorderThickness="0"
+                        Cursor="Hand">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="8"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </Grid>
 
-                <!-- الأزرار -->
-                <RowDefinition Height="Auto"/>
+            <Border Height="1" Background="#F1F5F9" Margin="0,14,0,16"/>
 
-            </Grid.RowDefinitions>
+            <!-- 2. البحث التلقائي عن المريض (Popup + ListBox) -->
+            <StackPanel Margin="0,0,0,14">
+                <TextBlock Text="المريض / رقم الملف الطبي *" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,6"/>
 
+                <Border x:Name="PatientSearchBorder"
+                        BorderBrush="#CBD5E1"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Background="White"
+                        Height="40">
+                    <Grid>
+                        <TextBox x:Name="PatientSearchBox"
+                                 Text="{Binding PatientSearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 VerticalContentAlignment="Center"
+                                 Padding="12,0"
+                                 FontSize="13"/>
+                        <TextBlock Text="ابحث باسم المريض، رقم الملف (MRN)، أو الهاتف..."
+                                   Foreground="#94A3B8"
+                                   FontSize="12"
+                                   VerticalAlignment="Center"
+                                   Margin="12,0"
+                                   IsHitTestVisible="False">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Text, ElementName=PatientSearchBox}" Value="">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
 
-            <!-- ========================================================= -->
-            <!--                  1 - عنوان الصفحة                         -->
-            <!-- ========================================================= -->
+                <Popup PlacementTarget="{Binding ElementName=PatientSearchBorder}"
+                       Placement="Bottom"
+                       Width="{Binding ActualWidth, ElementName=PatientSearchBorder}"
+                       IsOpen="{Binding IsPatientPopupOpen, Mode=TwoWay}"
+                       StaysOpen="False"
+                       AllowsTransparency="True">
+                    <Border Background="White"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Margin="0,4,0,0"
+                            MaxHeight="180">
+                        <ListBox ItemsSource="{Binding FilteredPatients}"
+                                 SelectedItem="{Binding SelectedPatient, Mode=TwoWay}"
+                                 BorderThickness="0"
+                                 Background="Transparent"
+                                 Padding="4">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" Margin="4,3">
+                                        <TextBlock Text="{Binding UserFullName}" FontWeight="Bold" Foreground="#0F172A"/>
+                                        <TextBlock Text=" — " Foreground="#94A3B8"/>
+                                        <TextBlock Text="{Binding RecordNum}" Foreground="#2563EB" FontWeight="SemiBold"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Border>
+                </Popup>
+            </StackPanel>
 
-
-            <Border CornerRadius="10"
-                    Style="{StaticResource MainBorderStyle}">
-                <Grid Grid.Row="0">
-
+            <!-- 3. شريط إضافة بند / خدمة طبية للفاتورة -->
+            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,0,0,14">
+                <Grid>
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
-                        <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
+                        <ColumnDefinition Width="2.2*"/>
                         <ColumnDefinition Width="*"/>
-
+                        <ColumnDefinition Width="0.7*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة المستخدم -->
-
-                    <Image Grid.Column="0"
-                       Source="/Styles/Images/user.png"
-                       Width="42"
-                       Height="42"
-                       Margin="5"
-                       VerticalAlignment="Center"
-                       HorizontalAlignment="Right"/>
-
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                        Orientation="Vertical"
-                        VerticalAlignment="Center"
-                        Margin="10,0,0,0">
-
-                        <TextBlock Text=" تسجيل منشاه طبيه جديدة"
-                           Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock Text="قم بادخال البيانات الاساسيه للمنشاة لتفعيل حسابه في النظام"
-                           Style="{StaticResource SecondaryTextTitlePage}"/>
-
+                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                        <TextBlock Text="الخدمة / البند *" FontSize="11" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
+                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Height="38">
+                            <TextBox Text="{Binding ItemDescription, UpdateSourceTrigger=PropertyChanged}"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     FontSize="12"/>
+                        </Border>
                     </StackPanel>
 
+                    <StackPanel Grid.Column="1" Margin="4,0">
+                        <TextBlock Text="السعر *" FontSize="11" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
+                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Height="38">
+                            <TextBox Text="{Binding ItemUnitPrice, UpdateSourceTrigger=PropertyChanged}"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     FontSize="12"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Margin="4,0">
+                        <TextBlock Text="الكمية" FontSize="11" FontWeight="SemiBold" Foreground="#475569" Margin="0,0,0,4"/>
+                        <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="8" Height="38">
+                            <TextBox Text="{Binding ItemQuantity, UpdateSourceTrigger=PropertyChanged}"
+                                     BorderThickness="0"
+                                     Background="Transparent"
+                                     VerticalContentAlignment="Center"
+                                     Padding="10,0"
+                                     FontSize="12"/>
+                        </Border>
+                    </StackPanel>
+
+                    <Button Grid.Column="3"
+                            Content="+ إدراج"
+                            Command="{Binding AddItemCommand}"
+                            Height="38"
+                            Padding="16,0"
+                            Margin="8,0,0,0"
+                            VerticalAlignment="Bottom"
+                            Background="#0F766E"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontSize="12"
+                            FontWeight="Bold"
+                            Cursor="Hand">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="8"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
                 </Grid>
-
             </Border>
 
-            <!-- ========================================================= -->
-            <!--                 2 - معلومات المنشاة                      -->
-            <!-- ========================================================= -->
-
-            <Border Grid.Row="1"
-               Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel>
-
-
-                    <!-- عنوان القسم -->
-
-                    <TextBlock Text="①  معلومات المنشاة"
-                           Style="{StaticResource CardHeaderStyle}"/>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الأول                                        -->
-                    <!-- الاسم الكامل - اسم المستخدم - كلمة المرور         -->
-                    <!-- ================================================= -->
-
-                    <Grid>
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- الاسم الكامل -->
-
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="اسم المنشاه *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityName"
-                                 Style="{StaticResource TextBoxStyle}"
-                               
-                                 />
-
-                        </StackPanel>
-
-
-
-                        <!-- اسم المستخدم -->
-
-                        <StackPanel Grid.Column="1"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="رمز المنشاء*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityCode"
-                                 Style="{StaticResource TextBoxStyle}"
-                               />
-
-                        </StackPanel>
-
-
-                        <!-- كلمة المرور -->
-
-                        <StackPanel Grid.Column="2"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="نوع المنشاء *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <ComboBox x:Name="cmbFacilityTypes"
-                                      ItemsSource="{Binding FacilityType}"
-                                      SelectedItem="{Binding SelectedFacilityType}"
-                              Style="{StaticResource ModernComboBoxStyle}"/>
-
-                        </StackPanel>
-
-
-
-
-                    </Grid>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثاني                                       -->
-                    <!-- العنوان - الإيميل - رقم الهاتف                    -->
-                    <!-- ================================================= -->
-
-                    <Grid Margin="0,10,0,0">
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- العنوان -->
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                
-
-                            <TextBlock Text="رقم ترخيص المنشاه*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityLicenseNumber"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-
-                        <!-- الإيميل -->
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                
-
-                            <TextBlock Text="تاريخ اصدار المنشاه*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityLicenseIssueDate"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-
-                        <!-- رقم الهاتف -->
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="تاريخ انتهاء الترخيص*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityLicenseExpiryDate"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-                    </Grid>
-
-
-
-
-
-
+            <!-- 4. جدول بنود الفاتورة المضافة -->
+            <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Margin="0,0,0,14" Height="165">
+                <DataGrid ItemsSource="{Binding InvoiceItems}"
+                          Height="160"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column"
+                          RowHeight="36"
+                          BorderThickness="0"
+                          Background="White"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#F1F5F9">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Height" Value="38"/>
+                            <Setter Property="Padding" Value="8,0"/>
+                            <Setter Property="Background" Value="#F8FAFC"/>
+                            <Setter Property="Foreground" Value="#334155"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="FontSize" Value="12"/>
+                            <Setter Property="VerticalContentAlignment" Value="Center"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="الخدمة / البند" Binding="{Binding Description}" Width="2*"/>
+                        <DataGridTextColumn Header="السعر" Binding="{Binding UnitPrice, StringFormat={}{0:N2}, ConverterCulture=en-US}" Width="95"/>
+                        <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity}" Width="65"/>
+                        <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat={}{0:N2}, ConverterCulture=en-US}" Width="100"/>
+                        <DataGridTemplateColumn Header="حذف" Width="60">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="✕"
+                                            Background="Transparent"
+                                            BorderThickness="0"
+                                            Foreground="#DC2626"
+                                            FontWeight="Bold"
+                                            Cursor="Hand"
+                                            Command="{Binding DataContext.RemoveItemCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- 5. الخصم والصافي والملاحظات -->
+            <Grid Margin="0,0,0,18">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.6*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                    <TextBlock Text="ملاحظات الفاتورة" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,5"/>
+                    <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Height="40">
+                        <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" Padding="10,0" FontSize="12"/>
+                    </Border>
                 </StackPanel>
 
-            </Border>
-
-
-
-            <!-- ========================================================= -->
-            <!-- 3 - معلومات مدير المنشاه   -->
-            <!-- ========================================================= -->
-            <Border Grid.Row="2"
-                Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel>
-
-
-                    <!-- عنوان القسم -->
-
-                    <TextBlock Text="①  الموقع و بيانات التواصل"
-                           Style="{StaticResource CardHeaderStyle}"/>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الأول                                        -->
-                    <!-- الاسم الكامل - اسم المستخدم - كلمة المرور         -->
-                    <!-- ================================================= -->
-
-                    <Grid>
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- الاسم الكامل -->
-
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0"
-                               >
-
-                            <TextBlock Text=" الدوله*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityCountry"
-                                 Style="{StaticResource TextBoxStyle}"
-                               
-                                 />
-
-                        </StackPanel>
-
-
-
-                        <!-- اسم المستخدم -->
-
-                        <StackPanel Grid.Column="1"
-                               Margin="0,0,5,0">
-
-                            <TextBlock Text="المحافظه/المدينه *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityCity"
-                                 Style="{StaticResource TextBoxStyle}"
-                               />
-
-                        </StackPanel>
-
-
-                        <!-- كلمة المرور -->
-
-                        <StackPanel Grid.Column="2"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="العنوان-التفصيلي *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityAddress"
-                                 Style="{StaticResource TextBoxStyle}"
-                               />
-
-                        </StackPanel>
-
-
-
-
-                    </Grid>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثاني                                       -->
-                    <!-- العنوان - الإيميل - رقم الهاتف                    -->
-                    <!-- ================================================= -->
-
-                    <Grid Margin="0,10,0,0">
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- العنوان -->
-
-                        <StackPanel Grid.Column="0"
-                               Margin="0,0,5,0">
-
-                            <TextBlock Text=" رقم الهاتف *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityPhone"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-
-                        <!-- الإيميل -->
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="  البريد الالكتروني*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityEmail"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-
-                        <!-- رقم الهاتف -->
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="الموقع الالكتروني *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityWebsiteUrl"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-                    </Grid>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثالث                                       -->
-                    <!-- العنوان -  المحافظه  - المديره                 -->
-                    <!-- ================================================= -->
-
-
-
-
+                <StackPanel Grid.Column="1" Margin="5,0">
+                    <TextBlock Text="الخصم" FontSize="12" FontWeight="SemiBold" Foreground="#334155" Margin="0,0,0,5"/>
+                    <Border Background="White" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Height="40">
+                        <TextBox Text="{Binding DiscountAmount, UpdateSourceTrigger=PropertyChanged}" BorderThickness="0" Background="Transparent" VerticalContentAlignment="Center" Padding="10,0" FontSize="13"/>
+                    </Border>
                 </StackPanel>
 
-            </Border>
-
-
-            <!-- ========================================================= -->
-            <!--                       4 - معلومات مدير المنشاه            -->
-            <!-- ========================================================= -->
-            <Border Grid.Row="3"
-               Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel>
-
-
-                    <!-- عنوان القسم -->
-
-                    <TextBlock Text="①  معلومات مدير المنشاه"
-                           Style="{StaticResource CardHeaderStyle}"/>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الأول                                        -->
-                    <!-- الاسم الكامل - اسم المستخدم - كلمة المرور         -->
-                    <!-- ================================================= -->
-
-                    <Grid>
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- الاسم الكامل -->
-
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            
-
-                            <TextBlock Text="اسم الكامل *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox 
-                                 Style="{StaticResource TextBoxStyle}" />
-
-
-
-                        </StackPanel>
-
-
-
-                        <!-- اسم المستخدم -->
-
-                        <StackPanel Grid.Column="1"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="اسم المستخدم*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox 
-                                 Style="{StaticResource TextBoxStyle}"
-                               />
-
-                        </StackPanel>
-
-
-                        <!-- كلمة المرور -->
-
-                        <StackPanel Grid.Column="2"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="رقم الهاتف*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox 
-                                 Style="{StaticResource TextBoxStyle}"
-                               />
-
-
-                        </StackPanel>
-
-
-
-
-                    </Grid>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثاني                                       -->
-                    <!-- العنوان - الإيميل - رقم الهاتف                    -->
-                    <!-- ================================================= -->
-
-                    <Grid Margin="0,10,0,0">
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- العنوان -->
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                               
-
-                            <TextBlock Text="البريد الالكتروني*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox 
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
-                        </StackPanel>
-
-
-                        <!-- الإيميل -->
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                               
-
-                            <TextBlock Text="كلمه المرور المؤقته*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <PasswordBox Style="{StaticResource PasswordBoxStyle}"/>
-
-                        </StackPanel>
-
-
-                        <!-- رقم الهاتف -->
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                
-
-                            <TextBlock Text="الدور*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox
-                            Style="{StaticResource ModernComboBoxStyle}"/>
-
-                        </StackPanel>
-
-                    </Grid>
-
-
-
-
-
-
-                </StackPanel>
-
-            </Border>
-
-
-
-            <!-- ========================================================= -->
-            <!--                       5 - الأزرار                          -->
-            <!-- ========================================================= -->
-
-            <Border Grid.Row="4" 
-                Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight"
->
-                    <!-- زر الإلغاء -->
-
-                    <Button Style="{StaticResource ButtonExit}"
-                            x:Name="btnCreateAllergyExit"
-                             />
-
-
-                    <!-- زر الحفظ تم تسميه كل مافي الواجهه -->
-
-                    <Button Style="{StaticResource ButtonSave}"
-                            x:Name="btnCreateAllergySave"
-                                 />
-
-
-                </StackPanel>
-
-            </Border>
-
-          
-
-
-
-        </Grid>
+                <Border Grid.Column="2" Background="#EFF6FF" BorderBrush="#BFDBFE" BorderThickness="1" CornerRadius="10" Padding="12,6" Margin="10,0,0,0" VerticalAlignment="Bottom" Height="58">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="الصافي المطلوب" FontSize="11" Foreground="#1E40AF"/>
+                        <TextBlock Text="{Binding TotalAmount, StringFormat={}{0:N2}, ConverterCulture=en-US, FallbackValue='0.00'}"
+                                   FlowDirection="LeftToRight"
+                                   HorizontalAlignment="Right"
+                                   FontSize="17"
+                                   FontWeight="ExtraBold"
+                                   Foreground="#1D4ED8"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- 6. أزرار الحفظ والإلغاء -->
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Content="💾 حفظ وإصدار الفاتورة"
+                        Command="{Binding SaveInvoiceCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="40"
+                        Padding="22,0"
+                        Background="#2563EB"
+                        Foreground="White"
+                        BorderThickness="0"
+                        FontSize="13"
+                        FontWeight="Bold"
+                        Cursor="Hand"
+                        Margin="0,0,10,0">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="10"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+
+                <Button Content="إلغاء"
+                        Command="{Binding CancelCommand}"
+                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                        Height="40"
+                        Padding="20,0"
+                        Background="#F1F5F9"
+                        Foreground="#334155"
+                        BorderThickness="0"
+                        FontSize="13"
+                        FontWeight="SemiBold"
+                        Cursor="Hand">
+                    <Button.Resources>
+                        <Style TargetType="Border">
+                            <Setter Property="CornerRadius" Value="10"/>
+                        </Style>
+                    </Button.Resources>
+                </Button>
+            </StackPanel>
+
+        </StackPanel>
     </Border>
 </Window>

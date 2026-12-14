@@ -4,6 +4,8 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
+using System.Collections.Generic;
+using System.Text.Json.Serialization;
 
 namespace MyClinicProject_VersionOne.Services
 {
@@ -13,7 +15,14 @@ namespace MyClinicProject_VersionOne.Services
         protected readonly HttpClient _client = ApiClient.Instance.Client;
 
         //
-        private readonly JsonSerializerOptions _jsonOption = new() { PropertyNameCaseInsensitive = true };
+        /// <summary>
+        /// إعدادات تحويل JSON القياسية: تجاهل حالة الأحرف والسماح بقراءة الأرقام العشرية المرسلة كنصوص من FastAPI.
+        /// </summary>
+        private readonly JsonSerializerOptions _jsonOption = new()
+        {
+            PropertyNameCaseInsensitive = true,                              // تجاهل اختلاف حالة الأحرف بين C# و JSON
+            NumberHandling = JsonNumberHandling.AllowReadingFromString       // السماح بتحويل القيم النصية (مثل "120.00") إلى Decimal
+        };
 
 
         protected async Task<(bool Success,T? Data, string ErrorMessage)> SendPostRequestAsync<T,TRequest>(string endpoint,TRequest payload)
@@ -152,7 +161,63 @@ namespace MyClinicProject_VersionOne.Services
             }
         }
 
+
+
+
+
+
+        /// <summary>
+        /// دالة بحث وفلترة وترقيم موحدة لجميع السيرفسات التي ترث من BaseService
+        /// </summary>
+        /// <typeparam name="TItem">نوع موديل العنصر الواحد في النتائج (مثل SurgeryCatalogModel أو FacilityListModel)</typeparam>
+        /// <param name="baseEndpoint">المسار الأساسي في الـ API بدون معاملات (مثل: /medical-records/search)</param>
+        /// <param name="filters">قاموس الفلاتر الاختيارية (اسم المعامل وقيمته) ويتم تجاهل الفارغ منها تلقائياً</param>
+        /// <param name="page">رقم الصفحة المطلوبة (يبدأ من 1)</param>
+        /// <param name="pageSize">عدد السجلات في كل صفحة</param>
+        /// <returns>نتيجة الطلب مع كائن الترقيم PagedResponseModel الذي يحتوي على Total و Data</returns>
+        protected async Task<(bool Success, PagedResponseModel<TItem>? Data, string ErrorMessage)> SearchPagedAsync<TItem>(
+            string baseEndpoint,
+            Dictionary<string, string?>? filters = null,
+            int page = 1,
+            int pageSize = 20)
+        {
+            // 1. تهيئة قائمة معاملات الرابط وإضافة رقم الصفحة وحجمها كقيم أساسية
+            var queryParams = new List<string>
+            {
+                $"page={page}",
+                $"page_size={pageSize}"
+            };
+
+            // 2. المرور على الفلاتر المرسلة وإضافة غير الفارغة فقط إلى الرابط
+            if (filters != null)
+            {
+                foreach (var kvp in filters)
+                {
+                    if (!string.IsNullOrWhiteSpace(kvp.Value))
+                    {
+                        // ترميز النص (Uri.EscapeDataString) لحماية الأحرف العربية والمسافات داخل الرابط
+                        queryParams.Add($"{kvp.Key}={Uri.EscapeDataString(kvp.Value.Trim())}");
+                    }
+                }
+            }
+
+            // 3. تجميع الرابط النهائي مع علامة (?) والفواصل (&) ثم إرسال طلب GET عبر الدالة الموحدة
+            string endpoint = $"{baseEndpoint}?{string.Join("&", queryParams)}";
+            return await SendGetRequestAsync<PagedResponseModel<TItem>>(endpoint);
+        }
         //
+
+
+
+
+
+
+
+
+
+
+
+
         // داله استخراج وتوحيد رساله الخطاء بناء على كود الحاله
         private string ExtractErrorMessage(HttpStatusCode statusCode,string responseBody)
         {

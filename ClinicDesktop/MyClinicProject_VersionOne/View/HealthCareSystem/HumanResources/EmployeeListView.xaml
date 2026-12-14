@@ -118,63 +118,56 @@
             </Border>
 
 
-            <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-                <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                    <StackPanel>
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
 
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="2*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
+                    <!-- مربع البحث بالاسم أو الهاتف -->
+                    <TextBox Grid.Column="0"
+                 Margin="0,0,5,0"
+                 Style="{DynamicResource searchTextBoxStyle}"
+                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                 Tag="ابحث بالاسم أو رقم الهاتف"/>
 
+                    <!-- فلتر الدور الوظيفي -->
+                    <ComboBox Grid.Column="1"
+                  x:Name="cmbPermi"
+                  Margin="0,0,5,0"
+                  ItemsSource="{Binding RoleFilters}"
+                  SelectedItem="{Binding SelectedRoleFilter}"
+                
+                  Style="{StaticResource ModernComboBoxStyle}"/>
 
-                            <TextBox Grid.Column="0"  Margin="0,0,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث بالاسم اورقم الهاتف"/>
+                    <!-- فلتر الحالة الوظيفية -->
+                    <ComboBox Grid.Column="2"
+                  Margin="0,0,5,0"
+                  ItemsSource="{Binding StatusFilters}"
+                  SelectedItem="{Binding SelectedStatusFilter}"
+                  VerticalContentAlignment="Center"
+                  Style="{StaticResource ModernComboBoxStyle}"/>
 
-
-                        <ComboBox Grid.Column="1"
-                            x:Name="cmbPermi"
-                               
-                                Style="{StaticResource ModernComboBoxStyle}"/>
-
-                        <ComboBox Grid.Column="2"
-                               
-                                Style="{StaticResource ModernComboBoxStyle}"/>
-
-                        <Button Grid.Column="3" Content="فلترة 🔽" Background="White" Foreground="#475569" Padding="12,8" BorderBrush="#CBD5E1" BorderThickness="1" Margin="0,0,5,0"/>
-
-                        <RadioButton Grid.Column="4"
-                                     x:Name="btnCreateEmployee"
-                                     Click="btnCreateEmployee_Click"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه موظف جديد"
-                             />
+                    <!-- زر تحديث البيانات -->
 
 
-                    </Grid>
-                    </StackPanel>
-                </Border>
+                    <!-- زر إضافة موظف جديد (بـ RelayCommand بدون Click) -->
+                    <RadioButton Grid.Column="4"
+                     x:Name="btnCreateEmployee"
+                     Command="{Binding OpenCreateEmployeeCommand}"
+                     Style="{StaticResource ButtonADD}"
+                     Content="إضافة موظف جديد"/>
+                </Grid>
+            </Border>
 
-                <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
+            <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
                 <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
 
-                <DataGrid ItemsSource="{Binding Employees}"
-          AutoGenerateColumns="False"
-          IsReadOnly="True"
-          SelectionMode="Single"
-          CanUserAddRows="False"
-          GridLinesVisibility="Horizontal"
-          HeadersVisibility="Column"
-          RowHeight="36"
-          FontSize="13"
-          HorizontalGridLinesBrush="#E2E8F0"
-          FlowDirection="RightToLeft">
+                <DataGrid ItemsSource="{Binding Employees}" AlternationCount="2">
 
                     <DataGrid.Columns>
 
@@ -224,19 +217,27 @@
                             Width="90"/>
 
 
-                        <DataGridTemplateColumn Header="الإجراءات"
-                        Width="*">
+                        <DataGridTemplateColumn Header="الإجراءات" Width="160">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>
-                                    <Button Content="تعديل"
-                                 Width="60"
-                                 Margin="2"
-                                    Command="{Binding DataContext.EditFacilityCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                     CommandParameter="{Binding EmployeeId}"/>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="👁️ عرض"
+                        Style="{StaticResource ViewBButtonStyle}"
+                        Margin="0,0,5,0"
+                      />
+                                        <Button Content="تعديل"
+                                              Style="{StaticResource EditButtonStyle}"
+                                                Command="{Binding DataContext.EditEmployeeCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding EmployeeId}"/>
+
+
+
+                                    </StackPanel>
+
                                 </DataTemplate>
                             </DataGridTemplateColumn.CellTemplate>
                         </DataGridTemplateColumn>
-                   
+
 
                     </DataGrid.Columns>
                 </DataGrid>

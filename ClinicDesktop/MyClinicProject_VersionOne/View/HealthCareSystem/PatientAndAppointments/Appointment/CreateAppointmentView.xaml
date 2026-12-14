@@ -5,328 +5,483 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Appointment"
         mc:Ignorable="d"
-        Title="CreateAppointmentView" Height="750" Width="1200"
+        Title="CreateAppointmentView" Height="700" Width="1200"
         Background="Transparent"
         WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft">
-    <Border  Background="#FFB4D7FA" CornerRadius="5">
-        <Grid>
+    <Border   Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="16">
             <Grid.RowDefinitions>
-                <!--العنوان-->
+                <!-- 1. الترويسة العلوية -->
                 <RowDefinition Height="Auto"/>
-                <!--المحتوي-->
+                <!-- 2. المحتوى الرئيسي (البطاقات 1 و 2 يميناً، والبطاقة 3 يساراً) -->
                 <RowDefinition Height="*"/>
-                <!--الصف الثالث الذي يحتوي علي الملاحظات-->
-
-                <RowDefinition Height="Auto"/>
-                <!--الصف الرابع والذي يحتوي على الازرار-->
             </Grid.RowDefinitions>
 
-            <!--العنوان-->
-            <Border Grid.Row="0"  Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
-
+            <!-- =================================================================== -->
+            <!-- 1. الترويسة العلوية (Header)                                       -->
+            <!-- =================================================================== -->
+            <Border Grid.Row="0"
+                Background="White"
+                BorderBrush="#E2E8F0"
+                BorderThickness="1"
+                CornerRadius="16"
+                Padding="20,16"
+                Margin="0,0,0,16">
+                <Grid>
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة التشخيص -->
-
-                    <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                   Style="{StaticResource ImageHeaderStyle}"/>
-
+                    <!-- زر الرجوع -->
+                    <Button Grid.Column="0"
+                        x:Name="BtnBack"
+                        Width="40" Height="40"
+                        Background="White"
+                        BorderBrush="#E2E8F0"
+                        BorderThickness="1"
+                        Margin="0,0,14,0"
+                        Cursor="Hand">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="12"/>
+                            </Style>
+                        </Button.Resources>
+                        <TextBlock Text="→" FontSize="18" FontWeight="Bold" Foreground="#475569" VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                    </Button>
 
                     <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1">
-
-
-                        <TextBlock Text="اضافه موعد جديد"
-                                            Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock Text="قم بتحديد بيانات الموعد  وتفاصيل الحجز "
-                                                Style="{StaticResource SecondaryTextTitlePage}"/>
-
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="حجز موعد جديد للمريض"
+                               FontSize="20"
+                               FontWeight="ExtraBold"
+                               Foreground="#0F172A"/>
+                        <TextBlock Text="اختر المريض والعيادة والفترة الزمنية المتاحة، وسيتم تحويل الموعد لزيارة عند تحضيره"
+                               FontSize="12"
+                               Foreground="#64748B"
+                               Margin="0,4,0,0"/>
                     </StackPanel>
 
+                    <!-- زر تأكيد وحفظ الموعد -->
+                    <Button Grid.Column="2"
+                        x:Name="BtnConfirmSave"
+                        Background="#0284C7"
+                        Foreground="White"
+                        BorderThickness="0"
+                        Padding="22,12"
+                        FontSize="13"
+                        FontWeight="Bold"
+                        Cursor="Hand"
+                        VerticalAlignment="Center">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="12"/>
+                            </Style>
+                        </Button.Resources>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Width="18" Height="18" CornerRadius="9" BorderBrush="White" BorderThickness="1.5" Margin="0,0,8,0">
+                                <TextBlock Text="✓" FontSize="11" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="تأكيد وحفظ الموعد" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
                 </Grid>
             </Border>
 
-            
+            <!-- =================================================================== -->
+            <!-- 2. المحتوى الرئيسي (عمود أيمن 2.1* + عمود أيسر 1*)                  -->
+            <!-- =================================================================== -->
             <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/><!--بيانات المريض وتفاصيل الموعد و سوم -->
-                        <ColumnDefinition Width="Auto"/><!--اختر التاريخ و الوقت -->
-                    </Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions>
+                    <!-- العمود الأيمن: البطاقة 1 والبطاقة 2 -->
+                    <ColumnDefinition Width="2.1*"/>
+                    <!-- العمود الأيسر: البطاقة 3 -->
+                    <ColumnDefinition Width="1*"/>
+                </Grid.ColumnDefinitions>
 
-                <!--بيانات المريض وتفاصيل الموعد و سوم -->
-                <Grid Grid.Column="0">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <!--"❶ البيانات الأساسية"-->
-                        <RowDefinition Height="Auto"/>
-                        <!--"تفاصيل الموعد"-->
-                        <RowDefinition Height="Auto"/>
-                        <!--"❶ رسوم الحجز"-->
-                        <RowDefinition Height="Auto"/>
-                        <!--"❶ التنبيهات"-->
-                    </Grid.RowDefinitions>
+                <!-- =============================================================== -->
+                <!-- العمود الأيمن: البطاقة 1 (بيانات المريض) + البطاقة 2 (العيادة)  -->
+                <!-- =============================================================== -->
+                <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" Margin="0,0,16,0">
+                    <StackPanel>
 
-                    <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
-                            <Grid>
-                                <Grid.RowDefinitions >
-                                    <RowDefinition Height="*"/>
-                                    <!--"❶ البيانات الأساسية"-->
-                                    <RowDefinition Height="120"/>
-                                    <!--"تفاصيل الموعد"-->
-                                </Grid.RowDefinitions>
-                                <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-
-                                <Grid Grid.Row="0">
+                        <!-- البطاقة 1: بيانات المريض -->
+                        <Border Background="White"
+                            BorderBrush="#E2E8F0"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="20"
+                            Margin="0,0,0,16">
+                            <StackPanel>
+                                <!-- ترويسة البطاقة 1 -->
+                                <Grid Margin="0,0,0,14">
                                     <Grid.ColumnDefinitions>
-
-                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
+                                    <!-- شارة الرقم 1 -->
+                                    <Border Grid.Column="0" Width="26" Height="26" Background="#E0F2FE" CornerRadius="8" Margin="0,0,10,0">
+                                        <TextBlock Text="1" Foreground="#0369A1" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
 
+                                    <TextBlock Grid.Column="1" Text="بيانات المريض" FontSize="15" FontWeight="ExtraBold" Foreground="#0F172A" VerticalAlignment="Center"/>
 
-                                    <TextBox Grid.Column="0"  Margin="0,0,5,0"
-                                                 Style="{DynamicResource searchTextBoxStyle}"
-                                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                                 />
-
-                                    <RadioButton Grid.Column="2"
-                                                 Style="{StaticResource ButtonADD}"
-                                                 Content="اضافه مريض جديد"
-                                                 />
-
-
+                                    <!-- خيار تسجيل مريض جديد غير مسجل -->
+                                    <CheckBox Grid.Column="2" x:Name="ChkNewPatient"
+                                          Content="تسجيل مريض جديد غير مسجل"
+                                          Foreground="#0284C7"
+                                          FontWeight="Bold"
+                                          FontSize="12"
+                                          VerticalAlignment="Center"/>
                                 </Grid>
 
-                                <!--بطاقه معلومات المريض-->
-                                <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-                                    <Grid >
-                                        <Grid.ColumnDefinitions>
+                                <!-- حقل البحث عن مريض -->
+                                <StackPanel x:Name="PanelSearchPatient">
+                                    <TextBlock FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,8">
+                                    <Run Text="ابحث بالاسم، رقم الملف الطبي، أو رقم الجوال "/>
+                                    <Run Text="*" Foreground="#F43F5E"/>
+                                    </TextBlock>
 
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                            <ColumnDefinition Width="Auto"/>
-                                        </Grid.ColumnDefinitions>
+                                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Height="44" Padding="12,0">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="*"/>
+                                            </Grid.ColumnDefinitions>
 
-
-                                        <!-- اسم المريض ورقم الملف -->
-                                        <StackPanel Grid.Column="0" Orientation="Horizontal" >
-                                            <Border Width="40" Height="40" Background="#E2E8F0" CornerRadius="20" Margin="0,0,10,0">
-                                                <TextBlock Text="👤" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"/>
-                                            </Border>
-                                            <StackPanel VerticalAlignment="Center">
-                                                <TextBlock Text="أحمد محمد علي" FontWeight="Bold" FontSize="16" Foreground="#1E293B" />
-                                                <TextBlock Text="رقم الملف: 100458" Foreground="#64748B" FontSize="12" />
-                                            </StackPanel>
-                                        </StackPanel>
-
-                                        <!-- الجنس -->
-                                        <HeaderedContentControl Grid.Column="1" Header="الجنس" Content="ذكر" Style="{StaticResource PatientMetaItemStyle}" />
-
-                                        <!-- العمر -->
-                                        <HeaderedContentControl Grid.Column="2" Header="العمر" Content="45 سنة" Style="{StaticResource PatientMetaItemStyle}" />
-
-                                        <!-- تاريخ الميلاد -->
-
-                                    </Grid>
-                                </Border>
-
-
-
-
-
-                            </Grid>
-
-
-
-                        </StackPanel>
-
-
-
-
-                    </Border>
-
-                    <!--"تفاصيل الموعد"-->
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="❶تفاصيل الموعد" Style="{StaticResource CardHeaderStyle}"/>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-
-                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                    <TextBlock Text="التاريخ والوقت*" Style="{StaticResource FiledLabelStyle}"/>
-                                    <TextBox   Text="2026/02/02" Style="{StaticResource TextBoxStyle}"/>
+                                            <TextBlock Grid.Column="0" Text="🔍" Foreground="#94A3B8" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBox Grid.Column="1" x:Name="TxtSearchPatient"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 VerticalContentAlignment="Center"
+                                                 FontSize="13"
+                                                 Foreground="#0F172A"
+                                                 Tag="مثال: أحمد محمد علي، 100458، أو فاطمة..."/>
+                                        </Grid>
+                                    </Border>
                                 </StackPanel>
 
-                                <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                    <TextBlock Text="*نوع الزياره" Style="{StaticResource FiledLabelStyle}" />
-                                    <ComboBox   Style="{StaticResource ModernComboBoxStyle }"  />
+                                <!-- حقول مريض جديد (تُظهر عند تفعيل ChkNewPatient) -->
+                                <Grid x:Name="PanelNewPatientFields" Visibility="Collapsed" Margin="0,12,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.5*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="0.8*"/>
+                                    </Grid.ColumnDefinitions>
 
-                                </StackPanel>
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock Text="اسم المريض الرباعي *" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="TxtNewPatientName" Height="40" Padding="10,0" VerticalContentAlignment="Center" Background="#F8FAFC" BorderBrush="#E2E8F0"/>
+                                    </StackPanel>
 
+                                    <StackPanel Grid.Column="1" Margin="4,0,4,0">
+                                        <TextBlock Text="رقم الجوال *" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                                        <TextBox x:Name="TxtNewPatientPhone" Height="40" Padding="10,0" VerticalContentAlignment="Center" Background="#F8FAFC" BorderBrush="#E2E8F0"/>
+                                    </StackPanel>
 
-                                <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                    <TextBlock Text="سبب الموعد" Style="{StaticResource FiledLabelStyle}"/>
-                                    <TextBox   Text="مراجعه دوريه..." Style="{StaticResource TextBoxStyle}"/>
-                                </StackPanel>
-
-
-                              
-                            </Grid>
-                        </StackPanel>
-
-
-
-
-                    </Border>
-
-                    <!--"❶ رسوم الحجز "-->
-                    <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="❶رسوم الحجز" Style="{StaticResource CardHeaderStyle}"/>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-
-                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                    <TextBlock Text="رسوم الكشف*" Style="{StaticResource FiledLabelStyle}"/>
-                                    <TextBox   Text="مثال: محمد امين محمد غالب " Style="{StaticResource TextBoxStyle}"/>
-                                </StackPanel>
-
-
-                                <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                    <TextBlock Text="*طريقه الدفع" Style="{StaticResource FiledLabelStyle}"/>
-                                    <ComboBox   Style="{StaticResource ModernComboBoxStyle }"  />
-                                </StackPanel>
-
-
-                                <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                    <TextBlock Text="حاله الدفع" Style="{StaticResource FiledLabelStyle}" />
-                                    <ComboBox   Style="{StaticResource ModernComboBoxStyle }"  />
-
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-
-
-
-
-                    </Border>
-
-                    <!--"❶ التنبيهات"-->
-                    <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
-                        <StackPanel>
-                            <TextBlock Text="❶التنبيهات" Style="{StaticResource CardHeaderStyle}"/>
-
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-
-                                <UniformGrid Columns="0" >
-                                    <CheckBox Content="ارسال تذكير للمريض"  Margin="5,8"/>
-                                  
-                                </UniformGrid>
-
-                                <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                    <TextBlock Text="طريقه الارشعار" Style="{StaticResource FiledLabelStyle}" />
-                                    <ComboBox   Style="{StaticResource ModernComboBoxStyle }"  />
-
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-
-
-
-
-                    </Border>
-
-
-
-                </Grid>
-
-                <!--اختر التاريخ و الوقت -->
-                <Border Grid.Column="1" Style="{StaticResource MainBorderStyle}" Margin="5,0,5,5">
-                    <Grid>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="*"/>
-                            <RowDefinition Height="*"/>
-                        </Grid.RowDefinitions>
-                        <Border  Grid.Column="0" Background="Azure">
-                            <Viewbox Stretch="Uniform">
-                                <Calendar />
-                            </Viewbox>
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                        <TextBlock Text="الجنس" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="CmbNewPatientGender" Height="40" SelectedIndex="0" Background="#F8FAFC" BorderBrush="#E2E8F0">
+                                            <ComboBoxItem Content="ذكر"/>
+                                            <ComboBoxItem Content="أنثى"/>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
                         </Border>
-                    </Grid>
+
+                        <!-- البطاقة 2: العيادة والطبيب والوقت المتاح -->
+                        <Border Background="White"
+                            BorderBrush="#E2E8F0"
+                            BorderThickness="1"
+                            CornerRadius="16"
+                            Padding="20">
+                            <StackPanel>
+                                <!-- ترويسة البطاقة 2 -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                                    <Border Width="26" Height="26" Background="#E0F2FE" CornerRadius="8" Margin="0,0,10,0">
+                                        <TextBlock Text="2" Foreground="#0369A1" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Text="العيادة والطبيب والوقت المتاح" FontSize="15" FontWeight="ExtraBold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <!-- صف الاختيارات الثلاثة: العيادة + الطبيب + التاريخ -->
+                                <Grid Margin="0,0,0,18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- العيادة / التخصص -->
+                                    <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                        <TextBlock Text="العيادة / التخصص" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="CmbClinic"
+                                              Height="42"
+                                              SelectedIndex="0"
+                                              Background="#F8FAFC"
+                                              BorderBrush="#E2E8F0"
+                                              FontSize="12"
+                                              FontWeight="Bold"
+                                              Foreground="#1E293B"
+                                              Padding="12,0">
+                                            <ComboBoxItem Content="عيادة الباطنة"/>
+                                            <ComboBoxItem Content="عيادة العيون"/>
+                                            <ComboBoxItem Content="عيادة القلب"/>
+                                            <ComboBoxItem Content="عيادة الأطفال"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <!-- الطبيب المعالج -->
+                                    <StackPanel Grid.Column="1" Margin="4,0,4,0">
+                                        <TextBlock Text="الطبيب المعالج" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                                        <ComboBox x:Name="CmbDoctor"
+                                              Height="42"
+                                              SelectedIndex="0"
+                                              Background="#F8FAFC"
+                                              BorderBrush="#E2E8F0"
+                                              FontSize="12"
+                                              FontWeight="Bold"
+                                              Foreground="#1E293B"
+                                              Padding="12,0">
+                                            <ComboBoxItem Content="د. سمير محمد"/>
+                                            <ComboBoxItem Content="د. منى الشهري"/>
+                                            <ComboBoxItem Content="د. وسام خليل جازم"/>
+                                            <ComboBoxItem Content="د. أمين محمد غالب"/>
+                                        </ComboBox>
+                                    </StackPanel>
+
+                                    <!-- تاريخ الموعد -->
+                                    <StackPanel Grid.Column="2" Margin="8,0,0,0">
+                                        <TextBlock Text="تاريخ الموعد" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                                        <DatePicker x:Name="DpAppointmentDate"
+                                                Height="42"
+                                                SelectedDate="2026-11-23"
+                                                Background="#F8FAFC"
+                                                BorderBrush="#E2E8F0"
+                                                FontSize="12"
+                                                FontWeight="Bold"
+                                                Foreground="#1E293B"
+                                                VerticalContentAlignment="Center"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- عنوان الفترات الزمنية ودليل الألوان -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <TextBlock Grid.Column="0" FontSize="12" FontWeight="ExtraBold" Foreground="#334155">
+                                    <Run Text="اختر الفترة الزمنية المتاحة (Time Slots) "/>
+                                    <Run Text="*" Foreground="#F43F5E"/>
+                                    </TextBlock>
+
+                                    <!-- دليل الألوان: متاح / محجوز -->
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Border Width="10" Height="10" Background="#E0F2FE" BorderBrush="#7DD3FC" BorderThickness="1" CornerRadius="2" Margin="0,0,5,0"/>
+                                        <TextBlock Text="متاح" FontSize="11" FontWeight="Bold" Foreground="#0369A1" Margin="0,0,12,0"/>
+
+                                        <Border Width="10" Height="10" Background="#F1F5F9" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="2" Margin="0,0,5,0"/>
+                                        <TextBlock Text="محجوز" FontSize="11" FontWeight="Bold" Foreground="#94A3B8"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <!-- شبكة الفترات الزمنية (6 أعمدة × صفّين) -->
+                                <UniformGrid x:Name="TimeSlotsGrid" Columns="6" Rows="2">
+                                    <!-- الصف الأول -->
+                                    <Button Content="04:00 م" IsEnabled="False" Height="40" Margin="4" Background="#F1F5F9" BorderBrush="#E2E8F0" Foreground="#94A3B8" FontSize="12" FontWeight="Bold">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="04:15 م" IsEnabled="False" Height="40" Margin="4" Background="#F1F5F9" BorderBrush="#E2E8F0" Foreground="#94A3B8" FontSize="12" FontWeight="Bold">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="04:30 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="04:45 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="05:00 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="05:15 م" IsEnabled="False" Height="40" Margin="4" Background="#F1F5F9" BorderBrush="#E2E8F0" Foreground="#94A3B8" FontSize="12" FontWeight="Bold">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <!-- الصف الثاني -->
+                                    <Button Content="05:30 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="05:45 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="06:00 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="06:15 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="06:30 م" IsEnabled="False" Height="40" Margin="4" Background="#F1F5F9" BorderBrush="#E2E8F0" Foreground="#94A3B8" FontSize="12" FontWeight="Bold">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+
+                                    <Button Content="06:45 م" Height="40" Margin="4" Background="#F0F9FF" BorderBrush="#BAE6FD" Foreground="#0369A1" FontSize="12" FontWeight="Bold" Cursor="Hand">
+                                        <Button.Resources>
+                                            <Style TargetType="Border">
+                                                <Setter Property="CornerRadius" Value="12"/>
+                                            </Style>
+                                        </Button.Resources>
+                                    </Button>
+                                </UniformGrid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- =============================================================== -->
+                <!-- العمود الأيسر: البطاقة 3 (تفاصيل الكشف وحالة الدفع)             -->
+                <!-- =============================================================== -->
+                <Border Grid.Column="1"
+                    Background="White"
+                    BorderBrush="#E2E8F0"
+                    BorderThickness="1"
+                    CornerRadius="16"
+                    Padding="20"
+                    VerticalAlignment="Top">
+                    <StackPanel>
+                        <!-- ترويسة البطاقة 3 -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,18">
+                            <Border Width="26" Height="26" Background="#E0F2FE" CornerRadius="8" Margin="0,0,10,0">
+                                <TextBlock Text="3" Foreground="#0369A1" FontWeight="Bold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <TextBlock Text="تفاصيل الكشف وحالة الدفع" FontSize="15" FontWeight="ExtraBold" Foreground="#0F172A" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- نوع الزيارة -->
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="نوع الزيارة" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="CmbVisitType"
+                                  Height="42"
+                                  SelectedIndex="0"
+                                  Background="#F8FAFC"
+                                  BorderBrush="#E2E8F0"
+                                  FontSize="12"
+                                  FontWeight="Bold"
+                                  Foreground="#1E293B"
+                                  Padding="12,0">
+                                <ComboBoxItem Content="كشف جديد (150 ر.س)" Tag="150"/>
+                                <ComboBoxItem Content="استشارة / مراجعة مجانية (0 ر.س)" Tag="0"/>
+                                <ComboBoxItem Content="متابعة دورية (100 ر.س)" Tag="100"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- رسوم الكشف -->
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="رسوم الكشف (ر.س)" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Height="42" Padding="14,0">
+                                <TextBox x:Name="TxtConsultationFee"
+                                     Text="150"
+                                     Background="Transparent"
+                                     BorderThickness="0"
+                                     VerticalContentAlignment="Center"
+                                     FontSize="14"
+                                     FontWeight="ExtraBold"
+                                     Foreground="#0369A1"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- حالة الدفع المبدئية -->
+                        <StackPanel Margin="0,0,0,18">
+                            <TextBlock Text="حالة الدفع المبدئية" FontSize="12" FontWeight="Bold" Foreground="#475569" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="CmbPaymentStatus"
+                                  Height="42"
+                                  SelectedIndex="0"
+                                  Background="#F8FAFC"
+                                  BorderBrush="#E2E8F0"
+                                  FontSize="12"
+                                  FontWeight="Bold"
+                                  Foreground="#1E293B"
+                                  Padding="12,0">
+                                <ComboBoxItem Content="غير مدفوع (الدفع عند الوصول)"/>
+                                <ComboBoxItem Content="مدفوع مسبقاً (تم التحصيل)"/>
+                                <ComboBoxItem Content="مغطى بالتأمين الطبي"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- فاصل وخيار الحضور الفوري -->
+                        <Border BorderBrush="#F1F5F9" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                            <CheckBox x:Name="ChkArrivedNow"
+                                  IsChecked="True"
+                                  Foreground="#047857"
+                                  FontSize="12"
+                                  FontWeight="Bold"
+                                  Content="المريض متواجد حالياً (جاهز للتحضير)"/>
+                        </Border>
+                    </StackPanel>
                 </Border>
 
             </Grid>
-
-
-            <!--الصف الرابع والذي يحتوي على الازرار-->
-            <Border Grid.Row="3" 
-                Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight"
->
-                    <!-- زر الإلغاء -->
-
-                    <Button Style="{StaticResource ButtonExit}"
-                            
-                             />
-
-
-                    <!-- زر الحفظ تم تسميه كل مافي الواجهه -->
-
-                    <Button Style="{StaticResource ButtonSave}"
-                           
-                                 />
-
-
-                </StackPanel>
-
-            </Border>
-
-
-
-
-
-
         </Grid>
-
     </Border>
+
 </Window>

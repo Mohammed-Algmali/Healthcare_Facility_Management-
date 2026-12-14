@@ -79,3 +79,29 @@ class InternalServerException(AppException):
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             error_code="INTERNAL_SERVER_ERROR",
         )
+
+
+# 5. كلاس خطأ: عدم وجود صلاحية (403 Forbidden)
+class ForbiddenException(AppException):
+  """يُرمى عندما يحاول المستخدم تنفيذ عملية أو الوصول لبيانات غير مصرح له بها"""
+
+  def __init__(self, message: str = "ليس لديك صلاحية لتنفيذ هذه العملية."):
+    super().__init__(
+        message=message,
+        status_code=status.HTTP_403_FORBIDDEN,
+        error_code="FORBIDDEN",
+    )
+
+# 6. كلاس خطأ: فشل المصادقة أو عدم التحقق من الهوية (401 Unauthorized)
+class UnauthorizedException(AppException):
+    """يُرمى عند إدخال اسم مستخدم أو كلمة مرور غير صحيحة أو عند انتهاء/عدم صحة التوكن"""
+
+    def __init__(
+        self,
+        message: str = "بيانات الدخول غير صحيحة أو انتهت صلاحية الجلسة.",
+    ):
+        super().__init__(
+            message=message,                                         # نص رسالة الخطأ الموجهة للمستخدم
+            status_code=status.HTTP_401_UNAUTHORIZED,                # رمز حالة HTTP الخاص بفشل المصادقة (401)
+            error_code="UNAUTHORIZED",                               # الكود الرمزي الموحد لتتعرف عليه واجهة WPF
+        )

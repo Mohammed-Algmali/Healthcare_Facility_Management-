@@ -38,13 +38,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="View\HealthCareSystem\HumanResources\NewFolder\" />
-    <Folder Include="View\HealthCareSystem\Settings\" />
-    <Folder Include="View\PlatformAdmin\PlatformSettings\" />
-    <Folder Include="View\PlatformAdmin\OperationsAudit\" />
-    <Folder Include="View\PlatformAdmin\ReportsAndAnalytics\" />
-    <Folder Include="View\PlatformAdmin\TechincalSupport\" />
-    <Folder Include="View\PlatformAdmin\Notifications\" />
+    <Folder Include="Model\HealthCareSystem\PatientAndAppointment\MedicalRecords\Diagnosis\" />
     <Folder Include="View\PlatformAdmin\UserAndPermissions\FacilityManagers\" />
   </ItemGroup>
 

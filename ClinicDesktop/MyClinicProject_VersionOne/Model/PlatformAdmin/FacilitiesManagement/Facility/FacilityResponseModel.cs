@@ -1,4 +1,4 @@
-﻿
+﻿/*
 using System.Text.Json.Serialization;
 
 namespace MyClinicProject_VersionOne.Model.PlatformAdmin.FacilitiesManagement.Facility
@@ -17,3 +17,4 @@ namespace MyClinicProject_VersionOne.Model.PlatformAdmin.FacilitiesManagement.Fa
     }
 
 }
+*/

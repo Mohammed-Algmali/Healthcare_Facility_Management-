@@ -7,16 +7,10 @@
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
               FlowDirection="RightToLeft">
-
     <Border Margin="20">
-
-
-
         <!-- قائمة الإشعارات -->
-        <Border Style="{StaticResource MainBorderStyle}" >
-
+        <Border Style="{StaticResource MainBorderStyle}">
             <Grid>
-
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
@@ -24,65 +18,60 @@
                 </Grid.RowDefinitions>
 
                 <!-- العنوان -->
-
-                <TextBlock Grid.Row="0" Text="الإشعارات" Style="{StaticResource CardHeaderStyle}" />
+                <TextBlock Grid.Row="0" Text="الإشعارات" Style="{StaticResource CardHeaderStyle}"/>
 
                 <!-- التصنيفات -->
-                <WrapPanel Grid.Row="1"
-                           Margin="0,0,0,20">
-
+                <WrapPanel Grid.Row="1" Margin="0,0,0,20">
                     <RadioButton Content="الكل"
-                            Tag="all"
-                          
-                            Style="{StaticResource PatientTabButtonStyle}"/>
+                                 IsChecked="True"
+                                 Command="{Binding FilterCategoryCommand}"
+                                 CommandParameter="all"
+                                 Style="{StaticResource PatientTabButtonStyle}"/>
 
                     <RadioButton Content="المستخدمون"
-                            Tag="users"
-                          
-                            Style="{StaticResource PatientTabButtonStyle}"/>
+                                 Command="{Binding FilterCategoryCommand}"
+                                 CommandParameter="users"
+                                 Style="{StaticResource PatientTabButtonStyle}"/>
 
                     <RadioButton Content="المواعيد"
-                            Tag="appointments"
-                           
-                            Style="{StaticResource PatientTabButtonStyle}"/>
+                                 Command="{Binding FilterCategoryCommand}"
+                                 CommandParameter="appointments"
+                                 Style="{StaticResource PatientTabButtonStyle}"/>
 
                     <RadioButton Content="المختبر"
-                            Tag="laboratory"
-                           
-                            Style="{StaticResource PatientTabButtonStyle}"/>
+                                 Command="{Binding FilterCategoryCommand}"
+                                 CommandParameter="laboratory"
+                                 Style="{StaticResource PatientTabButtonStyle}"/>
 
                     <RadioButton Content="الاشتراكات"
-                            Tag="subscriptions"
-                           
-                            Style="{StaticResource PatientTabButtonStyle}"/>
+                                 Command="{Binding FilterCategoryCommand}"
+                                 CommandParameter="subscriptions"
+                                 Style="{StaticResource PatientTabButtonStyle}"/>
 
                     <RadioButton Content="النظام"
-                            Tag="system"
-                            
-                            Style="{StaticResource PatientTabButtonStyle}"/>
+                                 Command="{Binding FilterCategoryCommand}"
+                                 CommandParameter="system"
+                                 Style="{StaticResource PatientTabButtonStyle}"/>
                 </WrapPanel>
 
                 <!-- بطاقات الإشعارات -->
                 <ListBox x:Name="NotificationsList"
                          Grid.Row="2"
-                         ItemsSource="{Binding Notifications}"
+                         ItemsSource="{Binding NotificationsList}"
                          SelectedItem="{Binding SelectedNotification, Mode=TwoWay}"
                          BorderThickness="0"
-                         Background="Transparent"
-                       >
+                         Background="Transparent">
 
                     <ListBox.ItemContainerStyle>
                         <Style TargetType="ListBoxItem">
                             <Setter Property="Padding" Value="0"/>
                             <Setter Property="Margin" Value="0,0,0,10"/>
-                            <Setter Property="HorizontalContentAlignment"
-                                    Value="Stretch"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                         </Style>
                     </ListBox.ItemContainerStyle>
 
                     <ListBox.ItemTemplate>
                         <DataTemplate>
-
                             <Border Padding="14"
                                     CornerRadius="12"
                                     BorderThickness="1"
@@ -90,7 +79,6 @@
                                     Background="#F8FCFF">
 
                                 <Grid>
-
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="55"/>
                                         <ColumnDefinition Width="*"/>
@@ -105,7 +93,6 @@
                                             CornerRadius="25"
                                             Background="#E4F3FF"
                                             HorizontalAlignment="Center">
-
                                         <TextBlock Text="{Binding Icon}"
                                                    FontSize="23"
                                                    HorizontalAlignment="Center"
@@ -113,9 +100,7 @@
                                     </Border>
 
                                     <!-- العنوان والوصف -->
-                                    <StackPanel Grid.Column="1"
-                                                Margin="12,0">
-
+                                    <StackPanel Grid.Column="1" Margin="12,0">
                                         <TextBlock Text="{Binding Title}"
                                                    FontSize="16"
                                                    FontWeight="Bold"
@@ -129,13 +114,10 @@
                                     </StackPanel>
 
                                     <!-- التصنيف والتاريخ -->
-                                    <StackPanel Grid.Column="2"
-                                                HorizontalAlignment="Center">
-
+                                    <StackPanel Grid.Column="2" HorizontalAlignment="Center">
                                         <Border Background="{Binding CategoryColor}"
                                                 CornerRadius="12"
                                                 Padding="10,4">
-
                                             <TextBlock Text="{Binding Category}"
                                                        Foreground="White"
                                                        FontSize="12"
@@ -168,10 +150,6 @@
                 </ListBox>
             </Grid>
         </Border>
-
-
-
     </Border>
-
 
 </UserControl>

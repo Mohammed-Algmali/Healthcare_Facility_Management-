@@ -8,114 +8,152 @@
              d:DesignHeight="450" d:DesignWidth="800"
            FlowDirection="RightToLeft">
 
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-
-
-        <Grid Margin="5" >
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="5">
             <Grid.RowDefinitions>
-
+                <!-- 1. العنوان والنص التوضيحي -->
+                <RowDefinition Height="Auto"/>
+                <!-- 2. بطاقات الإحصائيات -->
+                <RowDefinition Height="Auto"/>
+                <!-- 3. شريط البحث والفلترة -->
+                <RowDefinition Height="Auto"/>
+                <!-- 4. جدول البيانات -->
                 <RowDefinition Height="*"/>
-                <!--شريط عنوان الادوية الحالية  مع زر الاضافة -->
-                <RowDefinition Height="170"/>
-                <!--  شريط عنوان تاريخ الادوية -->
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0"  Style="{StaticResource MainBorderStyle}">
-
+            <!-- 1. العنوان والوصف -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <!--القسم الاول -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- القسم الثاني للبيانات الجدولية -->
-                        <RowDefinition Height="*"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                    </Grid.RowDefinitions>
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/appointment.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Column="0" Text="الادوية الحالية " Style="{StaticResource CardHeaderStyle}"/>
-                        <RadioButton Grid.Column="1" Content="إضافة دواء" Style="{StaticResource ButtonADD}" />
-
-
-
-                    </Grid>
-
-
-                    <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}" >
-
-                        <DataGrid >
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="#" Width="50"/>
-                                <DataGridTextColumn Header="اسم الدواء" Width="2*"/>
-                                <DataGridTextColumn Header="الجرعة" Width="1.5*"/>
-                                <DataGridTextColumn Header="الطريق" Width="1.5*"/>
-                                <DataGridTextColumn Header="تاريخ البدء " Width="80"/>
-                                <DataGridTextColumn Header="المراجعة القادمة " Width="90"/>
-                                <DataGridTextColumn Header="الحالة" Width="70"/>
-                                <DataGridTextColumn Header="الوصف " Width="80"/>
-                                <DataGridTextColumn Header="الإجراءات" Width="80"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                    </Border>
-
-
+                    <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center">
+                        <TextBlock Text="إدارة الأدوية"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="عرض وإدارة جميع الأدوية المسجلة في الدليل الدوائي للنظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+                    </StackPanel>
                 </Grid>
-
             </Border>
 
+            <!-- 2. بطاقات الإحصائيات -->
             <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <!--القسم الاول لعنوان تاريخ الادوية-->
-                        <RowDefinition Height="Auto"/>
-                        <!--   الجدول الذي سوف يعرض البيانات لتاريخ الادوية -->
-                        <RowDefinition Height="*"/>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                    </Grid.RowDefinitions>
+                    <HeaderedContentControl Grid.Column="0"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="إجمالي الأدوية"
+                                            Content="{Binding MedicinesList.Count, FallbackValue=0}"
+                                            Tag="💊"/>
 
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                    </Grid>
-                    <TextBlock Grid.Column="0" Text=" تاريخ الادوية " Style="{StaticResource CardHeaderStyle}"/>
+                    <HeaderedContentControl Grid.Column="1"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="الأقراص والكبسولات"
+                                            Content="{Binding TabletsCount, FallbackValue=0}"
+                                            Tag="💊"/>
 
+                    <HeaderedContentControl Grid.Column="2"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="الشراب والحقن"
+                                            Content="{Binding SyrupAndInjectionCount, FallbackValue=0}"
+                                            Tag="💉"/>
 
-                    <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}" >
-
-                        <DataGrid >
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="#" Width="50"/>
-                                <DataGridTextColumn Header="اسم الدواء" Width="2*"/>
-                                <DataGridTextColumn Header="الجرعة" Width="1.5*"/>
-                                <DataGridTextColumn Header="الطريق" Width="1.5*"/>
-                                <DataGridTextColumn Header="التكرار  " Width="80"/>
-                                <DataGridTextColumn Header="فترة الاستخدام  " Width="90"/>
-                                <DataGridTextColumn Header="سبب الايقاف" Width="70"/>
-                                <DataGridTextColumn Header="الوصف " Width="80"/>
-                                <DataGridTextColumn Header="المصدر" Width="80"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                    </Border>
-
+                    <HeaderedContentControl Grid.Column="3"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="أشكال أخرى"
+                                            Content="{Binding OtherFormsCount, FallbackValue=0}"
+                                            Tag="🧴"/>
                 </Grid>
             </Border>
 
+            <!-- 3. شريط البحث والفلترة وزر الإضافة -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
+                    <TextBox Grid.Column="0"
+                             Margin="0,0,5,0"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Tag="ابحث باسم الدواء أو الشكل الصيدلاني..."
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
 
+                    <ComboBox Grid.Column="1"
+                              Margin="0,0,5,0"
+                              ItemsSource="{Binding DosageFormFilters}"
+          SelectedItem="{Binding SelectedDosageFilter}"
+          Style="{StaticResource ModernComboBoxStyle}"/>
+
+                   
+
+                    <RadioButton Grid.Column="3"
+                                 Style="{StaticResource ButtonADD}"
+                                 Command="{Binding OpenAddMedicineCommand}"
+                                 Content="إضافة دواء جديد"/>
+                </Grid>
+            </Border>
+
+            <!-- 4. جدول الأدوية -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+                <DataGrid ItemsSource="{Binding MedicinesList}"
+              BorderThickness="0"
+              AlternationCount="2">
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="#"
+                                Binding="{Binding MedicenId}"
+                                Width="*"/>
+
+                        <DataGridTextColumn Header="اسم الدواء"
+                                Binding="{Binding Name}"
+                                Width="*"/>
+
+                        <DataGridTextColumn Header="التركيز"
+                                Binding="{Binding Strangth}"
+                                Width="*"/>
+
+                        <DataGridTextColumn Header="الشكل الصيدلاني"
+                                Binding="{Binding DosageFrom}"
+                                Width="*"/>
+
+                        <DataGridTemplateColumn Header="الإجراءات" Width="160">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="👁️ عرض"
+                                    Style="{DynamicResource ViewBButtonStyle}"
+                                    Margin="0,0,5,0"
+                                    Command="{Binding DataContext.ViewMedicineCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"/>
+
+                                        <Button Content="تعديل"
+                                    Style="{DynamicResource EditButtonStyle}"
+                                    Command="{Binding DataContext.EditMedicineCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                    CommandParameter="{Binding}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
 
         </Grid>
-
-
     </Border>
+
 </UserControl>

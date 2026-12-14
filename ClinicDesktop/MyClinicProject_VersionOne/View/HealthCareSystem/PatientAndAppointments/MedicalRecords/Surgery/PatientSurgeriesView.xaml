@@ -1,0 +1,193 @@
+﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Surgery.PatientSurgeriesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Surgery"
+             mc:Ignorable="d" 
+                d:DesignHeight="450"
+             d:DesignWidth="800">
+
+    <Grid FlowDirection="RightToLeft"
+          Margin="5">
+
+        <Grid.RowDefinitions>
+
+            <!-- العنوان وزر الإضافة -->
+            <RowDefinition Height="Auto"/>
+
+            <!-- جدول العمليات الجراحية -->
+            <RowDefinition Height="*"/>
+
+        </Grid.RowDefinitions>
+
+
+        <!-- القسم الأول: العنوان وزر الإضافة -->
+        <Grid Grid.Row="0"
+              Margin="5,5,5,15">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0"
+                        VerticalAlignment="Center">
+
+                <TextBlock Text="العمليات الجراحية المسجلة"
+                           Style="{StaticResource CardHeaderStyle}"/>
+
+                <TextBlock Text="عرض وإدارة العمليات الجراحية المرتبطة بالمريض"
+                           Style="{StaticResource SecondaryTextTitlePage}"
+                           Margin="0,5,0,0"/>
+
+            </StackPanel>
+
+            <!-- زر فتح نافذة إضافة عملية جراحية -->
+            <RadioButton Grid.Column="1"
+                 Content="إضافة عملية"
+                 Style="{StaticResource ButtonADD}"
+                 Width="145"
+                 VerticalAlignment="Center"
+                 Click="AddSurgery_Click"/>
+
+        </Grid>
+
+
+        <!-- القسم الثاني: جدول العمليات الجراحية للمريض -->
+        <DataGrid Grid.Row="1"
+                  x:Name="dataGridSurgeries"
+                  ItemsSource="{Binding PatientSurgeries}"
+                  Margin="5"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto"
+                  RowHeight="42"
+                  ColumnHeaderHeight="42"
+                  MinColumnWidth="0"
+                  FlowDirection="RightToLeft">
+
+            <DataGrid.Columns>
+
+                <!-- رقم سجل العملية -->
+                <DataGridTextColumn
+                    Header="الرقم"
+                    Binding="{Binding Id}"
+                    Width="0.5*"/>
+
+
+                <!-- اسم العملية الجراحية -->
+                <DataGridTextColumn
+                    Header="اسم العملية"
+                    Binding="{Binding SurgeryName}"
+                    Width="1.5*"/>
+
+
+                <!-- تاريخ إجراء العملية -->
+                <DataGridTextColumn
+                    Header="تاريخ العملية"
+                    Binding="{Binding SurgeryDate}"
+                    Width="1.2*"/>
+
+
+                <!-- اسم المستشفى -->
+                <DataGridTextColumn
+                    Header="المستشفى"
+                    Binding="{Binding HospitalName,
+                              TargetNullValue=غير مسجل}"
+                    Width="1.3*"/>
+
+
+                <!-- اسم الجراح -->
+                <DataGridTextColumn
+                    Header="اسم الجراح"
+                    Binding="{Binding SurgeonName,
+                              TargetNullValue=غير مسجل}"
+                    Width="1.3*"/>
+
+
+                <!-- سبب إجراء العملية -->
+                <DataGridTextColumn
+                    Header="سبب العملية"
+                    Binding="{Binding Indication,
+                              TargetNullValue=غير مسجل}"
+                    Width="1.5*"/>
+
+
+                <!-- المضاعفات الناتجة عن العملية -->
+                <DataGridTextColumn
+                    Header="المضاعفات"
+                    Binding="{Binding Complications,
+                              TargetNullValue=لا توجد}"
+                    Width="1.3*"/>
+
+
+                <!-- الملاحظات الطبية -->
+                <DataGridTextColumn
+                    Header="الملاحظات"
+                    Binding="{Binding Notes,
+                              TargetNullValue=لا توجد}"
+                    Width="1.5*"/>
+
+
+                <!-- تاريخ تسجيل العملية في النظام -->
+                <DataGridTextColumn
+                    Header="تاريخ التسجيل"
+                    Binding="{Binding CreatedAt,
+                              StringFormat={}{0:yyyy/MM/dd}}"
+                    Width="1.2*"/>
+
+
+                <!-- الإجراءات -->
+                <DataGridTemplateColumn
+                    Header="الإجراءات"
+                    Width="115">
+
+                    <DataGridTemplateColumn.CellTemplate>
+
+                        <DataTemplate>
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center">
+
+                                <!-- تعديل العملية -->
+                                <Button Content="تعديل"
+                                        Width="48"
+                                        Height="28"
+                                        Margin="3,0"
+                                        Background="#1976D2"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Cursor="Hand"/>
+
+                                <!-- حذف العملية -->
+                                <Button Content="حذف"
+                                        Width="48"
+                                        Height="28"
+                                        Margin="3,0"
+                                        Background="#D32F2F"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Cursor="Hand"/>
+
+                            </StackPanel>
+
+                        </DataTemplate>
+
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+    </Grid>
+
+</UserControl>

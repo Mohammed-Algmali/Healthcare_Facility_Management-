@@ -5,153 +5,251 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords"
              mc:Ignorable="d" 
-             d:DesignHeight="600" d:DesignWidth="900"
-               FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+              d:DesignHeight="600"
+             d:DesignWidth="900"
+             FlowDirection="RightToLeft">
 
+    <Border Background="#FFB4D7FA" CornerRadius="2">
 
-        <Grid Margin="5" >
+        <Grid Margin="5">
+
             <Grid.RowDefinitions>
 
-                <RowDefinition Height="Auto"/> <!--شريط العنوان الرئيسي-->
-                <RowDefinition Height="120"/><!--بطاقه معلومات المريض-->
-                <RowDefinition Height="Auto"/><!--شريط التبويبات -->
-                <RowDefinition Height="Auto"/><!--شريط التخذير للتنبيهات-->
-                <RowDefinition Height="*"/><!--المحتوى الرئيسي-->
+                <!-- شريط العنوان الرئيسي -->
+                <RowDefinition Height="Auto"/>
+
+                <!-- بطاقة معلومات المريض -->
+                <RowDefinition Height="120"/>
+
+                <!-- شريط التبويبات -->
+                <RowDefinition Height="Auto"/>
+
+                <!-- المحتوى الرئيسي -->
+                <RowDefinition Height="*"/>
+
             </Grid.RowDefinitions>
 
-            <!-- 1. شريط العنوان الرئيسي -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
+            <!-- القسم الأول: شريط العنوان الرئيسي -->
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
 
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/><!-- الصورة -->
-                        <ColumnDefinition Width="*"/> <!-- العنوان والوصف -->
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة المستخدم -->
-
                     <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                   Width="42"
-                                   Height="42"
-                                   Margin="5"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Right"/>
-                    
-                    <!-- العنوان والوصف -->
+                           Source="/Styles/Images/user.png"
+                           Width="42"
+                           Height="42"
+                           Margin="5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"/>
 
                     <StackPanel Grid.Column="1"
                                 Orientation="Vertical"
-                                VerticalAlignment="Center"
-                                Margin="10,0,0,0">
-                        
-                        <TextBlock Text="الملف الطبي الالكتروني"
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="الملف الطبي للمريض"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+
+                        <TextBlock Text="عرض ومتابعة جميع المعلومات والحالات الطبية للمريض"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
 
                     </StackPanel>
 
                 </Grid>
             </Border>
-            
-            <!--بطاقه معلومات المريض-->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-                <Grid >
+
+            <!-- القسم الثاني: بطاقة معلومات المريض -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid FlowDirection="RightToLeft">
+
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="2*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="1.6*"/>
+                        <ColumnDefinition Width="4*"/>
                     </Grid.ColumnDefinitions>
 
+                    <!-- اسم المريض ورقم الملف الطبي -->
+                    <StackPanel Grid.Column="0"
+                                VerticalAlignment="Center"
+                                Margin="10,0,15,0">
 
-                    <!-- اسم المريض ورقم الملف -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" >
-                        <Border Width="40" Height="40" Background="#E2E8F0" CornerRadius="20" Margin="0,0,10,0">
-                            <TextBlock Text="👤" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="18"/>
-                        </Border>
-                        <StackPanel VerticalAlignment="Center">
-                            <TextBlock Text="أحمد محمد علي" FontWeight="Bold" FontSize="16" Foreground="#1E293B" />
-                            <TextBlock Text="رقم الملف: 100458" Foreground="#64748B" FontSize="12" />
-                        </StackPanel>
+                        <TextBlock Text="{Binding PatientName}"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+
+                        <TextBlock Text="{Binding RecordNumber, StringFormat='رقم الملف: {0}'}"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+
                     </StackPanel>
 
-                    <!-- الجنس -->
-                    <HeaderedContentControl Grid.Column="1" Header="الجنس" Content="ذكر" Style="{StaticResource PatientMetaItemStyle}" />
+                    <!-- معلومات المريض الأساسية -->
+                    <Grid Grid.Column="1"
+                          VerticalAlignment="Center">
 
-                    <!-- العمر -->
-                    <HeaderedContentControl Grid.Column="2" Header="العمر" Content="45 سنة" Style="{StaticResource PatientMetaItemStyle}" />
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
-                    <!-- تاريخ الميلاد -->
-                    <HeaderedContentControl Grid.Column="3" Header="تاريخ الميلاد" Content="1980/05/12" Style="{StaticResource PatientMetaItemStyle}" />
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                    <!-- الحساسية -->
-                    <HeaderedContentControl Grid.Column="4" Header="الحساسية" Content="حساسية: البنسلين" Style="{StaticResource PatientMetaItemStyle}"/>
+                        <!-- الجنس -->
+                        <HeaderedContentControl
+                            Grid.Row="0"
+                            Grid.Column="0"
+                            Header="الجنس"
+                            Content="{Binding PatientGender}"
+                            Style="{StaticResource PatientMetaItemStyle}"/>
 
 
-                    <!-- فصيلة الدم -->
-                    <HeaderedContentControl Grid.Column="5" Header="فصيلة الدم" Content="0+" Style="{StaticResource PatientMetaItemStyle}" />
+                        <!-- حالة التدخين -->
+                        <HeaderedContentControl
+                            x:Name="SmokingStatusDisplay"
+                            Grid.Row="0"
+                            Grid.Column="1"
+                            Header="حالة التدخين"
+                            Content="{Binding SmokingStatus, TargetNullValue='غير مسجلة'}"
+                            Style="{StaticResource PatientMetaItemStyle}"/>
 
-                    <!-- حالة الزيارة النشطة -->
-                    <Border Grid.Column="6" Background="#F0FDF4" CornerRadius="15" Padding="12,6" VerticalAlignment="Center">
-                        <StackPanel>
-                            <TextBlock Text="● زيارة نشطة" Foreground="#16A34A" FontWeight="Bold" FontSize="11" />
-                            <TextBlock Text="فرع الرياض" Foreground="#64748B" FontSize="10" />
-                        </StackPanel>
-                    </Border>
+                        <!-- فصيلة الدم -->
+                        <HeaderedContentControl
+                            x:Name="BloodGroupDisplay"
+                            Grid.Row="0"
+                            Grid.Column="2"
+                            Header="فصيلة الدم"
+                            Content="{Binding BloodGroup, TargetNullValue='غير مسجلة'}"
+                            Style="{StaticResource PatientMetaItemStyle}"/>
+
+                        <!-- تاريخ الميلاد -->
+                        <HeaderedContentControl
+                            Grid.Row="1"
+                            Grid.Column="0"
+                            Header="تاريخ الميلاد"
+                            Content="{Binding PatientBirthDate}"
+                            Style="{StaticResource PatientMetaItemStyle}"/>
+
+                        <!-- رقم الهاتف الاحتياطي -->
+                        <HeaderedContentControl
+                            Grid.Row="1"
+                            Grid.Column="1"
+                            Header="الرقم الاحتياطي"
+                            Content="{Binding EmergencyPhone}"
+                            Style="{StaticResource PatientMetaItemStyle}"/>
+
+                        <!-- حالة المريض -->
+                        <HeaderedContentControl
+                            Grid.Row="1"
+                            Grid.Column="2"
+                            Header="الحالة"
+                            Style="{StaticResource PatientMetaItemStyle}">
+
+                            <!-- عرض حالة الملف الطبي للمريض المحدد -->
+                            <TextBlock FontWeight="Bold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{Binding PatientStatus}"/>
+
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding PatientStatus}" Value="Active">
+                                                <Setter Property="Text" Value="نشط"/>
+                                                <Setter Property="Foreground" Value="#16803C"/>
+                                            </DataTrigger>
+
+                                            <DataTrigger Binding="{Binding PatientStatus}" Value="Archived">
+                                                <Setter Property="Text" Value="مؤرشف"/>
+                                                <Setter Property="Foreground" Value="#666666"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                        </HeaderedContentControl>
+
+                    </Grid>
 
                 </Grid>
-            </Border>
-
-            <!--شريط التبويبات -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-
-
-                <StackPanel Orientation="Horizontal">
-                    <RadioButton Content="الملخص" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="التشخيصات" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="الادويه" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="الحساسيه" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="الزيارات" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="النتائج" Style="{StaticResource PatientTabButtonStyle}"/>
-                    <RadioButton Content="التاريخ المرضي" Style="{StaticResource PatientTabButtonStyle}"/>
-                </StackPanel>
 
             </Border>
 
-            <!--شريط التحذير للتنبيهات-->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
-                <!--هنا ستظهر التخذيرات الذي في  اسفل التبويبات-->
-                <StackPanel>
-                    <TextBlock Text="📝 ملاحظات إضافية" Style="{StaticResource CardHeaderStyle}"/>
-                    <TextBox Height="30" TextWrapping="Wrap" AcceptsReturn="True" Text="هنا سوف التنبيهات"/>
-                </StackPanel>
+            <!-- القسم الثالث: شريط التبويبات -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <WrapPanel Orientation="Horizontal">
+
+                    <!-- الملخص -->
+                    <RadioButton
+                        Content="الملخص"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- التشخيصات -->
+                    <RadioButton
+                        Content="التشخيصات"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- الأدوية -->
+                    <RadioButton
+                        Content="الأدوية"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- الحساسية -->
+                    <RadioButton
+                        Content="الحساسية"
+                        Click="Allergies_Click"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- العمليات الجراحية -->
+                    <RadioButton
+                        Content="العمليات الجراحية"
+                        Click="Surgeries_Click"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- الأمراض المزمنة -->
+                    <RadioButton
+                        Content="الأمراض المزمنة"
+                        Click="ChronicDiseases_Click"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- الزيارات -->
+                    <RadioButton
+                        Content="الزيارات"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- النتائج -->
+                    <RadioButton
+                        Content="النتائج"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                    <!-- التاريخ المرضي -->
+                    <RadioButton
+                        Content="التاريخ المرضي"
+                        Click="MedicalHistory_Click"
+                        Style="{StaticResource PatientTabButtonStyle}"/>
+
+                </WrapPanel>
+
             </Border>
 
+            <!-- القسم الرابع: منطقة عرض محتوى التبويبات -->
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}">
 
+                <ContentControl
+                    x:Name="MedicalContentPanel"/>
 
-            <!--المحتوى الرئيسي-->
-            <Border Grid.Row="4" Style="{StaticResource MainBorderStyle}" >
-                 <!--هنا ستظهر الواجهات الذي في التبويبات-->
-                <ContentControl>
-                    <StackPanel>
-                        <TextBlock Text="📝 ملاحظات إضافية" Style="{StaticResource CardHeaderStyle}"/>
-                        <TextBox Height="30" TextWrapping="Wrap" AcceptsReturn="True" Text="هنا سوف يتم الواجهات الئي ب التبويبات مثل التشخيصات"/>
-                    </StackPanel>
-                </ContentControl>
             </Border>
-
-
-
-
 
         </Grid>
-
 
     </Border>
 </UserControl>

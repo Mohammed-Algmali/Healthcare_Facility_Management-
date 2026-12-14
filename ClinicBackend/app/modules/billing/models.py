@@ -31,9 +31,13 @@ class PatientInvoice(Base):
     invoice_number: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
     # رقم الفاتورة المالي/الضريبي المطبوع للمريض (مثل: INV-2026-0001)
 
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, unique=True, index=True)
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, index=True)
+    # معرف المريض صاحب الفاتورة
 
-    visit_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("tbVisits.visit_id"), nullable=False, index=True)
+    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
+    # معرف المنشأة الطبية المصدرة للفاتورة (إجباري لعزل البيانات المالية)
+
+    visit_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("tbVisits.visit_id"), nullable=True, index=True)
     # معرف الزيارة الطبية المرتبطة بهذه الفاتورة
 
     total_amount: Mapped[Decimal] = mapped_column(Numeric(10, 2), default=0.0, nullable=False)
@@ -60,14 +64,14 @@ class PatientInvoice(Base):
     invoice_date: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     # تاريخ ووقت إصدار الفاتورة
 
-# ==============================================================================
-# 2. جدول بنود وتفاصيل الفاتورة (tbPatientInvoiceItems)
-# ==================================
     # العلاقات
     items: Mapped[List["PatientInvoiceItem"]] = relationship("PatientInvoiceItem", back_populates="invoice", cascade="all, delete-orphan")
     payments: Mapped[List["PatientPayment"]] = relationship("PatientPayment", back_populates="invoice", cascade="all, delete-orphan")
 
-#============================================
+
+# ==============================================================================
+# 2. جدول بنود وتفاصيل الفاتورة (tbPatientInvoiceItems)
+# ==============================================================================
 class PatientInvoiceItem(Base):
     """
     جدول تفاصيل الخدمات المسعرة داخل فاتورة المريض
@@ -84,7 +88,7 @@ class PatientInvoiceItem(Base):
     # نوع البند المحاسبي: كشفية (Consultation)، تحليل مختبر (Lab)، دواء (Medicine)، أو عملية/ضماد (Procedure)
 
     item_reference_id: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
-    # معرف الخدمة الفعلي في جدولها الأصلي (مثل: lab_test_id أو Medicen_id)
+    # معرف الخدمة الفعلي في جدولها الأصلي (مثل: lab_test_id أو Medicine_id)
 
     item_name: Mapped[str] = mapped_column(String(100), nullable=False)
     # اسم الخدمة المطبوع في الفاتورة (مثل: كشف طبيب استشاري، فحص دم شامل CBC، دواء بنادول)
@@ -114,6 +118,9 @@ class PatientPayment(Base):
     payment_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي لسند القبض
 
+    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
+    # معرف المنشأة الطبية المستلمة للمبلغ (لعزل تقارير الصندوق والمدفوعات)
+
     invoice_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbPatientInvoices.invoice_id"), nullable=False, index=True)
     # معرف الفاتورة التي تم السداد لحسابها
 
@@ -128,8 +135,6 @@ class PatientPayment(Base):
 
     transaction_reference: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     # رقم العملية البنكية أو إشعار التحويل في حال الدفع الإلكتروني
-
-   
 
     payment_date: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     # تاريخ وتوقيت استلام المبلغ بالثواني

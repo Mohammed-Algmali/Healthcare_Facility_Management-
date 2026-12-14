@@ -4,130 +4,175 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Allergy"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="800"
-           FlowDirection="RightToLeft">
+           mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="900"
+             FlowDirection="RightToLeft">
 
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+    <!-- الخلفية الأساسية -->
+    <Border Background="#FFB4D7FA"
+            CornerRadius="2">
 
+        <Grid Margin="5">
 
-        <Grid Margin="5" >
             <Grid.RowDefinitions>
 
+                <!-- العنوان -->
+                <RowDefinition Height="Auto"/>
+
+                <!-- البحث والفلترة -->
+                <RowDefinition Height="Auto"/>
+
+                <!-- جدول الحساسية -->
                 <RowDefinition Height="*"/>
-                <!--شريط العنوان للحساسية المسجلة وزر الاضافة-->
-                <RowDefinition Height="170"/>
-                <!-- شرط العنواين التي تحتوي اخر مراجعة مع الملاحاظات -->
+
             </Grid.RowDefinitions>
 
-            <!--بطاقه معلومات الحساسية وزر الاضافة -->
-            <Border Grid.Row="0"  Style="{StaticResource MainBorderStyle}">
+            <!-- القسم الأول: العنوان -->
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
 
                 <Grid>
-                    <Grid.RowDefinitions>
-                        <!-- شريط الحساسية مع زر الاضافة -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- الجدول الذي سوف يعرض البيانات للمريض  -->
-                        <RowDefinition Height="*"/>
 
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Column="0" Text="الحساسيات المسجلة" Style="{StaticResource CardHeaderStyle}"/>
-                        <RadioButton Grid.Column="1" Content="إضافة حساسية" Style="{StaticResource ButtonADD}" />
-
-
-
-                    </Grid>
-
-
-                    <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}" >
-
-                        <DataGrid >
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="#" Width="50"/>
-                                <DataGridTextColumn Header="المادة المسببة " Width="2*"/>
-                                <DataGridTextColumn Header="نوع الحساسية" Width="1.5*"/>
-                                <DataGridTextColumn Header="التفاعل" Width="1.5*"/>
-                                <DataGridTextColumn Header="الشدة " Width="120"/>
-                                <DataGridTextColumn Header="تاريخ التسجيل " Width="2*"/>
-                                <DataGridTextColumn Header="الحالة" Width="90"/>
-                                <DataGridTextColumn Header="الإجراءات" Width="100"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                    </Border>
-
-
-                </Grid>
-
-            </Border>
-
-            <!--بطاقه معلومات  المراجعات و الملاحظات-->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-
-
-                <Grid >
                     <Grid.ColumnDefinitions>
-                        <!--شريط الحساسية مع زر الاضافة -->
-                        <ColumnDefinition Width="*"/>
-                        <!-- شريط البيانات الجدولية -->
+                        <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Width="42"
+                           Height="42"
+                           Margin="5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"/>
 
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="اخر مراجعة ملاحظة يجب عمل تنسيق  لتغيير تنسيق البطائق" Style="{StaticResource CardHeaderStyle}"/>
+                    <StackPanel Grid.Column="1"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center"
+                                Margin="10,0,0,0">
 
-                        <Grid >
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" >
-                                <HeaderedContentControl Grid.Column="0" Style="{StaticResource InfoCardStyle}"
-                            Header="تاريخ المراجعة " 
-                            Content="22/12/2026"
-                            Tag="👥"/>
+                        <TextBlock Text="عرض مسببات الحساسية"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
 
-                            </Border>
+                        <TextBlock Text="عرض جميع مسببات الحساسية المسجلة في النظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
 
-
-
-                            <HeaderedContentControl Grid.Column="1" Style="{StaticResource InfoCardStyle}"
-                            Header="مراجعة بواسطة" 
-                            Content=" د.سارة علي "
-                            Tag="👥"/>
-
-
-
-
-                        </Grid>
-                    </StackPanel>
-
-
-
-                    <StackPanel Grid.Column="1" Margin="10">
-                        <TextBlock Text="📝 ملاحظات إضافية" FontSize="14" FontWeight="Bold" Foreground="#0066FF" Margin="0,0,0,10"/>
-                        <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" />
                     </StackPanel>
 
                 </Grid>
-
             </Border>
 
+            <!-- القسم الثاني: البحث والفلترة -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
 
+                <Grid>
 
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
+                    <!-- البحث بالاسم أو الكود -->
+                    <TextBox Grid.Column="0"
+                             Margin="0,0,5,0"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Tag="ابحث باسم مسبب الحساسية أو الكود"/>
+
+                    <!-- فلترة التصنيف -->
+                    <ComboBox Grid.Column="1"
+                              Margin="0,0,5,0"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              SelectedIndex="0">
+
+                        <ComboBoxItem Content="جميع التصنيفات"/>
+                        <ComboBoxItem Content="الأدوية"/>
+                        <ComboBoxItem Content="الأغذية"/>
+                        <ComboBoxItem Content="البيئية"/>
+                        <ComboBoxItem Content="التلامسية"/>
+                        <ComboBoxItem Content="الحشرات"/>
+
+                    </ComboBox>
+
+                    <!-- فلترة الحالة -->
+                    <ComboBox Grid.Column="2"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              SelectedIndex="0">
+
+                        <ComboBoxItem Content="جميع الحالات"/>
+                        <ComboBoxItem Content="نشطة"/>
+                        <ComboBoxItem Content="غير نشطة"/>
+
+                    </ComboBox>
+
+                </Grid>
+            </Border>
+
+            <!-- القسم الثالث: جدول مسببات الحساسية -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <DataGrid x:Name="dataGridAllergies"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          ItemsSource="{Binding Allergies}"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          HeadersVisibility="Column"
+                          SelectionMode="Single"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalScrollBarVisibility="Auto"
+                          VerticalScrollBarVisibility="Auto"
+                          RowHeight="42"
+                          ColumnHeaderHeight="42"
+                          MinColumnWidth="0"
+                          FlowDirection="RightToLeft">
+
+                    <DataGrid.Columns>
+
+                        <!-- رقم الحساسية -->
+                        <DataGridTextColumn Header="الرقم"
+                                            Binding="{Binding AllergyCatalogId}"
+                                            Width="0.6*"/>
+
+                        <!-- كود الحساسية -->
+                        <DataGridTextColumn Header="كود الحساسية"
+                                            Binding="{Binding AllergyCode}"
+                                            Width="1*"/>
+
+                        <!-- اسم مسبب الحساسية -->
+                        <DataGridTextColumn Header="مسبب الحساسية"
+                                            Binding="{Binding AllergenName}"
+                                            Width="2*"/>
+
+                        <!-- تصنيف الحساسية -->
+                        <DataGridTextColumn Header="التصنيف"
+                                            Binding="{Binding Category}"
+                                            Width="1.3*"/>
+
+                        <!-- الوصف -->
+                        <DataGridTextColumn Header="الوصف"
+                                            Binding="{Binding Description, TargetNullValue=لا يوجد وصف}"
+                                            Width="2*"/>
+
+                        <!-- الحالة -->
+                        <DataGridTextColumn Header="الحالة"
+                                            Binding="{Binding IsActive}"
+                                            Width="0.8*"/>
+
+                    </DataGrid.Columns>
+
+                </DataGrid>
+            </Border>
 
         </Grid>
-
-
     </Border>
 </UserControl>
+
+
+
+
+
+

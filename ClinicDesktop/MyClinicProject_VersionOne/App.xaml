@@ -10,6 +10,14 @@
              xmlns:rolevms="clr-namespace:MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.RoleAndPermissios"
               xmlns:planview="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.SubscriptionsAndFinance.Plan"
              xmlns:planvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.PlatformAdmin.SubscriptionsAndFinance.Plan"
+             
+             xmlns:snbview="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.SubscriptionsAndFinance.Subscription"
+             xmlns:subvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.PlatformAdmin.SubscriptionsAndFinance.Subscription"
+             
+             xmlns:subadview="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.SubscriptionsAndFinance.SubscriptionAuditLog"
+             xmlns:subadvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.PlatformAdmin.SubscriptionsAndFinance.SubscriptionAuditLog"
+             
+             
              xmlns:employeeview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources"
              xmlns:employeevms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources"
              xmlns:attendanceview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Attendance"
@@ -22,6 +30,35 @@
              
               xmlns:shiftview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts"
              xmlns:shiftvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.Shift"
+             
+              xmlns:dailyshiftview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.EmployShift"
+             xmlns:dailyshiftvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.EmployeeShift"
+            
+             xmlns:patientview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Patients"
+             xmlns:patienttvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.Patients"
+             
+              xmlns:appview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Appointment"
+             xmlns:appvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.Appointment"
+             
+              xmlns:paview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Surgery"
+             xmlns:patvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Surgery"
+              xmlns:paiew="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.Allergy"
+             xmlns:pavms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Allergy"
+             
+              xmlns:medview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen"
+             xmlns:medvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.PharmacyUnit.Medicen"
+             
+             xmlns:presview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription"
+             xmlns:presvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription"
+             
+             xmlns:labview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.Laboratory"
+             xmlns:labvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.Laboratory"
+             
+             xmlns:notview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.Notification"
+             xmlns:notvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Notification"
+             
+              xmlns:setview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.Settings"
+             xmlns:setvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Settings"
              
              
              StartupUri="View/Authentication/LoginView.xaml">
@@ -40,6 +77,7 @@
                 <ResourceDictionary Source="/Styles/Style/TextBlockStyle.xaml"/>
                 <ResourceDictionary Source="/Styles/Style/TextBoxStyles.xaml"/>
                 <ResourceDictionary Source="/Styles/Style/ComboBoxStyles.xaml"/>
+                <ResourceDictionary Source="/Styles/Style/DataGridStyle.xaml"/>
 
             </ResourceDictionary.MergedDictionaries>
             <FontFamily x:Key="CairFont">/MyClinicProject_VersionOne;component/Styles/#Cairo</FontFamily>
@@ -56,8 +94,26 @@
                 <planview:PlanListView/>
             </DataTemplate>
 
+
+            <DataTemplate DataType="{x:Type subvms:SubscriptionListViewModel}">
+                <snbview:SubscriptionListView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type subadvms:SubscriptionChangesLogViewModel}">
+                <subadview:SubscriptionChangesLogView/>
+            </DataTemplate>
+
+
+
+
             <DataTemplate DataType="{x:Type rolevms:RoleListViewModel}">
                 <roleview:RoleListView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type notvms:NotificationDtoViewModel}">
+                <notview:NotificationTabView/>
             </DataTemplate>
 
 
@@ -80,6 +136,49 @@
             <DataTemplate DataType="{x:Type shiftvms:ShiftListViewModel}">
                 <shiftview:ShiftListView/>
             </DataTemplate>
+
+            
+
+            <DataTemplate DataType="{x:Type dailyshiftvms:DailyShiftsTabViewModel}">
+                <dailyshiftview:DailyShiftsTabView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type patvms:SurgeryListViewModel}">
+                <paview:SurgeryListView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type pavms:AllergyListViewModel}">
+                <paiew:AllergiesListView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type medvms:MedicineListViewModel}">
+                <medview:MedicenTabView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type presvms:PrescriptionListViewModel}">
+                <presview:PrescriptionTabView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type setvms:FacilitySettingsViewModel}">
+                <setview:FacilitySettingsView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type appvms:AppointmentListViewModel}">
+                <appview:AppointmentListView/>
+            </DataTemplate>
+
+
+            <DataTemplate DataType="{x:Type labvms:LabOrdersTabViewModel}">
+                <labview:LabOrderTabView/>
+            </DataTemplate>
+
+
+
+
 
 
         </ResourceDictionary>

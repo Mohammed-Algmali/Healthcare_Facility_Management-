@@ -1,0 +1,272 @@
+﻿<Window x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.ChronicDiseases.AddPatientChronicDiseases"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.ChronicDiseases"
+        mc:Ignorable="d"
+        Title="AddPatientChronicDiseases"   Height="500"
+        Width="700"
+        Background="Transparent"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="RightToLeft">
+
+    <Border Background="#FFB4D7FA"
+            CornerRadius="5">
+
+        <Grid>
+
+            <Grid.RowDefinitions>
+
+                <!-- العنوان -->
+                <RowDefinition Height="Auto"/>
+
+                <!-- بيانات المرض المزمن -->
+                <RowDefinition Height="*"/>
+
+                <!-- الملاحظات الطبية -->
+                <RowDefinition Height="110"/>
+
+                <!-- أزرار الحفظ والإلغاء -->
+                <RowDefinition Height="Auto"/>
+
+            </Grid.RowDefinitions>
+
+
+            <!-- القسم الأول: العنوان -->
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Width="42"
+                           Height="42"
+                           Margin="5"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"/>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="إضافة مرض مزمن للمريض"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+
+                        <TextBlock Text="قم بإدخال بيانات المرض المزمن الخاص بالمريض"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
+
+            <!-- القسم الثاني: بيانات المرض المزمن -->
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+
+                    <!-- الصف الأول: اسم المرض والكود -->
+                    <Grid Grid.Row="0"
+                          Margin="0,0,0,10">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+
+                        <!-- اختيار المرض المزمن -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="اسم المرض المزمن *"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox x:Name="txtDiseaseName"
+                                      Height="38"
+                                      IsEditable="True"
+                                      IsTextSearchEnabled="True"
+                                      IsTextSearchCaseSensitive="False"
+                                      TextSearch.TextPath="DiseaseName"
+                                      StaysOpenOnEdit="True"
+                                      ItemsSource="{Binding ChronicDiseases}"
+                                      DisplayMemberPath="DiseaseName"
+                                      SelectedValuePath="DiseaseCatalogId"
+                                      SelectedValue="{Binding NewDisease.DiseaseCatalogId, Mode=TwoWay}"
+                                      Style="{x:Null}"/>
+
+                        </StackPanel>
+
+
+                        <!-- كود المرض المزمن -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="كود المرض"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="txtDiseaseCode"
+                                     IsReadOnly="True"
+                                     Text="{Binding SelectedItem.DiseaseCode,
+                                            ElementName=txtDiseaseName,
+                                            Mode=OneWay}"
+                                     Style="{StaticResource TextBoxStyle}"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+
+                    <!-- الصف الثاني: حالة المرض وتاريخ التشخيص -->
+                    <Grid Grid.Row="1"
+                          Margin="0,0,0,10">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+
+                        <!-- حالة المرض المزمن -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="حالة المرض *"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <!-- عرض الحالات القادمة من السيرفر وربط الاختيار بالمرض الجديد -->
+                            <ComboBox ItemsSource="{Binding StatusOptions}"
+                                  SelectedItem="{Binding NewDisease.Status, Mode=TwoWay}"
+                                  Style="{StaticResource ModernComboBoxStyle}"/>
+
+                        </StackPanel>
+
+
+                        <!-- تاريخ تشخيص المرض -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="تاريخ التشخيص"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <DatePicker x:Name="txtDiseaseDiagnosedDate"
+                                        Height="38"
+                                        Language="en-GB"
+                                        SelectedDateFormat="Short"
+                                        SelectedDate="{Binding DiagnosedDate, Mode=TwoWay}"/>
+
+                        </StackPanel>
+
+                    </Grid>
+
+
+                    <!-- الصف الثالث: العلاج الحالي -->
+                    <Grid Grid.Row="2"
+                          Margin="0,0,5,0">
+
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0"
+                                   Text="العلاج الحالي"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox Grid.Row="1"
+                                 x:Name="txtCurrentTreatment"
+                                 Height="Auto"
+                                 MinHeight="45"
+                                 TextWrapping="Wrap"
+                                 Text="{Binding NewDisease.CurrentTreatment,
+                                        UpdateSourceTrigger=PropertyChanged}"
+                                 AcceptsReturn="True"
+                                 VerticalContentAlignment="Top"
+                                 VerticalScrollBarVisibility="Auto"
+                                 Padding="8"
+                                 BorderBrush="#D1D5DB"
+                                 BorderThickness="1"/>
+
+                    </Grid>
+
+                </Grid>
+
+            </Border>
+
+
+            <!-- القسم الثالث: الملاحظات الطبية -->
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0"
+                               Text="📝 ملاحظات طبية إضافية"
+                               Style="{StaticResource CardHeaderStyle}"
+                               Margin="0,0,0,5"/>
+
+                    <TextBox Grid.Row="1"
+                             x:Name="txtDiseaseNotes"
+                             TextWrapping="Wrap"
+                             AcceptsReturn="True"
+                             VerticalContentAlignment="Top"
+                             VerticalScrollBarVisibility="Auto"
+                             Padding="8"
+                             BorderBrush="#D1D5DB"
+                             BorderThickness="1"
+                             Text="{Binding NewDisease.Notes,
+                                    UpdateSourceTrigger=PropertyChanged}"/>
+
+                </Grid>
+
+            </Border>
+
+
+            <!-- القسم الرابع: أزرار الحفظ والإلغاء -->
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <StackPanel Orientation="Horizontal"
+                            FlowDirection="LeftToRight">
+
+                    <!-- زر الإلغاء -->
+                    <Button x:Name="btnCreateDiseaseExit"
+                            Style="{StaticResource ButtonExit}"/>
+
+                    <!-- زر الحفظ -->
+                    <Button x:Name="btnCreateDiseaseSave"
+                            Command="{Binding SaveCommand}"
+                            Style="{StaticResource ButtonSave}"/>
+
+                </StackPanel>
+
+            </Border>
+
+        </Grid>
+
+    </Border>
+</Window>

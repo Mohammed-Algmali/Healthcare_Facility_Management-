@@ -27,6 +27,9 @@ class Notification(Base):
     notification_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للإشعار
 
+    facility_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=True, index=True)
+    # معرف المنشأة المرتبطة بالإشعار (يقبل Null للإشعارات العامة الصادرة من المنصة)
+
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, index=True)
     # معرف المستخدم (طبيب، مريض، موظف استقبال) المستلم لهذا التنبيه
 
@@ -39,7 +42,6 @@ class Notification(Base):
     type: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     # تصنيف نوع الإشعار (مثل: Appointment, Laboratory, Billing, SystemAlert)
 
-    # الحقول الإضافية الموصى بها لإدارة الإشعارات برمجياً:
     is_read: Mapped[bool] = mapped_column(Boolean, default=False)
     # هل قام المستخدم بقراءة الإشعار أم لا يزال جديداً (Unread)
 
@@ -59,6 +61,9 @@ class AuditLog(Base):
     audit_logs_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي لسجل العملية الرقابية
 
+    facility_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=True, index=True)
+    # معرف المنشأة التي تمت داخلها العملية (لعزل سجلات التدقيق، ويقبل Null لعمليات إدارة المنصة)
+
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, index=True)
     # معرف المستخدم أو الموظف الذي قام بتنفيذ الإجراء
 
@@ -66,9 +71,9 @@ class AuditLog(Base):
     # نوع العملية المنفذة (مثل: CREATE إضافة، UPDATE تعديل، DELETE حذف، LOGIN تسجيل دخول)
 
     table_name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
-    # اسم الجدول الذي تم التعديل عليه (مثل: tbVisits، patient، tbPrescriptions)
+    # اسم الجدول الذي تم التعديل عليه (مثل: tbVisits، tbMedicalFiles، tbPrescriptions)
 
-    recored_number: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+    record_number: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
     # الرقم التعريفي للسجل (Record ID) الذي طرأ عليه التغيير
 
     old_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
@@ -77,5 +82,5 @@ class AuditLog(Base):
     new_value: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     # القيمة الجديدة التي تم حفظها بعد التعديل
 
-    create_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+    created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
     # التاريخ والوقت الدقيق بالثواني للحظة تنفيذ الإجراء

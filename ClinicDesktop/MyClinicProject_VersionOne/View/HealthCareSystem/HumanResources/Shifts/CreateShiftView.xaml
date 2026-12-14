@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts"
         mc:Ignorable="d"
         Width="580" Height="430"
-         WindowStartupLocation="CenterScreen"
+        WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         Background="Transparent"
            FlowDirection="RightToLeft">

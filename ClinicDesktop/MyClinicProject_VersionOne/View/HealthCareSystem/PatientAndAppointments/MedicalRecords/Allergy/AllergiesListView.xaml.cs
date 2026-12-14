@@ -23,6 +23,7 @@ namespace MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointment
         public AllergiesListView()
         {
             InitializeComponent();
+            this.DataContext = new AllergyListViewModel();
         }
     }
 }

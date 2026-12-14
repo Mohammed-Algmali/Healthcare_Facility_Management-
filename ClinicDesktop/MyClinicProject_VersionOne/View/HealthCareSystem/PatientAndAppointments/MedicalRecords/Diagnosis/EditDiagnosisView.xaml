@@ -14,14 +14,19 @@
     <Border  Background="#FFB4D7FA" CornerRadius="5">
         <Grid>
             <Grid.RowDefinitions>
-               
-                <RowDefinition Height="Auto"/>              <!--العنوان-->
-                <RowDefinition Height="Auto"/>              <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
-                
-                <RowDefinition Height="*"/>                 <!--المحتوي-->
-                <RowDefinition Height="150"/>               <!--الصف الثالث الذي يحتوي علي الملاحظات-->
 
-                <RowDefinition Height="Auto"/>              <!--الصف الرابع والذي يحتوي على الازرار-->
+                <RowDefinition Height="Auto"/>
+                <!--العنوان-->
+                <RowDefinition Height="Auto"/>
+                <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
+
+                <RowDefinition Height="*"/>
+                <!--المحتوي-->
+                <RowDefinition Height="150"/>
+                <!--الصف الثالث الذي يحتوي علي الملاحظات-->
+
+                <RowDefinition Height="Auto"/>
+                <!--الصف الرابع والذي يحتوي على الازرار-->
             </Grid.RowDefinitions>
 
             <!--العنوان-->
@@ -217,3 +222,4 @@
 
     </Border>
 </Window>
+    

@@ -1,0 +1,247 @@
+﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.ChronicDiseases.PatientChronicDiseasesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.ChronicDiseases"
+             mc:Ignorable="d" 
+               d:DesignHeight="450"
+             d:DesignWidth="800">
+
+    <Grid FlowDirection="RightToLeft"
+          Margin="5">
+
+        <Grid.RowDefinitions>
+
+            <!-- العنوان وزر الإضافة -->
+            <RowDefinition Height="Auto"/>
+
+            <!-- جدول الأمراض المزمنة للمريض -->
+            <RowDefinition Height="*"/>
+
+        </Grid.RowDefinitions>
+
+
+        <!-- القسم الأول: العنوان وزر الإضافة -->
+        <Grid Grid.Row="0"
+              Margin="5,5,5,15">
+
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Grid.Column="0"
+                        VerticalAlignment="Center">
+
+                <TextBlock Text="الأمراض المزمنة المسجلة"
+                           Style="{StaticResource CardHeaderStyle}"/>
+
+                <TextBlock Text="عرض وإدارة الأمراض المزمنة المرتبطة بالمريض"
+                           Style="{StaticResource SecondaryTextTitlePage}"
+                           Margin="0,5,0,0"/>
+
+            </StackPanel>
+
+            <!-- زر فتح نافذة إضافة مرض مزمن -->
+            <RadioButton Grid.Column="1"
+                         Content="إضافة مرض مزمن"
+                         Style="{StaticResource ButtonADD}"
+                         Width="145"
+                         Click="AddChronicDisease_Click"
+                         VerticalAlignment="Center"/>
+
+        </Grid>
+
+
+        <!-- القسم الثاني: جدول الأمراض المزمنة للمريض -->
+        <DataGrid Grid.Row="1"
+                  x:Name="dataGridChronicDiseases"
+                  ItemsSource="{Binding PatientChronicDiseases}"
+                  Margin="5"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  CanUserDeleteRows="False"
+                  HeadersVisibility="Column"
+                  SelectionMode="Single"
+                  GridLinesVisibility="Horizontal"
+                  HorizontalScrollBarVisibility="Auto"
+                  VerticalScrollBarVisibility="Auto"
+                  RowHeight="42"
+                  ColumnHeaderHeight="42"
+                  MinColumnWidth="0"
+                  FlowDirection="RightToLeft">
+
+            <DataGrid.Columns>
+
+                <!-- رقم سجل المرض المزمن -->
+                <DataGridTextColumn
+                    Header="الرقم"
+                    Binding="{Binding Id}"
+                    Width="0.5*"/>
+
+
+                <!-- اسم المرض المزمن -->
+                <DataGridTextColumn
+                    Header="اسم المرض"
+                    Binding="{Binding DiseaseName}"
+                    Width="1.5*"/>
+
+
+                <!-- حالة المرض المزمن -->
+                <DataGridTemplateColumn
+                    Header="حالة المرض"
+                    Width="1.2*">
+
+                    <DataGridTemplateColumn.CellTemplate>
+
+                        <DataTemplate>
+
+                            <TextBlock HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"
+                                       FontWeight="Bold">
+
+                                <TextBlock.Style>
+
+                                    <Style TargetType="TextBlock">
+
+                                        <Setter Property="Text"
+                                                Value="{Binding Status}"/>
+
+                                        <Style.Triggers>
+
+                                            <!-- المرض تحت السيطرة -->
+                                            <DataTrigger Binding="{Binding Status}"
+                                                         Value="Controlled">
+
+                                                <Setter Property="Text"
+                                                        Value="تحت السيطرة"/>
+
+                                                <Setter Property="Foreground"
+                                                        Value="#16803C"/>
+
+                                            </DataTrigger>
+
+
+                                            <!-- المرض نشط -->
+                                            <DataTrigger Binding="{Binding Status}"
+                                                         Value="Active">
+
+                                                <Setter Property="Text"
+                                                        Value="نشط"/>
+
+                                                <Setter Property="Foreground"
+                                                        Value="#D97706"/>
+
+                                            </DataTrigger>
+
+
+                                            <!-- المرض غير منضبط -->
+                                            <DataTrigger Binding="{Binding Status}"
+                                                         Value="Uncontrolled">
+
+                                                <Setter Property="Text"
+                                                        Value="غير منضبط"/>
+
+                                                <Setter Property="Foreground"
+                                                        Value="#DC2626"/>
+
+                                            </DataTrigger>
+
+                                        </Style.Triggers>
+
+                                    </Style>
+
+                                </TextBlock.Style>
+
+                            </TextBlock>
+
+                        </DataTemplate>
+
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+
+                <!-- تاريخ تشخيص المرض -->
+                <DataGridTextColumn
+                    Header="تاريخ التشخيص"
+                    Binding="{Binding DiagnosedDate,
+                              TargetNullValue=غير مسجل}"
+                    Width="1.2*"/>
+
+
+                <!-- العلاج الحالي -->
+                <DataGridTextColumn
+                    Header="العلاج الحالي"
+                    Binding="{Binding CurrentTreatment,
+                              TargetNullValue=غير مسجل}"
+                    Width="1.5*"/>
+
+
+                <!-- الملاحظات الطبية -->
+                <DataGridTextColumn
+                    Header="الملاحظات"
+                    Binding="{Binding Notes,
+                              TargetNullValue=لا توجد}"
+                    Width="1.5*"/>
+
+
+                <!-- تاريخ تسجيل المرض في النظام -->
+                <DataGridTextColumn
+                    Header="تاريخ التسجيل"
+                    Binding="{Binding CreatedAt,
+                              StringFormat={}{0:yyyy/MM/dd},
+                              ConverterCulture=en-GB}"
+                    Width="1.2*"/>
+
+
+                <!-- الإجراءات -->
+                <DataGridTemplateColumn
+                    Header="الإجراءات"
+                    Width="115">
+
+                    <DataGridTemplateColumn.CellTemplate>
+
+                        <DataTemplate>
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center">
+
+                                <!-- تعديل المرض المزمن -->
+                                <Button Content="تعديل"
+                                        Width="48"
+                                        Height="28"
+                                        Margin="3,0"
+                                        Background="#1976D2"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Cursor="Hand"/>
+
+
+                                <!-- حذف المرض المزمن -->
+                                <Button Content="حذف"
+                                        Width="48"
+                                        Height="28"
+                                        Margin="3,0"
+                                        Background="#D32F2F"
+                                        Foreground="White"
+                                        BorderThickness="0"
+                                        Cursor="Hand"/>
+
+                            </StackPanel>
+
+                        </DataTemplate>
+
+                    </DataGridTemplateColumn.CellTemplate>
+
+                </DataGridTemplateColumn>
+
+            </DataGrid.Columns>
+
+        </DataGrid>
+
+    </Grid>
+
+</UserControl>

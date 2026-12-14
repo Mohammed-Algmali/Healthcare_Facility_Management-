@@ -5,236 +5,395 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Patients"
         mc:Ignorable="d"
-        Title="EditPatientView" Height="630" Width="800"  
-        Background="Transparent"
+        Title="EditPatientView" 
+        Width="860"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
         WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"
-        >
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+        FontFamily="{DynamicResource CairFont}"
+        Background="#B4D7FA">
 
+    <Grid Margin="15">
 
-        <Grid Margin="5" >
-            <Grid.RowDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="10"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
 
-                <!-- العنوان والنص التوضيحي -->
-                <RowDefinition Height="Auto"/>
-                 <RowDefinition Height="Auto"/>              <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
+        <!-- ============================================= -->
+        <!-- القسم الأول: عنوان النافذة -->
+        <!-- ============================================= -->
 
-                <!--"❶ البيانات الأساسية"-->
-                <RowDefinition Height="Auto"/>
-                <!--"❷ العنوان ومعلومات التواصل"-->
-                <RowDefinition Height="Auto"/>
-                <!-- ملاحظات -->
-                <RowDefinition Height="Auto"/>
-                <!-- الازرار -->
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <!-- 1. العنوان والنص التوضيحي -->
-            <!-- العنوان والوصف -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
-
-                    <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
-                        <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
-                        <ColumnDefinition Width="*"/>
-
-                    </Grid.ColumnDefinitions>
-
-
-                    <!-- صورة المستخدم -->
-
-                    <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                   Width="42"
-                                   Height="42"
-                                   Margin="5"
-                                   VerticalAlignment="Center"
-                                   HorizontalAlignment="Right"/>
-
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                                Orientation="Vertical"
-                                VerticalAlignment="Center"
-                                Margin="10,0,0,0">
-
-
-                        <TextBlock Text="تعديل بيانات المريض "
-                                              Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock   Text="قم بتعديل بيانات المريض  الموجوده في النظام" 
-                                              Style="{StaticResource SecondaryTextTitlePage}"/>
-
-
-                    </StackPanel>
-
-                </Grid>
-            </Border>
-            <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
-            <Border  Grid.Row="1" Style="{StaticResource ReadOnlyInfoBorderStyle}"  >
-
-                <Grid  >
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <!--العمود االاول الذي يةجد به الملاحظه-->
-                        <ColumnDefinition Width="*"/>
-                        <!--العمود الثاني الذي يحنوي علي رقم التشخيص -->
-                        <ColumnDefinition Width="*"/>
-                        <!--العمود الثالث والذي يحتوي علي تاريخ الانشاء -->
-                    </Grid.ColumnDefinitions>
-
-                    <!--العمود االاول الذي يةجد به الملاحظه-->
-                    <StackPanel Grid.Column="0" Margin="0,0,5,0" >
-                        <TextBlock Text="📝 بيانات تعريفيه -غير قابله للتعديل"  Style="{StaticResource FiledLabelStyle}"/>
-                    </StackPanel>
-
-
-                    <!--العمود الثاني الذي يحنوي علي رقم التشخيص -->
-                    <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                        <TextBlock Text="رقم المريض" Style="{StaticResource FiledLabelStyle}"/>
-                        <TextBox Grid.Column="0"  
-                                     x:Name="txtPatientId" Text="DGN-000148" Style="{DynamicResource TextBoxStyle}" />
-
-                    </StackPanel>
-
-                    <!--العمود الثالث والذي يحتوي علي تاريخ الانشاء -->
-                    <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                        <TextBlock Text="تاربخ الانشاء*"  Style="{StaticResource FiledLabelStyle}"/>
-                        <TextBox x:Name="txtPatientCreateAt"  Text="2026/02/02" Style="{StaticResource TextBoxStyle}"/>
-                    </StackPanel>
-
-
-                </Grid>
-
-            </Border>
-
-
-            <!--"❶ البيانات الأساسية"-->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
-                    <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            <TextBlock Text="الاسم الكامل*" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox x:Name="txtPatientName" Text="مثال: محمد امين محمد غالب " Style="{StaticResource TextBoxStyle}"/>
-                        </StackPanel>
-
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="* اسم المستخدم" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox x:Name="txtPatient" Text="أدخل اسم المستخدم ..." Style="{StaticResource TextBoxStyle}"/>
-                        </StackPanel>
-
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="الجنس" Style="{StaticResource FiledLabelStyle}" />
-                            <TextBox x:Name="txtPatientGender" Text="1"  Style="{StaticResource TextBoxStyle}"/>
-
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-
-
-
-
-            </Border>
-
-            <!--"❷ العنوان ومعلومات التواصل"-->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
-                    <TextBlock Text="❷ العنوان ومعلومات التواصل" Style="{StaticResource CardHeaderStyle}"/>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0" >
-                            <TextBlock Text=" الهاتف*" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox x:Name="txtPatientPhone" Style="{StaticResource TextBoxStyle}" Text="774074066" />
-                        </StackPanel>
-
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="* الايميل" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="txtPatientEmail"  Text="Mohammed@moh.com ..." Style="{StaticResource TextBoxStyle}"/>
-                        </StackPanel>
-
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text=" العنوان*" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox x:Name="txtPatientAddress" Text="مثلا تعز-جوار مصانع هائل سعيد" Style="{StaticResource TextBoxStyle}" />
-
-                        </StackPanel>
-
-
-
-                    </Grid>
-                </StackPanel>
-
-            </Border>
-
-            <!-- 4. الملاحظات -->
-            <Border Grid.Row="4" Style="{StaticResource MainBorderStyle}" >
-                <StackPanel>
-                    <TextBlock Text="📝 ملاحظات إضافية" Style="{StaticResource CardHeaderStyle}"/>
-                    <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Text="يجب اضافه بيانات غير هذا مثل الجنس و الجنسيه وبعض من البيانات  تنبيه هام هذا الواجهه عند تكبير الواجهه مغير متجاوب/txtPatientPhone/txtPatientEmail/txtPatientAddress/txtPatientNotes/txtPatientEditExit/txtPatientEditSave/txtPatientGender/txtPatientName/txtPatientId/txtPatientCreateAt/"/>
-                    <TextBlock x:Name="txtPatientNotes" Text="0/500" FontSize="10" Foreground="Gray" HorizontalAlignment="Right" Margin="0,2,0,0"/>
-                </StackPanel>
-
-            </Border>
-
-
-
-            <!--الازرار  -->
-            <Border Grid.Row="5"
+        <Border Grid.Row="0"
                 Style="{StaticResource MainBorderStyle}">
 
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight">
-                    <!-- زر الإلغاء -->
+            <StackPanel Orientation="Horizontal"
+                        FlowDirection="RightToLeft"
+                        VerticalAlignment="Center">
 
-                    <Button Style="{StaticResource ButtonExit}"
-                            x:Name="txtPatientEditExit"
-                             />
+                <Border Width="45"
+                        Height="45"
+                        Background="#EAF3FF"
+                        CornerRadius="10"
+                        Margin="0,0,12,0">
 
+                    <TextBlock Text="&#xE70F;"
+                               FontFamily="Segoe MDL2 Assets"
+                               FontSize="25"
+                               Foreground="#0048FF"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                </Border>
 
-                    <!-- زر الحفظ -->
+                <StackPanel VerticalAlignment="Center">
 
-                    <Button Style="{StaticResource ButtonSave}"
-                            x:Name="txtPatientEditSave"
-                                 />
+                    <TextBlock Text="تعديل بيانات المريض"
+                               Style="{StaticResource PrimaryTextTitleadd}"/>
 
+                    <TextBlock Text="تحديث بيانات المريض المحدد وملفه الطبي"
+                               Style="{StaticResource SecondaryTextTitlePage}"/>
 
                 </StackPanel>
 
-            </Border>
+            </StackPanel>
+        </Border>
 
+        <!-- ============================================= -->
+        <!-- القسم الثاني: معلومات حساب المريض - Users -->
+        <!-- ============================================= -->
 
+        <Border Grid.Row="2"
+                Style="{StaticResource MainBorderStyle}">
 
+            <StackPanel>
 
+                <TextBlock Text="١. معلومات حساب المريض"
+                           Style="{StaticResource CardHeaderStyle}"/>
 
-        </Grid>
+                <Grid>
 
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-    </Border>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="10"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- الاسم الكامل للمريض -->
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="0"
+                                Margin="0,0,6,0">
+
+                        <TextBlock Text="الاسم الكامل *"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtPatientFullName"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding UserFullName, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    </StackPanel>
+
+                    <!-- اسم المستخدم -->
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="1"
+                                Margin="6,0">
+
+                        <TextBlock Text="اسم المستخدم *"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtPatientUsername"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    </StackPanel>
+
+                    <!-- رقم الهاتف -->
+                    <StackPanel Grid.Row="0"
+                                Grid.Column="2"
+                                Margin="6,0,0,0">
+
+                        <TextBlock Text="رقم هاتف المريض"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtPatientPhone"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding UserPhone, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    </StackPanel>
+
+                    <!-- البريد الإلكتروني -->
+                    <StackPanel Grid.Row="2"
+                                Grid.Column="0"
+                                Margin="0,0,6,0">
+
+                        <TextBlock Text="البريد الإلكتروني للمريض"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtPatientEmail"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding UserEmail, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    </StackPanel>
+
+                    <!-- عنوان المريض -->
+                    <StackPanel Grid.Row="2"
+                                Grid.Column="1"
+                                Margin="6,0">
+
+                        <TextBlock Text="عنوان المريض"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtPatientAddress"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding UserAddress, UpdateSourceTrigger=PropertyChanged}"/>
+
+                    </StackPanel>
+
+                    <!-- رقم الملف الطبي بدلاً من كلمة المرور -->
+                    <StackPanel Grid.Row="2"
+                                Grid.Column="2"
+                                Margin="6,0,0,0">
+
+                        <TextBlock Text="رقم الملف الطبي"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtRecordNumber"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding RecordNumber}"
+                                 IsReadOnly="True"
+                                 Background="#EAF2FF"/>
+
+                    </StackPanel>
+
+                    <!-- صلاحية المستخدم - للعرض فقط -->
+                    <StackPanel Grid.Row="4"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3">
+
+                        <TextBlock Text="صلاحية المستخدم"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <Border Height="38"
+                                Background="#EAF2FF"
+                                CornerRadius="7"
+                                BorderBrush="#D6E5FF"
+                                BorderThickness="1">
+
+                            <StackPanel Orientation="Horizontal"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center">
+
+                                <TextBlock Text="&#xE8D7;"
+                                           FontFamily="Segoe MDL2 Assets"
+                                           FontSize="15"
+                                           Foreground="#0048FF"
+                                           Margin="0,0,8,0"/>
+
+                                <TextBlock Text="سيتم الاحتفاظ بصلاحية المستخدم الحالية"
+                                           Foreground="#0048FF"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"/>
+
+                            </StackPanel>
+                        </Border>
+
+                    </StackPanel>
+
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ============================================= -->
+        <!-- القسم الثالث: المعلومات الشخصية -->
+        <!-- ============================================= -->
+
+        <Border Grid.Row="4"
+                Style="{StaticResource MainBorderStyle}">
+
+            <StackPanel>
+
+                <TextBlock Text="٢. المعلومات الشخصية"
+                           Style="{StaticResource CardHeaderStyle}"/>
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- جنس المريض -->
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,6,0">
+
+                        <TextBlock Text="الجنس *"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <ComboBox x:Name="CmbGender"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding Gender, Mode=TwoWay}">
+
+                            <ComboBoxItem Content="ذكر"
+                                          Tag="Male"/>
+
+                            <ComboBoxItem Content="أنثى"
+                                          Tag="Female"/>
+
+                        </ComboBox>
+
+                    </StackPanel>
+
+                    <!-- تاريخ ميلاد المريض -->
+                    <StackPanel Grid.Column="1"
+                                Margin="6,0">
+
+                        <TextBlock Text="تاريخ الميلاد *"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <DatePicker x:Name="DpBirthdayPatientDate"
+                            Height="38"
+                            SelectedDateFormat="Short"
+                            SelectedDate="{Binding BirthDate, Mode=TwoWay}" />
+
+                    </StackPanel>
+
+                    <!-- حالة الملف الطبي -->
+                    <StackPanel Grid.Column="2"
+                                Margin="6,0,0,0">
+
+                        <TextBlock Text="حالة المريض"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <ComboBox x:Name="CmbPatientStatus"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  SelectedValuePath="Tag"
+                                  SelectedValue="{Binding MedicalFileStatus, Mode=TwoWay}">
+
+                            <ComboBoxItem Content="نشط"
+                                          Tag="Active"/>
+
+                            <ComboBoxItem Content="غير نشط"
+                                          Tag="Inactive"/>
+
+                        </ComboBox>
+
+                    </StackPanel>
+
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- ============================================= -->
+        <!-- القسم الرابع: معلومات الاتصال في الطوارئ -->
+        <!-- ============================================= -->
+
+        <Border Grid.Row="6"
+                Style="{StaticResource MainBorderStyle}">
+
+            <StackPanel>
+
+                <TextBlock Text="٣. معلومات الاتصال في حالات الطوارئ"
+                           Style="{StaticResource CardHeaderStyle}"/>
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- رقم هاتف الطوارئ -->
+                    <StackPanel Grid.Column="0"
+                                Margin="0,0,6,0">
+
+                        <TextBlock Text="رقم اتصال الطوارئ"
+                                   Style="{StaticResource FiledLabelStyle}"/>
+
+                        <TextBox x:Name="TxtEmergencyPhone"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 MaxLength="20"
+                                 Text="{Binding EmergencyContactPhone, UpdateSourceTrigger=LostFocus}"/>
+
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Text="رقم الشخص الذي يمكن التواصل معه عند الضرورة"
+                               VerticalAlignment="Center"
+                               Margin="15,12,0,0"
+                               Foreground="#64748B"
+                               FontSize="12"
+                               TextWrapping="Wrap"/>
+
+                </Grid>
+
+            </StackPanel>
+        </Border>
+
+        <!-- ============================================= -->
+        <!-- القسم الخامس: أزرار الحفظ والإلغاء -->
+        <!-- ============================================= -->
+
+        <Border Grid.Row="8"
+                Background="White"
+                CornerRadius="8"
+                Padding="12"
+                Margin="0,5,0,0">
+
+            <Grid>
+
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- توضيح العملية -->
+                <StackPanel Grid.Column="0"
+                            VerticalAlignment="Center">
+
+                    <TextBlock Text="سيتم تحديث بيانات المريض وملفه الطبي عند الحفظ"
+                               Foreground="#64748B"
+                               FontSize="12"/>
+
+                </StackPanel>
+
+                <!-- أزرار الإلغاء والحفظ -->
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            FlowDirection="LeftToRight">
+
+                    <Button Style="{StaticResource ButtonExit}"
+                            x:Name="BtnPatientUpdateExit"
+                            Command="{Binding CancelCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <Button Style="{StaticResource ButtonSave}"
+                            x:Name="BtnPatientUpdateSave"
+                            Command="{Binding SaveCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                </StackPanel>
+
+            </Grid>
+        </Border>
+
+    </Grid>
 </Window>

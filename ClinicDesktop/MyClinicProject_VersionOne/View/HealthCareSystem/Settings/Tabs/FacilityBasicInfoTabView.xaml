@@ -1,0 +1,427 @@
+﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.Settings.Tabs.FacilityBasicInfoTabView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.Settings.Tabs"
+             mc:Ignorable="d"
+             d:DesignHeight="680" d:DesignWidth="1000"
+             FlowDirection="RightToLeft">
+
+    <UserControl.Resources>
+        <!-- محوّل قياسي لتحويل القيم المنطقية (true/false) إلى (Visible/Collapsed) للتحكم بظهور الأزرار وأيقونات القفل -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+
+        <!-- تنسيق موحد لحقول الإدخال النصية مع تمييز تلقائي وتلميح فوري لأي حقل مقفول بالصلاحيات -->
+        <Style x:Key="CleanInputTextBox" TargetType="TextBox">
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="#0F172A"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="InputBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- تمييز حدود الحقل باللون الأزرق عند التركيز للكتابة -->
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="#2563EB"/>
+                            </Trigger>
+                            <!-- عند قفل الحقل (IsReadOnly=True) يُطبَّق المظهر الرمادي وتظهر رسالة المنع تلقائياً -->
+                            <Trigger Property="IsReadOnly" Value="True">
+                                <Setter TargetName="InputBorder" Property="Background" Value="#F1F5F9"/>
+                                <Setter TargetName="InputBorder" Property="BorderBrush" Value="#E2E8F0"/>
+                                <Setter Property="Foreground" Value="#64748B"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                                <Setter Property="ToolTip" Value="ليس لديك صلاحية تعديل هذا الحقل"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- تنسيق موحد لحاوية منتقي التاريخ (DatePicker) لتوحيد المظهر الرمادي والتلميح عند تعطيله بالصلاحيات -->
+        <Style x:Key="DatePickerContainerStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="8"/>
+            <Setter Property="Height" Value="40"/>
+            <!-- إظهار التلميح التوضيحي حتى عندما يكون العنصر معطّلاً -->
+            <Setter Property="ToolTipService.ShowOnDisabled" Value="True"/>
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Background" Value="#F1F5F9"/>
+                    <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                    <Setter Property="ToolTip" Value="ليس لديك صلاحية تعديل هذا الحقل"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- تنسيق موحد لعناوين الحقول -->
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#334155"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- تنسيق أيقونة القفل الديناميكية التي تظهر بجانب عنوان أي حقل لا يملك المستخدم صلاحية تعديله -->
+        <Style x:Key="LockIconStyle" TargetType="TextBlock">
+            <Setter Property="Text" Value="🔒"/>
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Margin" Value="5,0,0,6"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="ToolTip" Value="حقل للقراءة فقط حسب صلاحيات دورك الحالي"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- محتوى الحقول داخل ScrollViewer -->
+        <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="0,0,4,10">
+
+                <!-- =============================================================== -->
+                <!-- المجموعة الأولى: معلومات المنشأة والترخيص والشعار                -->
+                <!-- =============================================================== -->
+                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0" Text="① معلومات المنشأة والترخيص" FontSize="14" FontWeight="Bold" Foreground="#1D4ED8" VerticalAlignment="Center"/>
+
+                            <!-- شارة حالة المنشأة للعرض فقط -->
+                            <Border Grid.Column="1" Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="12" Padding="12,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="الحالة: " FontSize="12" Foreground="#065F46"/>
+                                    <TextBlock Text="{Binding FacilityStatus, FallbackValue='Active'}" FontSize="12" FontWeight="Bold" Foreground="#047857"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- بطاقة الشعار وزر تغييره (يظهر الزر فقط لمن يملك صلاحية facilities.update) -->
+                            <StackPanel Grid.Column="0" Margin="0,0,20,0" VerticalAlignment="Top" HorizontalAlignment="Center">
+                                <Border Width="115" Height="115" CornerRadius="14" Background="White" BorderBrush="#CBD5E1" BorderThickness="1">
+                                    <Image Source="{Binding LogoImage}" Stretch="Uniform" Margin="8"/>
+                                </Border>
+                                <Button Content="تغيير الشعار"
+                                        Command="{Binding SelectLogoCommand}"
+                                        Visibility="{Binding CanUpdateFacility, Converter={StaticResource BoolToVis}}"
+                                        Height="34"
+                                        Margin="0,10,0,0"
+                                        Background="#EFF6FF"
+                                        Foreground="#1D4ED8"
+                                        BorderBrush="#BFDBFE"
+                                        BorderThickness="1"
+                                        FontSize="12"
+                                        FontWeight="Bold"
+                                        Cursor="Hand"/>
+                            </StackPanel>
+
+                            <!-- شبكة حقول الهوية والترخيص (كل حقل مربوط بصلاحيته الدقيقة من PermissionService) -->
+                            <Grid Grid.Column="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+
+                                <!-- 1. اسم المنشأة (مربوط بصلاحية facilities.update.name) -->
+                                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,14">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="اسم المنشأة" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Style="{StaticResource LockIconStyle}"
+                                                   Visibility="{Binding IsNameReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                    <TextBox Text="{Binding FacilityName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                             IsReadOnly="{Binding IsNameReadOnly}"
+                                             Style="{StaticResource CleanInputTextBox}"/>
+                                </StackPanel>
+
+                                <!-- 2. رمز المنشأة (مربوط بصلاحية facilities.update.code) -->
+                                <StackPanel Grid.Row="0" Grid.Column="1" Margin="4,0,4,14">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="رمز المنشأة" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Style="{StaticResource LockIconStyle}"
+                                                   Visibility="{Binding IsCodeReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                    <TextBox Text="{Binding FacilityCode, UpdateSourceTrigger=PropertyChanged}"
+                                             IsReadOnly="{Binding IsCodeReadOnly}"
+                                             Style="{StaticResource CleanInputTextBox}"/>
+                                </StackPanel>
+
+                                <!-- 3. نوع المنشأة (مربوط بصلاحية facilities.update.type عبر IsEnabled) -->
+                                <StackPanel Grid.Row="0" Grid.Column="2" Margin="8,0,0,14">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="نوع المنشأة *" Style="{StaticResource FieldLabelStyle}"/>
+                                        <!-- تظهر أيقونة القفل تلقائياً عندما تكون CanEditType = False -->
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource LockIconStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CanEditType}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <ComboBox ItemsSource="{Binding FacilityTypesList}"
+                                              SelectedItem="{Binding SelectedFacilityType}"
+                                              IsEnabled="{Binding CanEditType}"
+                                              ToolTipService.ShowOnDisabled="True"
+                                              Style="{StaticResource ModernComboBoxStyle}"
+                                              Height="40"/>
+                                </StackPanel>
+
+                                <!-- 4. رقم ترخيص المنشأة (مربوط بصلاحية facilities.update.license_number) -->
+                                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="رقم ترخيص المنشأة" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock Style="{StaticResource LockIconStyle}"
+                                                   Visibility="{Binding IsLicenseNumberReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                    <TextBox Text="{Binding FacilityLicenseNumber, UpdateSourceTrigger=PropertyChanged}"
+                                             IsReadOnly="{Binding IsLicenseNumberReadOnly}"
+                                             Style="{StaticResource CleanInputTextBox}"/>
+                                </StackPanel>
+
+                                <!-- 5. تاريخ إصدار الترخيص (مربوط بصلاحية facilities.update.license_issue_date) -->
+                                <StackPanel Grid.Row="1" Grid.Column="1" Margin="4,0,4,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="تاريخ إصدار الترخيص" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource LockIconStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CanEditLicenseIssueDate}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <!-- تعطيل الحاوية يعطّل الـ DatePicker الداخلي ويطبّق المظهر الرمادي تلقائياً -->
+                                    <Border IsEnabled="{Binding CanEditLicenseIssueDate}"
+                                            Style="{StaticResource DatePickerContainerStyle}">
+                                        <DatePicker SelectedDate="{Binding LicenseIssueDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                                                    BorderThickness="0"
+                                                    Background="Transparent"
+                                                    VerticalContentAlignment="Center"
+                                                    Padding="6,0"/>
+                                    </Border>
+                                </StackPanel>
+
+                                <!-- 6. تاريخ انتهاء الترخيص (مربوط بصلاحية facilities.update.license_expiry_date) -->
+                                <StackPanel Grid.Row="1" Grid.Column="2" Margin="8,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="تاريخ انتهاء الترخيص" Style="{StaticResource FieldLabelStyle}"/>
+                                        <TextBlock>
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock" BasedOn="{StaticResource LockIconStyle}">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CanEditLicenseExpiryDate}" Value="False">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <!-- تعطيل الحاوية يعطّل الـ DatePicker الداخلي ويطبّق المظهر الرمادي تلقائياً -->
+                                    <Border IsEnabled="{Binding CanEditLicenseExpiryDate}"
+                                            Style="{StaticResource DatePickerContainerStyle}">
+                                        <DatePicker SelectedDate="{Binding LicenseExpiryDate, Mode=TwoWay, ValidatesOnNotifyDataErrors=True}"
+                                                    BorderThickness="0"
+                                                    Background="Transparent"
+                                                    VerticalContentAlignment="Center"
+                                                    Padding="6,0"/>
+                                    </Border>
+                                </StackPanel>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- =============================================================== -->
+                <!-- المجموعة الثانية: الموقع الجغرافي وبيانات التواصل                -->
+                <!-- =============================================================== -->
+                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="② الموقع وبيانات التواصل" FontSize="14" FontWeight="Bold" Foreground="#1D4ED8" Margin="0,0,0,14"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- 7. الدولة (مربوط بصلاحية facilities.update.country) -->
+                            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,8,14">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="الدولة" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBlock Style="{StaticResource LockIconStyle}"
+                                               Visibility="{Binding IsCountryReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBox Text="{Binding FacilityCountry, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsCountryReadOnly}"
+                                         Style="{StaticResource CleanInputTextBox}"/>
+                            </StackPanel>
+
+                            <!-- 8. المحافظة / المدينة (مربوط بصلاحية facilities.update.city) -->
+                            <StackPanel Grid.Row="0" Grid.Column="1" Margin="4,0,4,14">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="المحافظة / المدينة" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBlock Style="{StaticResource LockIconStyle}"
+                                               Visibility="{Binding IsCityReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBox Text="{Binding FacilityCity, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsCityReadOnly}"
+                                         Style="{StaticResource CleanInputTextBox}"/>
+                            </StackPanel>
+
+                            <!-- 9. العنوان التفصيلي (مربوط بصلاحية facilities.update.address) -->
+                            <StackPanel Grid.Row="0" Grid.Column="2" Margin="8,0,0,14">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="العنوان التفصيلي" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBlock Style="{StaticResource LockIconStyle}"
+                                               Visibility="{Binding IsAddressReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBox Text="{Binding FacilityAddress, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsAddressReadOnly}"
+                                         Style="{StaticResource CleanInputTextBox}"/>
+                            </StackPanel>
+
+                            <!-- 10. رقم الهاتف (مربوط بصلاحية facilities.update.phone) -->
+                            <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="رقم الهاتف *" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBlock Style="{StaticResource LockIconStyle}"
+                                               Visibility="{Binding IsPhoneReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBox Text="{Binding FacilityPhone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                         IsReadOnly="{Binding IsPhoneReadOnly}"
+                                         Style="{StaticResource CleanInputTextBox}"/>
+                            </StackPanel>
+
+                            <!-- 11. البريد الإلكتروني (مربوط بصلاحية facilities.update.email) -->
+                            <StackPanel Grid.Row="1" Grid.Column="1" Margin="4,0,4,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="البريد الإلكتروني" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBlock Style="{StaticResource LockIconStyle}"
+                                               Visibility="{Binding IsEmailReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBox Text="{Binding FacilityEmail, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"
+                                         IsReadOnly="{Binding IsEmailReadOnly}"
+                                         Style="{StaticResource CleanInputTextBox}"/>
+                            </StackPanel>
+
+                            <!-- 12. الموقع الإلكتروني (مربوط بصلاحية facilities.update.website) -->
+                            <StackPanel Grid.Row="1" Grid.Column="2" Margin="8,0,0,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="الموقع الإلكتروني" Style="{StaticResource FieldLabelStyle}"/>
+                                    <TextBlock Style="{StaticResource LockIconStyle}"
+                                               Visibility="{Binding IsWebsiteReadOnly, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                                <TextBox Text="{Binding FacilityWebSite, UpdateSourceTrigger=PropertyChanged}"
+                                         IsReadOnly="{Binding IsWebsiteReadOnly}"
+                                         Style="{StaticResource CleanInputTextBox}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- =================================================================== -->
+        <!-- شريط أزرار الحفظ والاستعادة الثابت أسفل التبويب                      -->
+        <!-- =================================================================== -->
+        <Border Grid.Row="1" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0" Margin="0,6,0,0">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal">
+                    <!-- زر الحفظ يظهر فقط لمن يملك صلاحية التعديل العامة (facilities.update) -->
+                    <Button Content="💾 حفظ الإعدادات"
+                            Command="{Binding SaveSettingsCommand}"
+                            Visibility="{Binding CanUpdateFacility, Converter={StaticResource BoolToVis}}"
+                            Height="40"
+                            Padding="24,0"
+                            Background="#2563EB"
+                            Foreground="White"
+                            BorderThickness="0"
+                            FontSize="13"
+                            FontWeight="Bold"
+                            Cursor="Hand"
+                            Margin="0,0,10,0"/>
+
+                    <!-- زر استعادة القيم الحالية يظهر فقط لمن يملك صلاحية عرض التفاصيل (facilities.view_details) -->
+                    <Button Content="🔄 استعادة القيم الحالية"
+                            Command="{Binding ReloadCommand}"
+                            Visibility="{Binding CanViewDetails, Converter={StaticResource BoolToVis}}"
+                            Height="40"
+                            Padding="18,0"
+                            Background="#F1F5F9"
+                            Foreground="#334155"
+                            BorderBrush="#CBD5E1"
+                            BorderThickness="1"
+                            FontSize="13"
+                            FontWeight="SemiBold"
+                            Cursor="Hand"/>
+                </StackPanel>
+
+                <!-- رسالة الحالة الفورية (تحميل / نجاح / خطأ) -->
+                <TextBlock Grid.Column="1"
+                           Text="{Binding StatusMessage}"
+                           VerticalAlignment="Center"
+                           HorizontalAlignment="Right"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="#475569"
+                           Margin="12,0,0,0"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,29 +1,21 @@
 ﻿using System.Windows.Controls;
-using System;
-using System.Windows;
-using MyClinicProject_VersionOne.Model.Enums;
+
 namespace MyClinicProject_VersionOne.View.Sidebar
 {
     /// <summary>
-    /// Interaction logic for Sidebar.xaml
+    /// الكود الخلفي لعنصر القائمة الجانبية (Sidebar.xaml):
+    /// يقتصر دوره في نمط MVVM على تهيئة مكونات الواجهة وربطها بـ SidebarViewModel
+    /// دون تمرير أي نوع حساب ثابت (AccountType)، لأن القائمة تُبنى ديناميكياً من صلاحيات UserSession.
     /// </summary>
     public partial class Sidebar : UserControl
     {
         public Sidebar()
         {
+            // تهيئة عناصر الواجهة المعرّفة داخل ملف Sidebar.xaml
             InitializeComponent();
 
-            //PlatformOwner
-            //HospitalManager
-            
-            DataContext = new SidebarViewModel(AccountType.HospitalManager);
+            // ربط القائمة الجانبية بنموذج العرض الديناميكي الذي يقرأ الصلاحيات الفعلية من UserSession مباشرة
+            DataContext = new SidebarViewModel();
         }
-
-
-
-
-        //هذا الكود يجب التاكد منه او 
-        
     }
-   
 }

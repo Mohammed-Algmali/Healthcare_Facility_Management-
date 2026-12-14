@@ -177,6 +177,92 @@
 
 
 
+    <!-- ========================================================================= -->
+    <!--           أنماط حالة المنشأة القابلة لإعادة الاستخدام (Status Styles)       -->
+    <!--   تُضاف داخل ResourceDictionary العام للتنسيقات (أو في App.xaml)          -->
+    <!-- ========================================================================= -->
+
+    <!-- 1. نمط القائمة المنسدلة لتعديل حالة المنشأة (يرث من ModernComboBoxStyle) -->
+    <Style x:Key="FacilityStatusComboBoxStyle"
+       TargetType="ComboBox"
+       BasedOn="{StaticResource ModernComboBoxStyle}">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Style.Triggers>
+            <!-- الحالة: نشطة (Active) — إطار ونص أخضر -->
+            <DataTrigger Binding="{Binding SelectedItem, RelativeSource={RelativeSource Self}}" Value="Active">
+                <Setter Property="BorderBrush" Value="#16A34A"/>
+                <Setter Property="Foreground" Value="#15803D"/>
+            </DataTrigger>
+
+            <!-- الحالة: غير نشطة (Inactive) — إطار ونص برتقالي/عنبر -->
+            <DataTrigger Binding="{Binding SelectedItem, RelativeSource={RelativeSource Self}}" Value="Inactive">
+                <Setter Property="BorderBrush" Value="#D97706"/>
+                <Setter Property="Foreground" Value="#B45309"/>
+            </DataTrigger>
+
+            <!-- الحالة: موقوفة (Suspended) — إطار ونص أحمر -->
+            <DataTrigger Binding="{Binding SelectedItem, RelativeSource={RelativeSource Self}}" Value="Suspended">
+                <Setter Property="BorderBrush" Value="#DC2626"/>
+                <Setter Property="Foreground" Value="#B91C1C"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 2. نمط إطار شارة الحالة الملونة (Badge) — يُمرّر له نص الحالة عبر خاصية Tag -->
+    <Style x:Key="StatusBadgeBorderStyle" TargetType="Border">
+        <Setter Property="CornerRadius" Value="12"/>
+        <Setter Property="Padding" Value="14,5"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="HorizontalAlignment" Value="Left"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <!-- لون افتراضي محايد في حال ظهور حالة غير معروفة -->
+        <Setter Property="Background" Value="#F3F4F6"/>
+        <Setter Property="BorderBrush" Value="#D1D5DB"/>
+        <Style.Triggers>
+            <!-- نشطة (Active) -->
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Active">
+                <Setter Property="Background" Value="#DCFCE7"/>
+                <Setter Property="BorderBrush" Value="#86EFAC"/>
+            </DataTrigger>
+
+            <!-- غير نشطة (Inactive) -->
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Inactive">
+                <Setter Property="Background" Value="#FEF3C7"/>
+                <Setter Property="BorderBrush" Value="#FCD34D"/>
+            </DataTrigger>
+
+            <!-- موقوفة (Suspended) -->
+            <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}}" Value="Suspended">
+                <Setter Property="Background" Value="#FEE2E2"/>
+                <Setter Property="BorderBrush" Value="#FCA5A5"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+    <!-- 3. نمط نص شارة الحالة — يتغير لونه تلقائياً حسب قيمة النص المعروض -->
+    <Style x:Key="StatusBadgeTextStyle" TargetType="TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Foreground" Value="#374151"/>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="Active">
+                <Setter Property="Foreground" Value="#15803D"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="Inactive">
+                <Setter Property="Foreground" Value="#B45309"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Text, RelativeSource={RelativeSource Self}}" Value="Suspended">
+                <Setter Property="Foreground" Value="#B91C1C"/>
+            </DataTrigger>
+        </Style.Triggers>
+    </Style>
+
+
+
+
+
+
 
 
 

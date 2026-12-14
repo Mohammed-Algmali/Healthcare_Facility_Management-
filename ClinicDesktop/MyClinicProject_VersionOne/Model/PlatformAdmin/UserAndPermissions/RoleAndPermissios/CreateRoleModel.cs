@@ -12,9 +12,7 @@ namespace MyClinicProject_VersionOne.Model.PlatformAdmin.UserAndPermissions.Role
         // تم تغييرها إلى "RoleDescription"
         [JsonPropertyName("RoleDescription")]
         public string? RoleDescription { get; set; }
-/*
-           [JsonPropertyName("RoleStatus")]
-           public string RoleStatus { get; set; } = "Active";*/
+
 
         [JsonPropertyName("RoleLevel")]
         public int RoleLevel { get; set; } 

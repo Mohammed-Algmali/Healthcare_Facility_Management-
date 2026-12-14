@@ -8,6 +8,7 @@
               d:DesignHeight="700" d:DesignWidth="1200"
             FlowDirection="RightToLeft">
 
+
     <Border   Background="#FFB4D7FA" CornerRadius="2">
 
 
@@ -168,7 +169,7 @@
 
 
 
-                      
+
                         <RadioButton  Grid.Column="4" x:Name="btnCreateShift"
                                       Click="btnCreateShift_Click"
                              Style="{StaticResource ButtonADD}"
@@ -186,18 +187,60 @@
             <!--جدول البيانات الرئيسي-->
             <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
 
-                <DataGrid >
+                <DataGrid ItemsSource="{Binding Shifts}"
+          AutoGenerateColumns="False"
+          IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Width="50" />
-                        <DataGridTextColumn Header="اسم الوارديه" Width="*"/>
-                        <DataGridTextColumn Header="وقت البدايه" Width="2*"/>
-                        <DataGridTextColumn Header="وقت النهايه" Width="*"/>
-                        <DataGridTextColumn Header="مده التاخير المسموح بها" Width="100"/>
-                        <DataGridTextColumn Header="ساعات العمل" Width="120"/>
-                        <DataGridTextColumn Header="حاله الوارديه" Width="150"/>
-                        <DataGridTextColumn Header="نوع الوارديه" Width="110"/>
-                       
-                        <DataGridTextColumn Header="الاجراءات" Width="100"/>
+                        <DataGridTextColumn Header="#"
+                            Binding="{Binding ShiftId}"
+                            Width="50" />
+
+                        <DataGridTextColumn Header="اسم الوردية"
+                            Binding="{Binding ShiftName}"
+                            Width="*" />
+
+                        <DataGridTextColumn Header="وقت البداية"
+                            Binding="{Binding StartTime}"
+                            Width="*" />
+
+                        <DataGridTextColumn Header="وقت النهاية"
+                            Binding="{Binding EndTime}"
+                            Width="*" />
+
+                        <DataGridTextColumn Header="مدة التأخير المسموح بها"
+                            Binding="{Binding GracePeriodMinutes}"
+                            Width="*" />
+
+                        <DataGridTextColumn Header="ساعات العمل"
+                            Binding="{Binding TotalHours}"
+                            Width="120" />
+
+                        <DataGridTextColumn Header="حالة الوردية"
+                            Binding="{Binding ShiftStatus}"
+                            Width="150" />
+
+                        <DataGridTextColumn Header="نوع الوردية"
+                            Binding="{Binding ShiftType}"
+                            Width="110" />
+
+                        <!-- عمود الإجراءات (استخدمنا DataGridTemplateColumn بدلاً من DataGridTextColumn) -->
+                        <DataGridTemplateColumn Header="الإجراءات" Width="*">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Content="👁️ عرض"
+                                            Style="{StaticResource ViewBButtonStyle}"
+                                Command="{Binding DataContext.ViewShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                 CommandParameter="{Binding}"/>
+
+                                        <Button Content="✏️تعديل"
+                                            Style="{DynamicResource EditButtonStyle}"
+                                Command="{Binding DataContext.EditShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
@@ -212,3 +255,5 @@
 
     </Border>
 </UserControl>
+
+

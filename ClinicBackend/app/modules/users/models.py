@@ -1,87 +1,116 @@
-# users/models.py
-from datetime import datetime
-from typing import Optional, List
-from sqlalchemy import BigInteger, Integer, String, DateTime, ForeignKey, func,Text
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-from app.core.database import Base
+from datetime import datetime, date                                  # استيراد أنواع التاريخ والوقت
+from typing import Optional, List                                    # استيراد الأنواع الاختيارية والقوائم
+from sqlalchemy import (                                             # استيراد أنواع الأعمدة والقيود
+    BigInteger,
+    Boolean,
+    Integer,
+    String,
+    DateTime,
+    Date,
+    ForeignKey,
+    UniqueConstraint,
+    func,
+    Text,
+)
+from sqlalchemy.orm import Mapped, mapped_column, relationship       # استيراد أدوات ORM
+from app.core.database import Base                                   # استيراد الكلاس الأساسي للموديلات
 
 
-class Role(Base):
-    """
-    جدول الأدوار والصلاحيات في النظام.
-    - يحدد نوع الحساب ومستوى الوصول (مثل: مدير نظام Admin، طبيب Doctor، ممرض Nurse، موظف استقبال Receptionist، مريض Patient).
-    """
-    __tablename__ = "tbRoles"
 
-    RoleId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    RoleName: Mapped[str] = mapped_column(String(100), nullable=False)
-    RoleDescription: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    RoleStatus: Mapped[str] = mapped_column(String(50), default="Active")
-    RoleLevel: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)  # الرتبة أو المستوى الإداري
-    RoleCreatedAt: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+class Role(Base):                                                    # تعريف موديل الأدوار الوظيفية
+    """جدول الأدوار الوظيفية مع عزل الأدوار حسب المنشأة."""
+    __tablename__ = "tbRoles"                                        # اسم جدول الأدوار
 
-    # علاقة: الدور الواحد يمكن أن يرتبط به عدة مستخدمين
-    users: Mapped[List["User"]] = relationship("User", back_populates="role")
-
-
-class User(Base):
-    """
-    جدول المستخدمين الأساسي لكافة أطراف النظام.
-    - يحتوي على بيانات الحساب والتحقق وتفاصيل الاتصال لكافة الفئات (أطباء، إداريين، مرضى).
-    - يرتبط بدور محدد (Role) وينتمي إلى منشأة طبية محددة (Facility).
-    """
-    __tablename__ = "Users"
-
-    UserId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-    RoleId: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbRoles.RoleId"), nullable=False, index=True)
-    
-    # -------------------------------------------------------------
-    # المفتاح الأجنبي للمنشأة: المستخدم يتبع منشأة معينة
-    # ملاحظة: وضعنا nullable=True حتى يمكن إنشاء "مسؤول النظام العام Platform Admin" بدون منشأة
-    # -------------------------------------------------------------
-    FacilityId: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=True, index=True)
-
-    UserFullName: Mapped[str] = mapped_column(String(100), nullable=False)
-    Username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
-    gender: Mapped[str] = mapped_column(String(50), nullable=False)
-    birth_date: Mapped[Optional[str]] = mapped_column(String(50), nullable=False)
-    UserPhone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
-    UserEmail: Mapped[Optional[str]] = mapped_column(String(100), unique=True, nullable=True)
-    Password: Mapped[str] = mapped_column(String(100), nullable=False)
-    UserStatus: Mapped[str] = mapped_column(String(50), default="Active")
-    UserAddress: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
-    CreatedAt: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
-    # علاقة: المستخدم يمتلك دوراً واحداً
-    role: Mapped["Role"] = relationship("Role", back_populates="users")
-
-    # علاقة: المستخدم ينتمي إلى منشأة واحدة
-    facility: Mapped[Optional["Facility"]] = relationship(
-        "Facility", 
-        back_populates="users",
-        foreign_keys=[FacilityId]
+    __table_args__ = (
+        UniqueConstraint("FacilityId", "RoleName", name="uq_facility_role_name"), # منع تكرار اسم الدور في نفس المنشأة
     )
 
-    # علاقة تمكنك من كتابة: user.employee.Specialization
-    employee: Mapped[Optional["Employee"]] = relationship(
-        "Employee", 
-        back_populates="user", 
-        uselist=False  # لأن العلاقة 1 إلى 1
-    )
+    RoleId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True) # المعرف الأساسي للدور
+    FacilityId: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True) # معرف المنشأة المالكة للدور
+    RoleName: Mapped[str] = mapped_column(String(100), nullable=False) # اسم الدور الوظيفي
+    RoleDescription: Mapped[Optional[str]] = mapped_column(String(255), nullable=True) # وصف الدور
+    RoleStatus: Mapped[str] = mapped_column(String(50), default="Active") # حالة الدور
+    RoleLevel: Mapped[Optional[int]] = mapped_column(Integer, nullable=True) # المستوى الإداري للدور
+    RoleCreatedAt: Mapped[datetime] = mapped_column(DateTime, server_default=func.now()) # تاريخ إنشاء الدور
 
-    # قائمة بجميع المستندات والملفات التي تخص هذا المستخدم
-    documents: Mapped[List["Document"]] = relationship(
+    facility: Mapped["Facility"] = relationship(
+    "Facility",
+    back_populates="roles"
+)          # العلاقة مع المنشأة المالكة للدور
+    role_permissions: Mapped[List["RolePermission"]] = relationship("RolePermission", back_populates="role", cascade="all, delete-orphan", passive_deletes=True) # الصلاحيات المرتبطة بالدور
+
+
+
+
+
+class User(Base):                                                    # موديل المستخدم الموحد بدون RoleId أو FacilityId
+    """جدول الهوية الموحدة للمستخدمين (يُدار الدور والمنشأة عبر جدول tbUserFacilities)"""
+    __tablename__ = "Users"                                          # اسم الجدول في PostgreSQL
+
+    UserId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True) # المعرف الفريد للمستخدم
+    UserFullName: Mapped[str] = mapped_column(String(100), nullable=False) # الاسم الكامل
+    Username: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True) # اسم المستخدم الفريد
+    gender: Mapped[str] = mapped_column(String(50), nullable=False)  # الجنس
+    birth_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True) # تاريخ الميلاد (اختياري)
+    UserPhone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True) # رقم الهاتف
+    UserEmail: Mapped[Optional[str]] = mapped_column(String(100), unique=True, nullable=True) # البريد الإلكتروني
+    Password: Mapped[str] = mapped_column(String(100), nullable=False) # كلمة المرور المشفرة
+    UserStatus: Mapped[str] = mapped_column(String(50), default="Active") # حالة الحساب
+    UserAddress: Mapped[Optional[str]] = mapped_column(String(255), nullable=True) # العنوان
+    CreatedAt: Mapped[datetime] = mapped_column(DateTime, server_default=func.now()) # تاريخ الإنشاء
+
+    employee: Mapped[Optional["Employee"]] = relationship(           # علاقة ملف الموظف
+        "Employee",
+        back_populates="user",
+        uselist=False,
+    )
+    documents: Mapped[List["Document"]] = relationship(              # علاقة مستندات المستخدم
         "Document",
         foreign_keys="[Document.user_id]",
         back_populates="user",
         cascade="all, delete-orphan",
     )
-
-    biometrics: Mapped[List["BiometricCredential"]] = relationship(
+    biometrics: Mapped[List["BiometricCredential"]] = relationship(  # علاقة البصمات البيومترية
         "BiometricCredential",
         back_populates="user",
-        cascade="all, delete-orphan"
+        cascade="all, delete-orphan",
     )
+    facility_memberships: Mapped[List["UserFacility"]] = relationship( # علاقة N:M مع جميع المنشآت والأدوار
+        "UserFacility",
+        back_populates="user",
+        cascade="all, delete-orphan",
+    )
+
+
+class UserFacility(Base):                                            # جدول الربط الوسيط متعدد إلى متعدد
+    """جدول عضويات المستخدمين في المنشآت الطبية مع تحديد الدور لكل منشأة"""
+    __tablename__ = "tbUserFacilities"                               # اسم الجدول في قاعدة البيانات
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "facility_id", name="uq_user_facility"), # منع تكرار العضوية لنفس المنشأة
+    )
+
+    user_facility_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True) # المعرف الأساسي
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId", ondelete="CASCADE"), nullable=False, index=True) # معرف المستخدم
+    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId", ondelete="CASCADE"), nullable=False, index=True) # معرف المنشأة
+    role_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbRoles.RoleId"), nullable=False) # الدور داخل هذه المنشأة
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False) # حالة تفعيل العضوية
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False) # هل هي المنشأة الافتراضية
+    joined_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now(), nullable=False) # تاريخ الانضمام
+
+    user: Mapped["User"] = relationship("User", back_populates="facility_memberships") # علاقة المستخدم
+    facility: Mapped["Facility"] = relationship("Facility", back_populates="user_memberships") # علاقة المنشأة
+    role: Mapped["Role"] = relationship("Role")                      # علاقة الدور داخل المنشأة
+
+    permissions: Mapped[List["UserFacilityPermission"]] = relationship(
+    "UserFacilityPermission",
+    back_populates="user_facility",
+    cascade="all, delete-orphan",
+    passive_deletes=True,
+)
+
+
+
 
 
 
@@ -96,6 +125,9 @@ class Document(Base):
 
     document_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للمستند
+
+    facility_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=True, index=True)
+    # معرف المنشأة المالكة للمستند (مثل أشعة أو عقد عمل، ويقبل Null للمستندات الشخصية للمستخدم)
 
     user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, index=True)
     # معرف المستخدم صاحب المستند (سواء كان مريضاً، طبيباً، أو موظفاً)
@@ -118,7 +150,6 @@ class Document(Base):
     visit_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("tbVisits.visit_id"), nullable=True, index=True)
     # معرف الزيارة الطبية إن كان المستند مرتبطاً بكشف طبي محدد (مثل أشعة أثناء زيارة)
 
-  
     description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     # شرح أو ملاحظات إضافية حول محتوى الملف
 

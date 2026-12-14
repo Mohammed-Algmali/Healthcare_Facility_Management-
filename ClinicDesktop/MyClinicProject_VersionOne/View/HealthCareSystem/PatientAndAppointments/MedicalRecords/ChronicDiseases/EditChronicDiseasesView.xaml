@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.MedicalRecords.ChronicDiseases"
         mc:Ignorable="d"
         Title="EditChronicDiseasesView" Height="600" Width="700"
-        Background="Transparent"
+       Background="Transparent"
         WindowStyle="None"
         WindowStartupLocation="CenterScreen"
         FlowDirection="RightToLeft"
@@ -229,3 +229,4 @@
 
     </Border>
 </Window>
+

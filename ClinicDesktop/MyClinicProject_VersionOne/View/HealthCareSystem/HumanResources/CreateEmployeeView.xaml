@@ -78,25 +78,27 @@
                                    Text="{Binding UserFullName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             </StackPanel>
 
-
                             <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                <TextBlock Text="*تاريخ الميلاد"  Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox  x:Name="txtEmployeeBirthDate"
-                                 Style="{StaticResource TextBoxStyle}"
-                                   Text="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                                <TextBlock Text="*تاريخ الميلاد" Style="{StaticResource FiledLabelStyle}"/>
+                                <DatePicker x:Name="dpEmployeeBirthDate"
+                                    Height="38"
+                                    VerticalContentAlignment="Center"
+                                    Padding="6,0"
+                                    SelectedDate="{Binding BirthDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             </StackPanel>
 
 
+
                             <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                             
-                                    <TextBlock Text="الجنس *"
+
+                                <TextBlock Text="الجنس *"
                                    Style="{StaticResource FiledLabelStyle}"/>
 
                                 <ComboBox ItemsSource="{Binding GendersList}"
                              SelectedItem="{Binding Gender}"
                                              Style="{StaticResource ModernComboBoxStyle}"/>
 
-                              
+
 
                             </StackPanel>
                         </Grid>
@@ -161,7 +163,7 @@
                                 <TextBlock Text="المؤهل العلمي*" Style="{StaticResource FiledLabelStyle}"/>
                                 <TextBox x:Name="txtQualification"
                                      Style="{StaticResource TextBoxStyle}"
-                                     Text="{Binding Qualification, UpdateSourceTrigger=PropertyChanged}"/>  
+                                     Text="{Binding Qualification, UpdateSourceTrigger=PropertyChanged}"/>
                             </StackPanel>
 
 
@@ -187,7 +189,7 @@
                 </Border>
 
                 <!--"بيانات الوظيفة"-->
-                
+
 
                 <!--"صلاحيات النظام"-->
                 <Border Style="{StaticResource MainBorderStyle}">
@@ -261,7 +263,7 @@
                             <TextBlock Text="0/500" FontSize="10" Foreground="Gray" HorizontalAlignment="Right" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Grid>
-                   
+
                 </Border>
 
 
@@ -302,3 +304,7 @@
 
     </Border>
 </Window>
+
+
+
+

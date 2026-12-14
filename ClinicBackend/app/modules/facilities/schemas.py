@@ -1,95 +1,105 @@
 # facilities/schemas.py
 from datetime import datetime
 from typing import Optional
-from pydantic import BaseModel
-from app.modules.users.schemas import ManagerCreate
+from pydantic import Field
+
+from app.core.BaseSchema import BaseSchema, BaseResponseSchema, PagedResponse
+from app.core.Validators import ClinicValidators
+from app.modules.users.schemas import FacilityManagerCreate
 
 
 # ==============================================================================
-# 1. بيانات المنشأة الأساسية
+# 1. بيانات المنشأة الأساسية (مع قواعد التحقق المركزية)
 # ==============================================================================
-class FacilityBase(BaseModel):
-    """
-    البيانات الخاصة بالمنشأة الطبية فقط
-    """
- 
-    FacilityName: str                                   # اسم المنشأة (مثل: مستشفى الأمل التخصصي، مجمع الشفاء الطبي)
-    FacilityType: str                                   # نوعها (مستشفى، عيادة، مجمع طبي، مركز أشعة
-    FacilityPhone: Optional[str] = None                 # رقم الهاتف الرسمي الخاص بالمنشأة
-    FacilityEmail: Optional[str] = None                 # البريد الإلكتروني الرسمي للمنشأة
-    FacilityCountry: Optional[str] = "اليمن"            # الدولة
-    FacilityCity: Optional[str]                         # المدينة
-    FacilityAddress: Optional[str] = None               # العنوان أو الشارع التفصيلي
-    FacilityLicenseNumber: Optional[str] = None         # رقم الترخيص الطبي الصادر من وزارة الصحة
-    FacilityCode:str
-    FacilityWebSite:str
-    LicenseExpiryDate:datetime
-    LicenseIssueDate:datetime
+class FacilityBase(BaseSchema):
+    """البيانات الأساسية للمنشأة الطبية مع تحققات النصوص والأرقام الموحدة."""
+
+    FacilityName: ClinicValidators.required_text(2, 100, "اسم المنشأة")
+    FacilityType: ClinicValidators.optional_text(max_len=50, min_len=2, field_name="نوع المنشأة") = None
+    FacilityPhone: ClinicValidators.phone(
+        required=False,
+        min_len=6,
+        max_len=20,
+        starts_with=None,
+        allow_plus=True,
+        field_name="هاتف المنشأة",
+    ) = None
+    FacilityEmail: ClinicValidators.email(required=False, max_len=100, field_name="البريد الإلكتروني للمنشأة") = None
+    FacilityCountry: ClinicValidators.optional_text(max_len=50, min_len=2, field_name="الدولة") = "اليمن"
+    FacilityCity: ClinicValidators.optional_text(max_len=50, min_len=2, field_name="المدينة") = None
+    FacilityAddress: ClinicValidators.optional_text(max_len=255, min_len=3, field_name="العنوان") = None
+    FacilityLicenseNumber: ClinicValidators.optional_text(max_len=50, min_len=2, field_name="رقم الترخيص") = None
+    FacilityCode: ClinicValidators.optional_text(max_len=50, min_len=2, field_name="كود المنشأة") = None
+    FacilityWebSite: ClinicValidators.website(required=False, max_len=100, field_name="الموقع الإلكتروني") = None
+    LicenseExpiryDate: Optional[datetime] = None
+    LicenseIssueDate: Optional[datetime] = None
 
 
 class FacilityCreate(FacilityBase):
-    """
-    نموذج إنشاء المنشأة
-    """
+    """نموذج إنشاء المنشأة الطبية."""
     pass
 
 
 # ==============================================================================
 # 2. النموذج الموحد للتسجيل المشترك (Nested Request)
 # ==============================================================================
-class FacilityRegisterRequest(BaseModel):
-    """
-    يجمع بيانات كائن المستخدم وكائن المنشأة في طلب واحد منظم
-    """
-    Manager: ManagerCreate                         # كائن يحتوي على: UserFullName, Username, Password, UserPhone, UserEmail
-    Facility: FacilityCreate                       # كائن يحتوي على تفاصيل المنشأة الطبية المذكورة أعلاه
+class FacilityRegisterRequest(BaseSchema):
+    """يجمع بيانات المدير وبيانات المنشأة في طلب واحد."""
+    Manager: FacilityManagerCreate
+    Facility: FacilityCreate
 
 
 # ==============================================================================
-# 3. شكل الاستجابة بعد نجاح الحفظ (Response Model)
+# 3. نماذج التعديل (Update)
 # ==============================================================================
-class FacilityRegisterResponse(BaseModel):
-    """
-    البيانات المعادة للواجهة بعد نجاح عملية الحفظ والتسجيل
-    """
-    FacilityId: int                                # الرقم التعريفي الأساسي للمنشأة بعد إنشائها في قاعدة البيانات
+class FacilityUpdateRequest(FacilityBase):
+    """نموذج تحديث بيانات المنشأة (يدعم التعديل الكامل أو الجزئي)."""
+    FacilityName: ClinicValidators.optional_text(max_len=100, min_len=2, field_name="اسم المنشأة") = None
+    FacilityStatus: str = "Active"
+
+# ==============================================================================
+# 4. نماذج الاستجابة (Responses)
+# ==============================================================================
+class FacilityRegisterResponse(BaseResponseSchema):
+    """البيانات المعادة بعد تسجيل منشأة جديدة مع مديرها."""
+    FacilityId: int
     FacilityName: str
     FacilityPhone: Optional[str] = None
     ManagerFullName: str
-    FacilityCode: str                              # رمز المنشأة (مثل: MED-001)
-    FacilityStatus: str                            # حالة المنشأة الحالية (Active)
-    class Config:
-        from_attributes = True
+    FacilityCode: Optional[str] = None
+    FacilityStatus: str
 
-class FacilityUpdateRequest(FacilityBase):
-    pass
-    # FacilityId: int                        # ⬅️ أضف هذا السطر
-   
-    # FacilityStatus: Optional[str] = "Active"
-    # CreatedAt: Optional[datetime] = None
 
-class FacilityResponse(FacilityBase):
-    """
-    يرث كل حقول المنشأة من FacilityBase
-    ويضيف فقط الحقول التي تولدها قاعدة البيانات تلقائياً
-    """
+class FacilityResponse(BaseResponseSchema):
+    """نموذج تفاصيل المنشأة الكاملة للعرض والتعديل."""
     FacilityId: int
-    FacilityCode: str
+    FacilityName: str
+    FacilityType: Optional[str] = None
+    FacilityPhone: Optional[str] = None
+    FacilityEmail: Optional[str] = None
+    FacilityCountry: Optional[str] = "اليمن"
+    FacilityCity: Optional[str] = None
+    FacilityAddress: Optional[str] = None
+    FacilityLicenseNumber: Optional[str] = None
+    FacilityCode: Optional[str] = None
+    FacilityWebSite: Optional[str] = None
+    LicenseExpiryDate: Optional[datetime] = None
+    LicenseIssueDate: Optional[datetime] = None
     FacilityStatus: str = "Active"
-    CreatedAt: Optional[datetime] = None
-    class Config:
-        from_attributes = True
-   
+    CreatedAt: Optional[datetime] = Field(None, validation_alias="FacilityCreatedAt")
 
 
-class FacilityListItemResponse(BaseModel):
-  FacilityId: int
-  FacilityName: str
-  FacilityCode: Optional[str] = None
-  ManagerFullName: str                            # اسم المدير
-  FacilityCity: Optional[str] = None
-  FacilityAddress: Optional[str] = None
-  FacilityStatus: str
+class FacilityListItemResponse(BaseResponseSchema):
+    """نموذج عرض صف المنشأة في الجدول الرئيسي."""
+    FacilityId: int
+    FacilityName: str
+    FacilityCode: Optional[str] = None
+    ManagerFullName: str
+    FacilityCity: Optional[str] = None
+    FacilityAddress: Optional[str] = None
+    FacilityStatus: str
 
-  class Config:
-    from_attributes = True
+
+class FacilityPagedResponse(PagedResponse[FacilityResponse]):
+    """نموذج استجابة البحث والترقيم للمنشآت."""
+    pass

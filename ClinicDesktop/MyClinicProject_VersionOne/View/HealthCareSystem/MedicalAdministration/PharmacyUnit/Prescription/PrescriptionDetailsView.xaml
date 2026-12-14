@@ -1,0 +1,80 @@
+﻿<Window x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription.PrescriptionDetailsView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.PharmacyUnit.Prescription"
+        mc:Ignorable="d"
+        Title="PrescriptionDetailsView"
+       Width="820" Height="500"
+        WindowStartupLocation="CenterOwner"
+        Background="Transparent"
+        WindowStyle="None"
+        FlowDirection="RightToLeft">
+
+    <Border Background="#FFB4D7FA" CornerRadius="4">
+        <Grid Margin="6">
+            <Grid.RowDefinitions>
+                <!-- 1. بيانات الوصفة والمريض والطبيب -->
+                <RowDefinition Height="Auto"/>
+                <!-- 2. جدول الأدوية -->
+                <RowDefinition Height="*"/>
+                <!-- 3. زر الإغلاق -->
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- 1. رأس النافذة -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/appointment.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding PrescriptionId, StringFormat='تفاصيل الوصفة الطبية #RX-{0:D4}'}"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="{Binding PrescriptionNote}"
+                                   Style="{StaticResource SecondaryTextTitlePage}"
+                                   Margin="0,2,0,6"/>
+
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="{Binding PatientName, StringFormat='المريض: {0}   |   '}" FontWeight="SemiBold" Foreground="#1E293B"/>
+                            <TextBlock Text="{Binding DoctorName, StringFormat='الطبيب: {0}   |   '}" FontWeight="SemiBold" Foreground="#1E293B"/>
+                            <TextBlock Text="{Binding VisitDate, StringFormat='التاريخ: {0:yyyy/MM/dd - hh:mm tt}'}" Foreground="#475569"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 2. جدول الأدوية المصروفة في هذه الوصفة -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+                <DataGrid ItemsSource="{Binding Items}" AlternationCount="2">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="اسم الدواء" Binding="{Binding MedicineName}" Width="1.6*"/>
+                        <DataGridTextColumn Header="التركيز"    Binding="{Binding Strangth}"     Width="*"/>
+                        <DataGridTextColumn Header="الجرعة"     Binding="{Binding Dosage}"       Width="*"/>
+                        <DataGridTextColumn Header="التكرار"    Binding="{Binding Frequncy}"     Width="1.2*"/>
+                        <DataGridTextColumn Header="المدة"      Binding="{Binding Duration}"     Width="*"/>
+                        <DataGridTextColumn Header="التعليمات"  Binding="{Binding Instruction}"  Width="1.6*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Border>
+
+            <!-- 3. أزرار الأسفل -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                    <Button Content="إغلاق"
+                            IsCancel="True"
+                            Padding="18,8"
+                            Background="#E2E8F0" Foreground="#1E293B"
+                            FontWeight="Bold" BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

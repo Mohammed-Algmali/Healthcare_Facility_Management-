@@ -5,214 +5,100 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.SubscriptionsAndFinance.SubscriptionAuditLog"
              mc:Ignorable="d" 
-             d:DesignHeight="700" d:DesignWidth="1200"
+           
               FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-
-
-        <Grid Margin="5" >
+    <Border Background="#F8FAFC" CornerRadius="14" Padding="20">
+        <Grid>
             <Grid.RowDefinitions>
-
-                <!-- العنوان والنص التوضيحي -->
                 <RowDefinition Height="Auto"/>
-
-                <!-- بطاقات الإحصائيات -->
                 <RowDefinition Height="Auto"/>
-                <!-- شريط البحث والفلترة -->
-                <RowDefinition Height="Auto"/>
-                <!-- جدول البيانات -->
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 1. العنوان والنص التوضيحي -->
-            <!-- العنوان والوصف -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
-
+            <!-- 1. الرأس -->
+            <Border Grid.Row="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="18" Margin="0,0,0,15">
+                <Grid>
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-
-
-                    <!-- صورة  -->
-
-                    <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                  Style="{StaticResource ImageHeaderStyle}"/>
-
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                               
-                               >
-
-
-                        <TextBlock Text="سجلات تغييرات حاله الاشتراك"
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock   Text="مراجعه جميع التغييرات التي تمت على حاله اشتراكات المنشات في النظام مع تفاصيلها" 
-                                      Style="{StaticResource SecondaryTextTitlePage}"/>
-
-
+                    <Border Grid.Column="0" Background="#EFF6FF" CornerRadius="12" Width="52" Height="52" Margin="0,0,14,0">
+                        <TextBlock Text="📜" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="سجل تغييرات حالات الاشتراكات" FontSize="20" FontWeight="ExtraBold" Foreground="#0F172A"/>
+                        <TextBlock Text="توثيق ومراقبة جميع حركات التفعيل، التجديد، الإيقاف، والإلغاء مع المسؤول والسبب" FontSize="12" Foreground="#64748B" Margin="0,4,0,0"/>
                     </StackPanel>
-
+                    <Border Grid.Column="2" Background="#F0FDFA" CornerRadius="8" Padding="12,8" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding TotalCount, StringFormat='إجمالي الحركات: {0}'}" FontSize="12" FontWeight="Bold" Foreground="#0F766E"/>
+                    </Border>
                 </Grid>
             </Border>
 
-            <!-- بطاقات الإحصائيات -->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-
-
-                <Grid Grid.Row="1">
+            <!-- 2. شريط البحث والفلترة -->
+            <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16" Margin="0,0,0,15">
+                <Grid>
                     <Grid.ColumnDefinitions>
-                        <!--البطاقه الاولى-->
+                        <ColumnDefinition Width="1.6*"/>
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثانيه-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثالث-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الرابعه-->
-                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <!--البطاقه الاولى وهي تجريبي-->
-                    <Border  Grid.Column="0"      >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="إجمالي التغيرات" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
+                    <TextBox Grid.Column="0"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Tag="ابحث باسم المنشأة، المسؤول، أو السبب..."
+                             Height="40"
+                             Margin="0,0,12,0"/>
 
+                    <ComboBox Grid.Column="1"
+                              ItemsSource="{Binding StatusFilters}"
+                              SelectedItem="{Binding SelectedStatus}"
+                              Style="{StaticResource ModernComboBoxStyle}"
+                              Height="40"
+                              Margin="0,0,12,0"/>
 
-                    <!--البطاقه الثانيه-->
-                    <Border  Grid.Column="1"     >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="تفعيل الاشتراكات" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-                    <!--البطاقه الثالثه-->
-                    <Border  Grid.Column="2">
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="انها الاشتراكات" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-                    <!--البطاقه الرابعه-->
-                    <Border  Grid.Column="3">
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="ايقاف الاشتراكات" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-
-
-
+                    <Button Grid.Column="2"
+                            Content="🔄 تحديث"
+                            Command="{Binding RefreshCommand}"
+                            Height="40"
+                            Padding="18,0"
+                            Background="#EFF6FF"
+                            Foreground="#1D4ED8"
+                            BorderBrush="#BFDBFE"
+                            BorderThickness="1"
+                            FontWeight="Bold"
+                            Cursor="Hand"/>
                 </Grid>
-
             </Border>
 
-            <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-
-                        <TextBox Grid.Column="0"  Margin="0,20,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                 />
-
-
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="المنشاه/العياده" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="حاله الاشترام" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
-
-                       
-
-                        <!--زر الفلتره-->
-                        <Border Grid.Column="3" >
-                            <StackPanel  VerticalAlignment="Center" HorizontalAlignment="Center">
-                                <TextBlock Text="❶ من تاريخ-الي تاريخ" Style="{StaticResource FiledLabelStyle}" />
-                                <Border BorderThickness="1" BorderBrush="#FFE9E5E5" Padding="5" Height="38" CornerRadius="8">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <DatePicker Grid.Column="0" BorderThickness="0"/>
-                                        <DatePicker Grid.Column="1" BorderThickness="0"/>
-                                    </Grid>
-
-                                </Border>
-                            </StackPanel>
-                          
-                        </Border>
-
-                        <Button Grid.Column="4" Style="{StaticResource ButtonFilter}" />
-
-
-
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-
-            <!--جدول البيانات الرئيسي-->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
-
-                <DataGrid >
+            <!-- 3. جدول سجل التغييرات -->
+            <Border Grid.Row="2" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="10">
+                <DataGrid ItemsSource="{Binding Logs}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          RowHeight="46"
+                          ColumnHeaderHeight="44"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#EDF0F5"
+                          BorderThickness="0"
+                          Background="White"
+                          AlternatingRowBackground="#F8FAFD"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Width="50"/>
-                        <DataGridTextColumn Header="المنشاة" Width="2*"/>
-                       
-                        <DataGridTextColumn Header="الحاله السابقه" Width="120"/>
-                        <DataGridTextColumn Header="الحاله الجديدة" Width="120"/>
-                        <DataGridTextColumn Header="سبب التغيير" Width="150"/>
-                        <DataGridTextColumn Header="تاريخ العمليه" Width="110"/>
-                        <DataGridTextColumn Header="المستخدم" Width="100"/>
-                        <DataGridTextColumn Header="الاجراءات" Width="100"/>
+                        <DataGridTextColumn Header="#" Binding="{Binding HistoryId}" Width="55"/>
+                        <DataGridTextColumn Header="رقم الاشتراك" Binding="{Binding SubscriptionId}" Width="95"/>
+                        <DataGridTextColumn Header="المنشأة الطبية" Binding="{Binding FacilityName}" Width="1.4*"/>
+                        <DataGridTextColumn Header="الحالة السابقة" Binding="{Binding SubHOldStatus, TargetNullValue='اشتراك جديد'}" Width="105"/>
+                        <DataGridTextColumn Header="الحالة الجديدة" Binding="{Binding SubHNewStatus}" Width="105"/>
+                        <DataGridTextColumn Header="المسؤول" Binding="{Binding ChangedByName, TargetNullValue='النظام'}" Width="1.1*"/>
+                        <DataGridTextColumn Header="سبب التغيير" Binding="{Binding SubHChangeReason}" Width="1.6*"/>
+                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding SubHChangedAt, StringFormat=yyyy-MM-dd HH:mm}" Width="135"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </Border>
-
-
-
-
-
-
         </Grid>
-
-
     </Border>
 </UserControl>

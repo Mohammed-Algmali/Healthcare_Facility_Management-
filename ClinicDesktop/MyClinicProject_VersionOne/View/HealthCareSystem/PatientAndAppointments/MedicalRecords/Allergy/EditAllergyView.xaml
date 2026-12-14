@@ -16,8 +16,9 @@
             <Grid.RowDefinitions>
                 <!--العنوان-->
                 <RowDefinition Height="Auto"/>
-                 <RowDefinition Height="Auto"/>              <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
-              
+                <RowDefinition Height="Auto"/>
+                <!--هنا ب يكون الرقم حق التشخيص و تاريخ الانشاء-->
+
                 <!--المحتوي-->
                 <RowDefinition Height="*"/>
                 <RowDefinition Height="150"/>

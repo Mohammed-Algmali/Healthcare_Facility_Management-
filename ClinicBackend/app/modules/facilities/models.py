@@ -33,11 +33,7 @@ class Facility(Base):
     # -------------------------------------------------------------
     # العلاقة الأساسية (1 إلى N): المنشأة تمتلك عدة مستخدمين
     # -------------------------------------------------------------
-    users: Mapped[List["User"]] = relationship(
-        "User", 
-        back_populates="facility",
-        foreign_keys="[User.FacilityId]"
-    )
+    user_memberships: Mapped[List["UserFacility"]] = relationship("UserFacility", back_populates="facility", cascade="all, delete-orphan") # أعضاء المنشأة
 
     # 2. [العلاقة المصححة]: علاقة المنشأة بالورديات (1 إلى N)
     # -------------------------------------------------------------
@@ -47,79 +43,8 @@ class Facility(Base):
         cascade="all, delete-orphan"
     )
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    # العلاقات: المنشأة الواحدة تمتلك فرعاً واحداً أو أكثر
-    #branches: Mapped[List["Branch"]] = relationship("Branch", back_populates="facility", cascade="all, delete-orphan")
-
-
-# class Branch(Base):
-#     """
-#     جدول الفروع التابعة للمنشأة الطبية.
-#     - يمثل الموقع الجغرافي أو المقر الفرعي للمستشفى/المركز.
-#     - يرتبط بمنشأة رئيسية (Facility) ويحتوي على عدة أقسام (Departments).
-#     """
-#     __tablename__ = "tbBranches"
-
-#     BranchId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-#     FacilityId: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
-#     BranchName: Mapped[str] = mapped_column(String(255), nullable=False)
-#     BranchPhone: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-#     BranchCity: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
-#     BranchAddress: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-#     ManagerId: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)  # معرف مدير الفرع
-#     WorkingHours: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-#     BranchStatus: Mapped[str] = mapped_column(String(50), default="Active")
-#     BranchCreatedAt: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
-#     # العلاقات: الفرع يتبع منشأة واحدة، ويمتلك عدة أقسام
-#     facility: Mapped["Facility"] = relationship("Facility", back_populates="branches")
-#     departments: Mapped[List["Department"]] = relationship("Department", back_populates="branch", cascade="all, delete-orphan")
-
-
-# class Department(Base):
-#     """
-#     جدول الأقسام الطبية والإدارية داخل الفرع.
-#     - مثل: قسم الباطنية، قسم الطوارئ، قسم العظام، قسم الإدارة.
-#     - يتبع فرعاً معيناً (Branch) ويعمل فيه الكادر الطبي والموظفون (Employees).
-#     """
-#     __tablename__ = "tbDepartments"
-
-#     DepartmentId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
-#     BranchId: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbBranches.BranchId"), nullable=False, index=True)
-#     DepartmentName: Mapped[str] = mapped_column(String(255), nullable=False)
-#     DepartmentType: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)  # طبي، إداري، مختبر
-#     DepartmentCode: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-#     DepartmentDescription: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
-#     PhoneExtension: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-#     DepartmentStatus: Mapped[str] = mapped_column(String(50), default="Active")
-#     DepartmentCreatedAt: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
-#     # العلاقات: القسم يتبع فرعاً واحداً
-#     branch: Mapped["Branch"] = relationship("Branch", back_populates="departments")
+    # العلاقة مع الأدوار الوظيفية (1 إلى N)
+    roles: Mapped[List["Role"]] = relationship(
+        "Role",
+        back_populates="facility"
+    )

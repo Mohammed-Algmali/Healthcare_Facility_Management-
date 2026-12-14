@@ -10,96 +10,35 @@
         WindowStyle="None"
         Background="Transparent"
            FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-
-
-
-        <ScrollViewer VerticalScrollBarVisibility="Hidden"   >
-            <StackPanel >
+    <Border Background="#FFB4D7FA" CornerRadius="2" FlowDirection="RightToLeft">
+        <ScrollViewer VerticalScrollBarVisibility="Hidden">
+            <StackPanel>
 
                 <!-- العنوان والوصف -->
-                <Border Background="White" Style="{StaticResource MainBorderStyle}"
-                            >
-                    <Grid >
-
+                <Border Background="White" Style="{StaticResource MainBorderStyle}">
+                    <Grid>
                         <Grid.ColumnDefinitions>
-
-                            <!-- الصورة -->
                             <ColumnDefinition Width="Auto"/>
-
-                            <!-- العنوان والوصف -->
                             <ColumnDefinition Width="*"/>
-
                         </Grid.ColumnDefinitions>
-
-
-                        <!-- صورة المستخدم -->
 
                         <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                 Style="{StaticResource ImageHeaderStyle}"/>
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
-
-                        <!-- العنوان والوصف -->
-
-                        <StackPanel Grid.Column="1"
-                                Orientation="Vertical"
-                               >
-
-                            <TextBlock Text="إنشاء موظف جديد"
-                                            Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                            <TextBlock Text="قم بادخال بيانات الموظف  الجديد في النظام"
-                                                Style="{StaticResource SecondaryTextTitlePage}"/>
-
+                        <StackPanel Grid.Column="1" Orientation="Vertical">
+                            <TextBlock Text="تعديل بيانات الموظف"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                            <TextBlock Text="قم بتعديل بيانات الموظف المسجل في النظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
                         </StackPanel>
-
                     </Grid>
                 </Border>
 
-                <Border  Grid.Row="1" Style="{StaticResource ReadOnlyInfoBorderStyle}">
-
-                    <Grid  >
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <!--العمود االاول الذي يةجد به الملاحظه-->
-                            <ColumnDefinition Width="*"/>
-                            <!--العمود الثاني الذي يحنوي علي رقم الحساسيه -->
-                            <ColumnDefinition Width="*"/>
-                            <!--العمود الثالث والذي يحتوي علي تاريخ الانشاء -->
-                        </Grid.ColumnDefinitions>
-
-                        <!--العمود االاول الذي يةجد به الملاحظه-->
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0" >
-                            <TextBlock Text="📝 بيانات تعريفيه -غير قابله للتعديل" Style="{StaticResource FiledLabelStyle}"/>
-                        </StackPanel>
-
-
-                        <!--العمود الثاني الذي يحنوي علي رقم الحساسيه -->
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="رقم الموظف*" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox Grid.Column="0"  
-                                     x:Name="txtPlanId" Text="DGN-000148" Style="{DynamicResource searchTextBoxStyle}"/>
-
-                        </StackPanel>
-
-                        <!--العمود الثالث والذي يحتوي علي تاريخ الانشاء -->
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="تاربخ الانشاء*"  Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox x:Name="txtPlanCreateAt"  Text="2026/02/02" Style="{StaticResource TextBoxStyle}"/>
-                        </StackPanel>
-
-
-                    </Grid>
-
-                </Border>
-
-
-                <!--"❶ البيانات الأساسية"-->
-                <Border Background="White" Style="{StaticResource MainBorderStyle}">
+                <!-- البيانات التعريفية - غير قابلة للتعديل + حالة المستخدم -->
+                <Border Style="{StaticResource ReadOnlyInfoBorderStyle}">
                     <StackPanel>
-                        <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
-
+                        <TextBlock Text="📝 بيانات تعريفيه - غير قابله للتعديل" Style="{StaticResource FiledLabelStyle}"/>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -107,29 +46,79 @@
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
-
                             <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                <TextBlock Text="الاسم الكامل*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox  Text="مثال: مسعده " Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="رقم الموظف*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox x:Name="txtPlanId"
+                                     Text="{Binding EmployeeId}"
+                                     IsReadOnly="True"
+                                     Style="{DynamicResource searchTextBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                <TextBlock Text="* اسم المستخدم"  Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox  Text="أدخل اسم المستخدم ..." Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="تاريخ الإنشاء*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox x:Name="txtPlanCreateAt"
+                                     Text="{Binding EmployeeCreatedAt, StringFormat=yyyy/MM/dd}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
 
-
                             <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                <TextBlock Text=" *" Foreground="#333" Margin="0,0,0,5"/>
-                                <TextBox   Text="1" Style="{StaticResource TextBoxStyle}"/>
-
+                                <TextBlock Text="حالة المستخدم *" Style="{StaticResource FiledLabelStyle}"/>
+                                <ComboBox ItemsSource="{Binding StatusesList}"
+                                      SelectedItem="{Binding UserStatus}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
                 </Border>
 
-                <!--"❷ العنوان ومعلومات التواصل"-->
+                <!-- ❶ البيانات الأساسية -->
+                <Border Background="White" Style="{StaticResource MainBorderStyle}">
+                    <StackPanel>
+                        <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.5*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                <TextBlock Text="الاسم الكامل *" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding UserFullName, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="اسم المستخدم *" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                <TextBlock Text="الجنس *" Style="{StaticResource FiledLabelStyle}"/>
+                                <ComboBox ItemsSource="{Binding GendersList}"
+                                      SelectedItem="{Binding Gender}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                <TextBlock Text="تاريخ الميلاد" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding BirthDate, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ❷ العنوان ومعلومات التواصل -->
                 <Border Background="White" Style="{StaticResource MainBorderStyle}">
                     <StackPanel>
                         <TextBlock Text="❷ العنوان ومعلومات التواصل" Style="{StaticResource CardHeaderStyle}"/>
@@ -142,33 +131,30 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                <TextBlock Text=" الهاتف*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="مثال: الباقة الأساسية" Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="الهاتف*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding UserPhone, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                <TextBlock Text="* الايميل" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="Mohammed@moh.com ..." Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="الإيميل*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding UserEmail, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                <TextBlock Text=" العنوان*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="مثلا تعز-جوار مصانع هائل سعيد" Style="{StaticResource TextBoxStyle}"/>
-
+                                <TextBlock Text="العنوان*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding UserAddress, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
-
-
-
                         </Grid>
                     </StackPanel>
                 </Border>
 
-                <!--"❷المؤهلات العلميه والتراخيص"-->
+                <!-- ❸ المؤهلات العلمية والتراخيص -->
                 <Border Style="{StaticResource MainBorderStyle}">
                     <StackPanel>
-                        <TextBlock Text="❷المؤهلات العلميه والتراخيص" Style="{StaticResource CardHeaderStyle}"/>
+                        <TextBlock Text="❸ المؤهلات العلمية والتراخيص" Style="{StaticResource CardHeaderStyle}"/>
 
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -178,64 +164,27 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                <TextBlock Text=" سنوات الخبرة*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="ادخل البيانات هنا" Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="المؤهل العلمي*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding Qualification, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                <TextBlock Text="*شهاده البورد/التتخصص"  Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="أدخل البيانات هنا  ..." Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="شهادة البورد/التخصص*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding Specialization, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                <TextBlock Text="التراخيص المهنيه*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="ادخل البيانات هنا" Style="{StaticResource TextBoxStyle}"/>
-
+                                <TextBlock Text="التراخيص المهنية*" Style="{StaticResource FiledLabelStyle}"/>
+                                <TextBox Text="{Binding MedicalLicenseNumber, UpdateSourceTrigger=PropertyChanged}"
+                                     Style="{StaticResource TextBoxStyle}"/>
                             </StackPanel>
-
-
-
                         </Grid>
                     </StackPanel>
                 </Border>
 
-                <!--"بيانات الوظيفة"-->
-                <Border Style="{StaticResource MainBorderStyle}">
-                    <StackPanel>
-                        <TextBlock Text="بيانات الوظيفة" Style="{StaticResource CardHeaderStyle}"/>
-
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-
-                            <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                <TextBlock Text="المسمى الوظيفي*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="مثلا دكتور/محاسب/فني مخبري" Style="{StaticResource TextBoxStyle}"/>
-                            </StackPanel>
-
-
-                            <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                <TextBlock Text="القسم/العياده*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="عياده القلب..." Style="{StaticResource TextBoxStyle}"/>
-                            </StackPanel>
-
-
-                            <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                <TextBlock Text="تاريخ التعيين*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="2026/02/02" Style="{StaticResource TextBoxStyle}" />
-
-                            </StackPanel>
-
-                        </Grid>
-                    </StackPanel>
-                </Border>
-
-                <!--"صلاحيات النظام"-->
+                <!-- صلاحيات النظام -->
                 <Border Style="{StaticResource MainBorderStyle}">
                     <StackPanel>
                         <TextBlock Text="صلاحيات النظام" Style="{StaticResource CardHeaderStyle}"/>
@@ -249,66 +198,71 @@
 
                             <StackPanel Grid.Column="0" Margin="0,0,5,0">
                                 <TextBlock Text="دور المستخدم*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="مثلا مدير/محاسب/موظف" Style="{StaticResource TextBoxStyle}"/>
+                                <ComboBox ItemsSource="{Binding RolesList}"
+                                      SelectedValuePath="RoleId"
+                                      DisplayMemberPath="RoleName"
+                                      SelectedValue="{Binding SelectedRoleId}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                                <TextBlock Text="اسم المستخدم*" Style="{StaticResource FiledLabelStyle}"/>
-                                <TextBox   Text="عياده القلب..." Style="{StaticResource TextBoxStyle}"/>
+                                <TextBlock Text="حالة الموظف*" Style="{StaticResource FiledLabelStyle}"/>
+                                <ComboBox ItemsSource="{Binding StatusesList}"
+                                      SelectedItem="{Binding EmployeeStatus}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
-
 
                             <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                                <TextBlock Text="كلمه المرور الاوليه*" Style="{StaticResource FiledLabelStyle}"/>
-                                <PasswordBox Style="{StaticResource PasswordBoxStyle}"/>
-
+                                <TextBlock Text="إدارة كلمة المرور" Style="{StaticResource FiledLabelStyle}"/>
+                                <RadioButton Content="🔑 إعادة تعيين كلمة المرور"
+                                         Style="{StaticResource ResetPasswordRadioButtonStyle}"
+                                         Command="{Binding OpenResetPasswordCommand}"/>
                             </StackPanel>
-
                         </Grid>
                     </StackPanel>
                 </Border>
 
-                <!--ملاحظات إضافية-->
-                <!--كلمه المرور لم افعل لها تنسيق وهي و الملاحظات-->
+                <!-- ملاحظات إضافية -->
                 <Border Style="{StaticResource MainBorderStyle}">
-                    <StackPanel>
-                        <TextBlock Text="📝 ملاحظات إضافية" Style="{StaticResource CardHeaderStyle}"/>
-                        <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Text="  يجب اضافه الوارديه وايام وحاله المستخدم و حاله الموظف والاهتمام ب التنسيقات.ويوجد المستندات لم اصممه والايقونات.كلمه المرور لم افعل لها تنسيق وهي و الملاحظات."/>
-                        <TextBlock Text="0/500" FontSize="10" Foreground="Gray" HorizontalAlignment="Right" Margin="0,2,0,0"/>
-                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="200"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text="رقم هاتف الطوارئ*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtEmergencyPhone"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Text="{Binding EmergencyContactPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1">
+                            <TextBlock Text="📝 ملاحظات إضافية" Style="{StaticResource CardHeaderStyle}"/>
+                            <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True"
+                                 Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="0/500" FontSize="10" Foreground="Gray" HorizontalAlignment="Right" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </Grid>
                 </Border>
 
-
-                <!--الازرار  -->
+                <!-- الأزرار -->
                 <Border Style="{StaticResource MainBorderStyle}">
-
-                    <StackPanel 
-                            Orientation="Horizontal"
+                    <StackPanel Orientation="Horizontal"
                             FlowDirection="LeftToRight"
                             Margin="15,5,15,12">
 
-                        <!-- زر الحفظ -->
-
                         <Button Style="{StaticResource ButtonSave}"
-                                 />
-
-                        <!-- زر الإلغاء -->
+                            Command="{Binding SaveCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
 
                         <Button Style="{StaticResource ButtonExit}"
-                             />
-
+                            Command="{Binding CancelCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
                     </StackPanel>
-
                 </Border>
+
             </StackPanel>
         </ScrollViewer>
-
-
-
-
-
-
-
     </Border>
 </Window>

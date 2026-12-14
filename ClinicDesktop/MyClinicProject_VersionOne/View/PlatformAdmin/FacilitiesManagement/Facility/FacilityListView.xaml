@@ -1,142 +1,234 @@
 ﻿<UserControl x:Class="MyClinicProject_VersionOne.View.PlatformAdmin.FacilitiesManagement.Facility.FacilityListView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.FacilitiesManagement.Facility"
-             mc:Ignorable="d" 
-             d:DesignHeight="450" d:DesignWidth="1000"
-              FlowDirection="RightToLeft"
-             Background="White">
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>
-            <RowDefinition  Height="*"/>
-        </Grid.RowDefinitions>
+             mc:Ignorable="d"
+             d:DesignHeight="600"
+             d:DesignWidth="1000"
+             FlowDirection="RightToLeft">
 
-        <Grid Grid.Row="0">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="2*"/>
-                <ColumnDefinition Width="*"/>
-                <ColumnDefinition Width="Auto"/>
-            </Grid.ColumnDefinitions>
-            <StackPanel Grid.Column="0"
-                        Orientation="Horizontal"
-                        VerticalAlignment="Top">
+    <UserControl.Resources>
+        <!-- محوّل قياسي لتحويل القيم المنطقية للصلاحيات (true/false) إلى (Visible/Collapsed) -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
 
-                <Image Source="/Styles/Images/user.png"
-                      Style="{StaticResource ImageHeaderStyle}"/>
+    <!-- الإطار الخارجي الموحّد المطابق تماماً لواجهة الموظفين -->
+    <Border Background="#FFB4D7FA" CornerRadius="2">
 
-                <StackPanel Orientation="Vertical"
-                                 VerticalAlignment="Center">
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <!-- 1. ترويسة الصفحة (الأيقونة والعنوان والوصف) -->
+                <RowDefinition Height="Auto"/>
+                <!-- 2. بطاقات الإحصائيات الأربع للمنشآت -->
+                <RowDefinition Height="Auto"/>
+                <!-- 3. شريط البحث والفلترة وزر إضافة منشأة -->
+                <RowDefinition Height="Auto"/>
+                <!-- 4. جدول عرض بيانات المنشآت -->
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-                    <TextBlock Text="ادارة المنشآت"
-                               Style="{StaticResource PrimaryTextTitleadd}"
-                    />
+            <!-- =============================================================== -->
+            <!-- 1. قسم الترويسة: العنوان والنص التوضيحي                         -->
+            <!-- =============================================================== -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- الأيقونة -->
+                        <ColumnDefinition Width="Auto"/>
+                        <!-- العنوان والوصف -->
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                    <TextBlock Text="متابعه الحسابات الاداريه للمنشآت الطبيه المشتركه " 
-                               Style="{StaticResource SecondaryTextTitlePage}"
-                    />
+                    <!-- أيقونة الشاشة -->
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
-                </StackPanel>
-            </StackPanel>
+                    <!-- العنوان الرئيسي والوصف المختصر -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center">
+                        <TextBlock Text="إدارة المنشآت"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="متابعة وإدارة المنشآت الطبية المشتركة وحساباتها الإدارية في النظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
 
-            <!-- ============================================================
-                     مربع البحث عن المستخدمين
+            <!-- =============================================================== -->
+            <!-- 2. قسم بطاقات الإحصائيات الأربع للمنشآت                         -->
+            <!-- =============================================================== -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- البطاقة الأولى -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- البطاقة الثانية -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- البطاقة الثالثة -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- البطاقة الرابعة -->
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
-                     Text:
-                     ربط النص الذي يكتبه المستخدم بالخاصية SearchText
-                     الموجودة داخل UserControllerViewModel.
+                    <!-- البطاقة 1: إجمالي المنشآت المسجلة -->
+                    <HeaderedContentControl Grid.Column="0"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="إجمالي المنشآت"
+                                            Content="{Binding TotalFacilitiesCount, FallbackValue=0}"
+                                            Tag="🏥"/>
 
-                     UpdateSourceTrigger=PropertyChanged:
-                     تحديث SearchText مباشرة مع كل حرف يتم كتابته،
-                     حتى نستطيع تنفيذ البحث بشكل مباشر لاحقًا.
-                     ============================================================ -->
+                    <!-- البطاقة 2: المنشآت النشطة حالياً -->
+                    <HeaderedContentControl Grid.Column="1"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="المنشآت النشطة"
+                                            Content="{Binding ActiveFacilitiesCount, FallbackValue=0}"
+                                            Tag="✅"/>
 
-            <TextBox Grid.Column="1"
-                     Style="{DynamicResource searchTextBoxStyle}"
-                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                     Tag="ابحث باسم المنشاه او رقم الهاتف"
-            />
+                    <!-- البطاقة 3: المنشآت الموقوفة أو غير النشطة -->
+                    <HeaderedContentControl Grid.Column="2"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="المنشآت غير النشطة"
+                                            Content="{Binding InactiveFacilitiesCount, FallbackValue=0}"
+                                            Tag="⏸️"/>
 
+                    <!-- البطاقة 4: عدد المحافظات / المدن المغطاة -->
+                    <HeaderedContentControl Grid.Column="3"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="المحافظات المغطاة"
+                                            Content="{Binding CoveredCitiesCount, FallbackValue=0}"
+                                            Tag="📍"/>
+                </Grid>
+            </Border>
 
+            <!-- =============================================================== -->
+            <!-- 3. شريط البحث والفلترة وزر إضافة منشأة (محمي بالصلاحيات)        -->
+            <!-- =============================================================== -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <!-- مربع البحث -->
+                        <ColumnDefinition Width="2*"/>
+                        <!-- فلتر المحافظة / المدينة -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- فلتر حالة المنشأة -->
+                        <ColumnDefinition Width="*"/>
+                        <!-- زر إضافة منشأة جديدة -->
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
+                    <!-- مربع البحث بالاسم أو الهاتف (يظهر فقط لمن يملك صلاحية facilities.search) -->
+                    <TextBox Grid.Column="0"
+                             Margin="0,0,5,0"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Visibility="{Binding CanSearch, Converter={StaticResource BoolToVis}}"
+                             Tag="ابحث باسم المنشأة أو رقم الهاتف أو المدير"/>
 
-            <RadioButton  Grid.Column="2" x:Name="btnCreateFacility"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه منشاه" Checked="btnCreateFacility_Checked"
-            />
+                    <!-- فلتر المحافظة / المدينة (مربوط بصلاحية facilities.search) -->
+                    <ComboBox Grid.Column="1"
+                              Margin="0,0,5,0"
+                              ItemsSource="{Binding CityFilters}"
+                              SelectedItem="{Binding SelectedCityFilter}"
+                              Visibility="{Binding CanSearch, Converter={StaticResource BoolToVis}}"
+                              VerticalContentAlignment="Center"
+                              Style="{StaticResource ModernComboBoxStyle}"/>
+
+                    <!-- فلتر حالة المنشأة: الكل / نشطة / موقوفة (مربوط بصلاحية facilities.search) -->
+                    <ComboBox Grid.Column="2"
+                              Margin="0,0,5,0"
+                              ItemsSource="{Binding StatusFilters}"
+                              SelectedItem="{Binding SelectedStatusFilter}"
+                              Visibility="{Binding CanSearch, Converter={StaticResource BoolToVis}}"
+                              VerticalContentAlignment="Center"
+                              Style="{StaticResource ModernComboBoxStyle}"/>
+
+                    <!-- زر إضافة منشأة جديدة (يظهر فقط لمن يملك صلاحية facilities.create) -->
+                    <RadioButton Grid.Column="3"
+                                 x:Name="btnCreateFacility"
+                                 Style="{StaticResource ButtonADD}"
+                                 Content="إضافة منشأة جديدة"
+                                 Command="{Binding OpenCreateFacilityCommand}"
+                                 Visibility="{Binding CanCreateFacility, Converter={StaticResource BoolToVis}}"/>
+                </Grid>
+            </Border>
+
+            <!-- =============================================================== -->
+            <!-- 4. جدول عرض المنشآت الطبية مع أزرار الإجراءات المحمية           -->
+            <!-- =============================================================== -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+                <DataGrid ItemsSource="{Binding Facilities}"
+                          SelectedItem="{Binding SelectedFacility, Mode=TwoWay}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          SelectionMode="Single"
+                          CanUserAddRows="False"
+                          GridLinesVisibility="Horizontal"
+                          AlternationCount="2">
+
+                    <DataGrid.Columns>
+                        <!-- 1. رقم المنشأة -->
+                        <DataGridTextColumn Header="رقم المنشأة"
+                                            Binding="{Binding FacilityId}"
+                                            Width="95"/>
+
+                        <!-- 2. اسم المنشأة -->
+                        <DataGridTextColumn Header="اسم المنشأة"
+                                            Binding="{Binding FacilityName}"
+                                            Width="180"/>
+
+                        <!-- 3. المدير المسؤول -->
+                        <DataGridTextColumn Header="المدير المسؤول"
+                                            Binding="{Binding ManagerFullName}"
+                                            Width="160"/>
+
+                        <!-- 4. المحافظة -->
+                        <DataGridTextColumn Header="المحافظة"
+                                            Binding="{Binding FacilityCity}"
+                                            Width="120"/>
+
+                        <!-- 5. العنوان التفصيلي -->
+                        <DataGridTextColumn Header="العنوان"
+                                            Binding="{Binding FacilityAddress}"
+                                            Width="*"/>
+
+                        <!-- 6. حالة المنشأة -->
+                        <DataGridTextColumn Header="الحالة"
+                                            Binding="{Binding FacilityStatus}"
+                                            Width="95"/>
+
+                        <!-- 7. عمود الإجراءات: كل زر يتحقق من صلاحيته من DataContext الخاص بـ DataGrid -->
+                        <DataGridTemplateColumn Header="الإجراءات" Width="170">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <!-- زر عرض التفاصيل: يظهر فقط لمن يملك صلاحية facilities.view_details -->
+                                        <Button Content="👁️ عرض"
+                                                Style="{StaticResource ViewBButtonStyle}"
+                                                Margin="0,0,5,0"
+                                                Command="{Binding DataContext.ViewFacilityCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding FacilityId}"
+                                                Visibility="{Binding DataContext.CanViewFacilityDetails, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVis}}"/>
+
+                                        <!-- زر التعديل: يظهر فقط لمن يملك صلاحية facilities.update -->
+                                        <Button Content="تعديل"
+                                                Style="{StaticResource EditButtonStyle}"
+                                                Command="{Binding DataContext.EditFacilityCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding FacilityId}"
+                                                Visibility="{Binding DataContext.CanUpdateFacility, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVis}}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+
+                </DataGrid>
+            </Border>
 
         </Grid>
 
-        <!-- ============================================================
-             DataGrid المستخدمين
-
-             ItemsSource:
-             مصدر البيانات المعروضة في الجدول.
-
-             SelectedItem:
-             المستخدم الذي قام المستخدم بتحديده من الجدول.
-
-             عند تحديد صف:
-             يتم وضع المستخدم المحدد داخل
-             UserControllerViewModel.SelectedUser
-             ============================================================ -->
-
-        <DataGrid Grid.Row="1"
-                  ItemsSource="{Binding Facilities}"
-                  AutoGenerateColumns="False"
-                  IsReadOnly="True"
-                  SelectionMode="Single"
-                  CanUserAddRows="False"
-                  GridLinesVisibility="Horizontal">
-
-            <DataGrid.Columns>
-                <!-- رقم المنشأة -->
-                <DataGridTextColumn Header="رقم المنشأة" 
-                                    Binding="{Binding FacilityId}" 
-                                    Width="90"/>
-
-                <!-- اسم المنشأة -->
-                <DataGridTextColumn Header="اسم المنشأة" 
-                                    Binding="{Binding FacilityName}" 
-                                    Width="180"/>
-
-                <!-- المدير -->
-                <DataGridTextColumn Header="المدير المسؤول" 
-                                    Binding="{Binding ManagerFullName}" 
-                                    Width="160"/>
-
-                <!-- المحافظة -->
-                <DataGridTextColumn Header="المحافظة" 
-                                    Binding="{Binding FacilityCity}" 
-                                    Width="120"/>
-
-                <!-- العنوان -->
-                <DataGridTextColumn Header="العنوان" 
-                                    Binding="{Binding FacilityAddress}" 
-                                    Width="*"/>
-
-                <!-- الحالة -->
-                <DataGridTextColumn Header="الحالة" 
-                                    Binding="{Binding FacilityStatus}" 
-                                    Width="90"/>
-
-                <DataGridTemplateColumn Header="الإجراءات"
-                        Width="*">
-                    <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                            <Button Content="تعديل"
-                                 Width="60"
-                                 Margin="2"
-                                    Command="{Binding DataContext.EditFacilityCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                     CommandParameter="{Binding FacilityId}"/>
-                        </DataTemplate>
-                    </DataGridTemplateColumn.CellTemplate>
-                </DataGridTemplateColumn>
-            </DataGrid.Columns>
-
-            
-        </DataGrid>
-    </Grid>
+    </Border>
 </UserControl>

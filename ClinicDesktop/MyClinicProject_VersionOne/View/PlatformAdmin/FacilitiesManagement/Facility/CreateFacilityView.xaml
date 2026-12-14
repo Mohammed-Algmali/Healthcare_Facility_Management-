@@ -4,637 +4,253 @@
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.FacilitiesManagement.Facility"
+        xmlns:h="clr-namespace:MyClinicProject_VersionOne.Helpers"
         mc:Ignorable="d"
-        Title="CreateFacilityView" Height="800" Width="800" FlowDirection="RightToLeft"
+        Title="CreateFacilityView" Height="850" Width="800" FlowDirection="RightToLeft"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+    <Border Background="#FFB4D7FA" CornerRadius="2">
         <Grid>
-
             <Grid.RowDefinitions>
-
-
                 <RowDefinition Height="80"/>
-                <!-- عنوان الصفحة -->
                 <RowDefinition Height="Auto"/>
-                <!-- معلومات المنشاه -->
                 <RowDefinition Height="Auto"/>
-                <!-- 3 - معلومات مدير المنشاه   -->
                 <RowDefinition Height="Auto"/>
-                <!-- 3 - معلومات مدير المنشاه  -->
                 <RowDefinition Height="Auto"/>
-                <!-- الأزرار -->
-
             </Grid.RowDefinitions>
 
-
-            <!-- ========================================================= -->
-            <!--                  1 - عنوان الصفحة                         -->
-            <!-- ========================================================= -->
-
-
-            <Border  Grid.Row="0"
-                    Style="{StaticResource MainBorderStyle}">
-                <Grid >
-
+            <!-- 1 - عنوان الصفحة -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
-                        <!-- الصورة -->
                         <ColumnDefinition Width="*"/>
-                        <!-- العنوان والوصف -->
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة المستخدم -->
-
                     <Image Grid.Column="0"
-                       Source="/Styles/Images/user.png"
-                           Style="{StaticResource ImageHeaderStyle}"
-                       />
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                        Orientation="Vertical"
-                        VerticalAlignment="Center"
-                        >
-
-                        <TextBlock Text=" تسجيل منشاه طبيه جديدة"
-                           Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock Text="قم بادخال البيانات الاساسيه للمنشاة لتفعيل حسابه في النظام"
-                           Style="{StaticResource SecondaryTextTitlePage}"/>
-
+                    <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center">
+                        <TextBlock Text=" تسجيل منشاه طبيه جديدة" Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="قم بادخال البيانات الاساسيه للمنشاة لتفعيل حسابه في النظام" Style="{StaticResource SecondaryTextTitlePage}"/>
                     </StackPanel>
-
                 </Grid>
-
             </Border>
 
-            <!-- ========================================================= -->
-            <!--                 2 - معلومات المنشاة                      -->
-            <!-- ========================================================= -->
-
-            <Border Grid.Row="1"
-               Style="{StaticResource MainBorderStyle}">
-
+            <!-- 2 - معلومات المنشاة -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
                 <StackPanel>
-
-
-                    <!-- عنوان القسم -->
-
-                    <TextBlock Text="①  معلومات المنشاة"
-                           Style="{StaticResource CardHeaderStyle}"/>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الأول                                        -->
-                    <!-- الاسم الكامل - اسم المستخدم - كلمة المرور         -->
-                    <!-- ================================================= -->
+                    <TextBlock Text="① معلومات المنشاة" Style="{StaticResource CardHeaderStyle}"/>
 
                     <Grid>
-
                         <Grid.ColumnDefinitions>
-
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
-
                         </Grid.ColumnDefinitions>
 
-
-                        <!-- الاسم الكامل -->
-
-
                         <StackPanel Grid.Column="0" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="اسم المنشاه *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityName"
-                                 Style="{StaticResource TextBoxStyle}"
-                                   Text="{Binding FacilityName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
+                            <TextBlock Text="اسم المنشاه *" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityName" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtFacilityName, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
-                            
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
 
-
-
-                        <!-- اسم المستخدم -->
-
-                        <StackPanel Grid.Column="1"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="رمز المنشاء*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityCode"
-                                 Style="{StaticResource TextBoxStyle}"
-                                   Text="{Binding FacilityCode, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
+                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
+                            <TextBlock Text="رمز المنشاء*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityCode" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityCode, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtFacilityCode, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-                            
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
 
-
-                        <!-- كلمة المرور -->
-
-                        <StackPanel Grid.Column="2"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="نوع المنشاء *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
+                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
+                            <TextBlock Text="نوع المنشاء *" Style="{StaticResource FiledLabelStyle}"/>
                             <ComboBox x:Name="cmbFacilityTypes"
                                       ItemsSource="{Binding FacilityType}"
                                       SelectedItem="{Binding SelectedFacilityType}"
-                              Style="{StaticResource ModernComboBoxStyle}"/>
-
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
                         </StackPanel>
-
-
-
-
                     </Grid>
 
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثاني                                       -->
-                    <!-- العنوان - الإيميل - رقم الهاتف                    -->
-                    <!-- ================================================= -->
-
                     <Grid Margin="0,10,0,0">
-
                         <Grid.ColumnDefinitions>
-
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
-
                         </Grid.ColumnDefinitions>
 
-
-                        <!-- العنوان -->
-
                         <StackPanel Grid.Column="0" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="رقم ترخيص المنشاه*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityLicenseNumber"
-                                 Style="{StaticResource TextBoxStyle}"
-                                   Text="{Binding FacilityLicenseNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                         
+                            <TextBlock Text="رقم ترخيص المنشاه*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityLicenseNumber" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityLicenseNumber, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtFacilityLicenseNumber, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-                            
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
-
-                        <!-- الإيميل -->
 
                         <StackPanel Grid.Column="1" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="تاريخ اصدار المنشاه*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtFacilityLicenseIssueDate"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
+                            <TextBlock Text="تاريخ إصدار المنشأة*" Style="{StaticResource FiledLabelStyle}"/>
+                            <DatePicker x:Name="dpFacilityLicenseIssueDate"
+                                          Style="{StaticResource ModernDatePicker}"
+                                    SelectedDate="{Binding FacilityLicenseIssueDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
-
-
-                        <!-- رقم الهاتف -->
 
                         <StackPanel Grid.Column="2" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="تاريخ انتهاء الترخيص*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityLicenseExpiryDate"
-                                 Style="{StaticResource TextBoxStyle}"
-                                />
-
+                            <TextBlock Text="تاريخ انتهاء الترخيص*" Style="{StaticResource FiledLabelStyle}"/>
+                            <DatePicker x:Name="dpFacilityLicenseExpiryDate"
+                                         Style="{StaticResource ModernDatePicker}"
+                                  SelectedDate="{Binding FacilityLicenseExpiryDate, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
-
                     </Grid>
-
-
-
-
-
-
                 </StackPanel>
-
             </Border>
 
-
-
-            <!-- ========================================================= -->
-            <!-- 3 - معلومات مدير المنشاه   -->
-            <!-- ========================================================= -->
-            <Border Grid.Row="2"
-                Style="{StaticResource MainBorderStyle}">
-
+            <!-- 3 - الموقع و بيانات التواصل -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
                 <StackPanel>
-
-
-                    <!-- عنوان القسم -->
-
-                    <TextBlock Text="①  الموقع و بيانات التواصل"
-                           Style="{StaticResource CardHeaderStyle}"/>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الأول                                        -->
-                    <!-- الاسم الكامل - اسم المستخدم - كلمة المرور         -->
-                    <!-- ================================================= -->
+                    <TextBlock Text="② الموقع و بيانات التواصل" Style="{StaticResource CardHeaderStyle}"/>
 
                     <Grid>
-
                         <Grid.ColumnDefinitions>
-
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
-
                         </Grid.ColumnDefinitions>
 
-
-                        <!-- الاسم الكامل -->
-
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0"
-                               >
-
-                            <TextBlock Text=" الدوله*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityCountry"
-                                 Style="{StaticResource TextBoxStyle}"
-                                   Text="{Binding FacilityCountry, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
-                           
-
+                        <!-- الدولة ComboBox -->
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text="الدولة" Style="{StaticResource FiledLabelStyle}"/>
+                            <ComboBox x:Name="cmbFacilityCountry"
+                                      ItemsSource="{Binding CountriesList}"
+                                      SelectedItem="{Binding FacilityCountry, Mode=TwoWay}"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
                         </StackPanel>
 
-
-
-                        <!-- اسم المستخدم -->
-
-                        <StackPanel Grid.Column="1"
-                               Margin="0,0,5,0">
-
-                            <TextBlock Text="المحافظه/المدينه *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityCity"
-                                 Style="{StaticResource TextBoxStyle}"
-                               Text="{Binding FacilityCity, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
-                           
+                        <!-- المحافظة / المدينة ComboBox -->
+                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
+                            <TextBlock Text="المحافظة / المدينة" Style="{StaticResource FiledLabelStyle}"/>
+                            <ComboBox x:Name="cmbFacilityCity"
+                                      ItemsSource="{Binding CitiesList}"
+                                      SelectedItem="{Binding FacilityCity, Mode=TwoWay}"
+                                      IsEditable="True"
+                                      Style="{StaticResource ModernComboBoxStyle}"/>
                         </StackPanel>
 
-
-                        <!-- كلمة المرور -->
-
-                        <StackPanel Grid.Column="2"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="العنوان-التفصيلي *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityAddress"
-                                 Style="{StaticResource TextBoxStyle}"
-                                Text="{Binding FacilityAddress, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
-                           
-
+                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
+                            <TextBlock Text="العنوان-التفصيلي *" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityAddress" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityAddress, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                         </StackPanel>
-
-
-
-
                     </Grid>
 
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثاني                                       -->
-                    <!-- العنوان - الإيميل - رقم الهاتف                    -->
-                    <!-- ================================================= -->
-
                     <Grid Margin="0,10,0,0">
-
                         <Grid.ColumnDefinitions>
-
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
-
                         </Grid.ColumnDefinitions>
 
-
-                        <!-- العنوان -->
-
-                        <StackPanel Grid.Column="0"
-                               Margin="0,0,5,0">
-
-                            <TextBlock Text=" رقم الهاتف *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityPhone"
-                                 Style="{StaticResource TextBoxStyle}"
-                                 Text="{Binding FacilityPhone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text=" رقم الهاتف *" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityPhone" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityPhone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtFacilityPhone, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
-
-                        <!-- الإيميل -->
 
                         <StackPanel Grid.Column="1" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="  البريد الالكتروني*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityEmail"
-                                 Style="{StaticResource TextBoxStyle}"
-                                 Text="{Binding FacilityEmail, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
+                            <TextBlock Text=" البريد الالكتروني*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityEmail" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityEmail, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtFacilityEmail, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
-
-                        <!-- رقم الهاتف -->
 
                         <StackPanel Grid.Column="2" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="الموقع الالكتروني *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox  x:Name="txtFacilityWebsiteUrl"
-                                 Style="{StaticResource TextBoxStyle}"
-                                Text="{Binding FacilityWebsiteUrl, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
+                            <TextBlock Text="الموقع الالكتروني *" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtFacilityWebsiteUrl" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding FacilityWebsiteUrl, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtFacilityWebsiteUrl, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
                     </Grid>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثالث                                       -->
-                    <!-- العنوان -  المحافظه  - المديره                 -->
-                    <!-- ================================================= -->
-
-
-
-
                 </StackPanel>
-
             </Border>
 
-
-            <!-- ========================================================= -->
-            <!--                       4 - معلومات مدير المنشاه            -->
-            <!-- ========================================================= -->
-            <Border Grid.Row="3"
-               Style="{StaticResource MainBorderStyle}">
-
+            <!-- 4 - معلومات مدير المنشاه -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
                 <StackPanel>
-
-
-                    <!-- عنوان القسم -->
-
-                    <TextBlock Text="①  معلومات مدير المنشاه"
-                           Style="{StaticResource CardHeaderStyle}"/>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الأول                                        -->
-                    <!-- الاسم الكامل - اسم المستخدم - كلمة المرور         -->
-                    <!-- ================================================= -->
+                    <TextBlock Text="③ معلومات مدير المنشاه" Style="{StaticResource CardHeaderStyle}"/>
 
                     <Grid>
-
                         <Grid.ColumnDefinitions>
-
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
-
                         </Grid.ColumnDefinitions>
 
-
-                        <!-- الاسم الكامل -->
-
-
                         <StackPanel Grid.Column="0" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="اسم الكامل *"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtManagerFullName"
-                                  Style="{StaticResource TextBoxStyle}"
-                                Text="{Binding ManagerFullName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
+                            <TextBlock Text="اسم الكامل *" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtManagerFullName" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding ManagerFullName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
                             <TextBlock Text="{Binding ElementName=txtManagerFullName, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
-
-
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
-
-
-                        <!-- اسم المستخدم -->
-
-                        <StackPanel Grid.Column="1"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="اسم المستخدم*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtManagerUsername"
-                                 Style="{StaticResource TextBoxStyle}"
-                                Text="{Binding ManagerUsername, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
-                            <TextBlock Text="{Binding ElementName=txtManagerUsername, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
-                        </StackPanel>
-
-
-                        <!-- كلمة المرور -->
-
-                        <StackPanel Grid.Column="2"
-                                Margin="0,0,5,0">
-
-                            <TextBlock Text="رقم الهاتف*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox x:Name="txtManagerPhone"
-                                Style="{StaticResource TextBoxStyle}"
-                                Text="{Binding ManagerPhone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                            <!-- رسالة الخطأ الخاصة باسم الدور -->
-                            <TextBlock Text="{Binding ElementName=txtManagerPhone, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
-
-
-                        </StackPanel>
-
-
-
-
-                    </Grid>
-
-
-                    <!-- ================================================= -->
-                    <!-- الصف الثاني                                       -->
-                    <!-- العنوان - الإيميل - رقم الهاتف                    -->
-                    <!-- ================================================= -->
-
-                    <Grid Margin="0,10,0,0">
-
-                        <Grid.ColumnDefinitions>
-
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-
-                        </Grid.ColumnDefinitions>
-
-
-                        <!-- العنوان -->
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="البريد الالكتروني*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <TextBox 
-                                 Style="{StaticResource TextBoxStyle}"
-                                 Text="{Binding ManagerEmail, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-
-                            
-
-                        </StackPanel>
-
-
-                        <!-- الإيميل -->
 
                         <StackPanel Grid.Column="1" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="كلمه المرور المؤقته*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <PasswordBox Style="{StaticResource PasswordBoxStyle}"/>
-
+                            <TextBlock Text="اسم المستخدم*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtManagerUsername" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding ManagerUsername, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                            <TextBlock Text="{Binding ElementName=txtManagerUsername, Path=(Validation.Errors)/ErrorContent}"
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
-
-                        <!-- رقم الهاتف -->
 
                         <StackPanel Grid.Column="2" Margin="0,0,5,0">
-
-
-                            <TextBlock Text="الدور*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox
-                            Style="{StaticResource ModernComboBoxStyle}"/>
-
+                            <TextBlock Text="رقم الهاتف*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox x:Name="txtManagerPhone" Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding ManagerPhone, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                            <TextBlock Text="{Binding ElementName=txtManagerPhone, Path=(Validation.Errors)/ErrorContent}"
+                                       Foreground="#DC2626" FontSize="11" Margin="0,2,0,12"/>
                         </StackPanel>
-
                     </Grid>
 
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
 
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text="البريد الالكتروني*" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding ManagerEmail, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                        </StackPanel>
 
-
-
-
+                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
+                            <TextBlock Text="كلمه المرور المؤقته*" Style="{StaticResource FiledLabelStyle}"/>
+                            <PasswordBox Style="{StaticResource PasswordBoxStyle}"
+                                         h:PasswordHelper.Attach="True"
+                                         h:PasswordHelper.Password="{Binding ManagerTemporaryPassword, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                    </Grid>
                 </StackPanel>
-
             </Border>
 
-
-
-            <!-- ========================================================= -->
-            <!--                       5 - الأزرار                          -->
-            <!-- ========================================================= -->
-
-            <Border Grid.Row="4" 
-                Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight"
->
-                    <!-- زر الإلغاء -->
-
+            <!-- 5 - الأزرار -->
+            <Border Grid.Row="4" Style="{StaticResource MainBorderStyle}">
+                <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
                     <Button Style="{StaticResource ButtonExit}"
-                            x:Name="btnCreateFacilityExit" Click="btnCreateFacilityExit_Click"
-                             />
-
-
-                    <!-- زر الحفظ تم تسميه كل مافي الواجهه -->
-
+                            x:Name="btnCreateFacilityExit"
+                            Command="{Binding CancelCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
                     <Button Style="{StaticResource ButtonSave}"
                             x:Name="btnCreateFacilitSave"
-                              Command="{Binding SaveFacilityCommand}"
-                                 />
-
-
+                            Command="{Binding SaveFacilityCommand}"/>
                 </StackPanel>
-
             </Border>
-
-
-
-
-
         </Grid>
     </Border>
 </Window>
-

@@ -23,6 +23,7 @@ namespace MyClinicProject_VersionOne
         public MainWindow()
         {
             InitializeComponent();
+           
         }
     }
 }

@@ -70,18 +70,18 @@ namespace MyClinicProject_VersionOne.Services
             _httpClient.DefaultRequestHeaders.Accept.Clear();
             _httpClient.DefaultRequestHeaders.Accept.Add(
                 new MediaTypeWithQualityHeaderValue("application/json"));
+
+
         }
+    // =========================================================================
+    // 3. إدارة رمز المصادقة (Bearer Token)
+    // =========================================================================
 
-
-        // =========================================================================
-        // 3. إدارة رمز المصادقة (Bearer Token)
-        // =========================================================================
-
-        /// <summary>
-        /// دالة لتثبيت التوكن بعد نجاح تسجيل الدخول.
-        /// بعد استدعاء هذه الدالة، سيتم إرسال هذا التوكن تلقائياً في ترويسة (Header) كل طلب لاحق.
-        /// </summary>
-        public void SetToken(string token)
+    /// <summary>
+    /// دالة لتثبيت التوكن بعد نجاح تسجيل الدخول.
+    /// بعد استدعاء هذه الدالة، سيتم إرسال هذا التوكن تلقائياً في ترويسة (Header) كل طلب لاحق.
+    /// </summary>
+    public void SetToken(string token)
         {
             _httpClient.DefaultRequestHeaders.Authorization =
                 new AuthenticationHeaderValue("Bearer", token);

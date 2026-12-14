@@ -1,0 +1,134 @@
+﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.Settings.FacilitySettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:tabsView="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.Settings.Tabs"
+             xmlns:tabsVm="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Settings.Tabs"
+             mc:Ignorable="d"
+             d:DesignHeight="820" d:DesignWidth="1050"
+             FlowDirection="RightToLeft">
+
+    <UserControl.Resources>
+        <!-- تنسيق أزرار التبويبات بنفس شكل TabItem السابق تماماً -->
+        <Style x:Key="SettingsTabButtonStyle" TargetType="RadioButton">
+            <Setter Property="GroupName" Value="FacilitySettingsTabs"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="18,9"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Margin" Value="0,0,8,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="TabBorder"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#E2E8F0"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="TabBorder" Property="Background" Value="#2563EB"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- ربط تلقائي بين كل Tab ViewModel وواجهته المنفصلة -->
+        <DataTemplate DataType="{x:Type tabsVm:FacilityBasicInfoViewModel}">
+            <tabsView:FacilityBasicInfoTabView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type tabsVm:FacilityShiftsViewModel}">
+            <tabsView:FacilityShiftsTabView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type tabsVm:FacilityBillingViewModel}">
+            <tabsView:FacilityBillingTabView/>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type tabsVm:FacilitySubscriptionViewModel}">
+            <tabsView:FacilitySubscriptionTabView/>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="5">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- 1. الرأس -->
+                <RowDefinition Height="*"/>
+                <!-- 2. شريط التبويبات ومحتوى التبويب النشط -->
+            </Grid.RowDefinitions>
+
+            <!-- 1. العنوان والنص التوضيحي -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}" Padding="16,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="إعدادات المنشأة الطبية"
+                                   FontSize="20"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"/>
+                        <TextBlock Text="إدارة الهوية البصرية، أوقات الدوام، المواعيد، الفوترة، وحالة اشتراك المنشأة"
+                                   Style="{StaticResource SecondaryTextTitlePage}"
+                                   Margin="0,4,0,0"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- 2. بطاقة التبويبات ومحتوى التبويب النشط -->
+            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}" Padding="18">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- شريط أزرار التبويبات -->
+                    <Border Grid.Row="0" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1" Padding="0,0,0,10" Margin="0,0,0,14">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                            <RadioButton Content="🏥 البيانات الأساسية والهوية"
+                                         Style="{StaticResource SettingsTabButtonStyle}"
+                                         IsChecked="True"
+                                         Command="{Binding SelectTabCommand}"
+                                         CommandParameter="BasicInfo"/>
+
+                            <RadioButton Content="📅 المواعيد والدوام"
+                                         Style="{StaticResource SettingsTabButtonStyle}"
+                                         Command="{Binding SelectTabCommand}"
+                                         CommandParameter="Shifts"/>
+
+                            <RadioButton Content="🧾 الفوترة والطباعة"
+                                         Style="{StaticResource SettingsTabButtonStyle}"
+                                         Command="{Binding SelectTabCommand}"
+                                         CommandParameter="Billing"/>
+
+                            <RadioButton Content="💳 الباقة والاشتراك"
+                                         Style="{StaticResource SettingsTabButtonStyle}"
+                                         Command="{Binding SelectTabCommand}"
+                                         CommandParameter="Subscription"/>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- عارض واجهة التبويب النشط -->
+                    <ContentControl Grid.Row="1" Content="{Binding CurrentTabViewModel}"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

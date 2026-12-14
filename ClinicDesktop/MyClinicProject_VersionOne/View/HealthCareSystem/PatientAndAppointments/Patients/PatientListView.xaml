@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments"
-             mc:Ignorable="d" 
+            mc:Ignorable="d" 
             d:DesignHeight="600" d:DesignWidth="900"
                FlowDirection="RightToLeft">
     <Border   Background="#FFB4D7FA" CornerRadius="2">
@@ -73,114 +73,250 @@
             </Border>
 
             <!-- بطاقات الإحصائيات -->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
 
+            <!-- قسم بطاقات إحصائيات المرضى -->
+            <Border Grid.Row="1"
+        Style="{StaticResource MainBorderStyle}">
 
-                <Grid Grid.Row="1">
+                <!-- توسيط البطاقات داخل الواجهة -->
+                <Grid HorizontalAlignment="Center">
+
                     <Grid.ColumnDefinitions>
-                        <!--البطاقه الاولى-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثانيه-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثالث-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الرابعه-->
-                        <ColumnDefinition Width="*"/>
+                        <!-- البطاقة الأولى -->
+                        <ColumnDefinition Width="230"/>
+
+                        <!-- مسافة -->
+                        <ColumnDefinition Width="15"/>
+
+                        <!-- البطاقة الثانية -->
+                        <ColumnDefinition Width="230"/>
+
+                        <!-- مسافة -->
+                        <ColumnDefinition Width="15"/>
+
+                        <!-- البطاقة الثالثة -->
+                        <ColumnDefinition Width="230"/>
                     </Grid.ColumnDefinitions>
 
-                    <!--البطاقه الاولى وهي تجريبي-->
-                    <Border  Grid.Column="0"   CornerRadius="8"   >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="إجمالي المرضى" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
+                    <!-- البطاقة الأولى: إجمالي المرضى -->
+                    <HeaderedContentControl
+            Grid.Column="0"
+            Style="{StaticResource StatisticCardStyle}"
+            Header="إجمالي المرضى"
+            Content="{Binding TotalPatients, FallbackValue=142}"
+            Tag="👥"/>
 
+                    <!-- البطاقة الثانية: المرضى النشطون -->
+                    <HeaderedContentControl
+            Grid.Column="2"
+            Style="{StaticResource StatisticCardStyle}"
+            Header="إجمالي المرضى النشطين"
+            Content="{Binding ActivePatients, FallbackValue=120}"
+            Tag="✅"/>
 
-
-                    <!--البطاقه الثانيه-->
-                    <Border  Grid.Column="1"   CornerRadius="8"   >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="إجمالي الموظفين" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-                    <!--البطاقه الثالثه-->
-                    <Border  Grid.Column="2"  Background="#CCFBF1" CornerRadius="8" Padding="10" Margin="5,0,5,0" >
-                        <StackPanel>
-                            <TextBlock Text="📝 ملاحظات إضافية" FontSize="14" FontWeight="Bold" Foreground="#0066FF" Margin="0,0,0,10"/>
-                            <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Text=" يجب تصميم البطائق ووضعها في مكانها المخصص مع الاهتمام في القوائم المنسدله و فلتر البحث وتنسيق زر الاضافه.."/>
-                        </StackPanel>
-                    </Border>
-                    <!--البطاقه الرابعه-->
-                    <Border  Grid.Column="3"  Background="#CCFBF1" CornerRadius="8" Padding="10" Margin="0,0,5,0" >
-                        <TextBox Height="60" TextWrapping="Wrap" AcceptsReturn="True" Text=" يجب اعاده النظر الي شريط بطاقه شريط البحث ب الكامل .."/>
-
-                    </Border>
-
-
+                    <!-- البطاقة الثالثة: المرضى غير النشطين -->
+                    <HeaderedContentControl
+            Grid.Column="4"
+            Style="{StaticResource StatisticCardStyle}"
+            Header="إجمالي المرضى غير النشطين"
+            Content="{Binding InactivePatients, FallbackValue=22}"
+            Tag="🚫"/>
 
                 </Grid>
 
             </Border>
 
+
             <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+
+            <!-- القسم الثالث: البحث والفلترة وإضافة مريض -->
+            <Border Grid.Row="2"
+        Style="{StaticResource MainBorderStyle}">
+
                 <StackPanel>
 
                     <Grid>
                         <Grid.ColumnDefinitions>
+
+                            <!-- البحث -->
                             <ColumnDefinition Width="2*"/>
+
+                            <!-- فلترة الجنس -->
                             <ColumnDefinition Width="*"/>
+
+                            <!-- فلترة الحالة -->
                             <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
+
+                            <!-- إضافة مريض -->
+                            <!-- إضافة مريض -->
+                            <ColumnDefinition Width="Auto"/>
+
                         </Grid.ColumnDefinitions>
 
 
+                        <!-- 1. البحث باسم المريض أو رقم الهاتف -->
+                        <TextBox Grid.Column="0"
+                     Margin="0,0,5,0"
+                     Style="{DynamicResource searchTextBoxStyle}"
+                     Tag="ابحث بالاسم أو رقم الهاتف"/>
 
-                        <TextBox Grid.Column="0"  Margin="0,0,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                 />
 
-                        <ComboBox Grid.Column="1"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                            <ComboBoxItem Content="كل التخصصات" />
+                        <!-- 2. فلترة الجنس -->
+                        <ComboBox Grid.Column="1"
+                      Margin="0,0,5,0"
+                      Style="{StaticResource ModernComboBoxStyle}"
+                      SelectedIndex="0">
+
+                            <ComboBoxItem Content="جميع الأجناس"/>
+                            <ComboBoxItem Content="ذكر"/>
+                            <ComboBoxItem Content="أنثى"/>
+
                         </ComboBox>
 
-                        <ComboBox Grid.Column="2"  Style="{StaticResource ModernComboBoxStyle}"  Margin="0,0,5,0">
-                            <ComboBoxItem Content="كل التخصصات"/>
+
+                        <!-- 3. فلترة الحالة -->
+                        <ComboBox Grid.Column="2"
+                      Margin="0,0,5,0"
+                      Style="{StaticResource ModernComboBoxStyle}"
+                      SelectedIndex="0">
+
+                            <ComboBoxItem Content="جميع الحالات"/>
+                            <ComboBoxItem Content="نشط"/>
+                            <ComboBoxItem Content="غير نشط"/>
+
                         </ComboBox>
 
-                        <Button Grid.Column="3" Content="فلترة 🔽" Background="White" Foreground="#475569" Padding="12,8" BorderBrush="#CBD5E1" BorderThickness="1" Margin="0,0,5,0"/>
 
-                        <RadioButton Grid.Column="4"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه مريض جديد"
-                             />
-
+                        <!-- 4. إضافة مريض جديد -->
+                        <RadioButton Grid.Column="3"
+                         Style="{StaticResource ButtonADD}"
+                         Content="إضافة مريض جديد"
+                                     x:Name="btnAddPatient"
+                                     Click="btnAddPatient_Click"/>
 
                     </Grid>
+
                 </StackPanel>
+
             </Border>
+
 
             <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
             <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
 
-                <DataGrid >
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Width="50"/>
-                        <DataGridTextColumn Header="اسم الموظف" Width="2*"/>
-                        <DataGridTextColumn Header="التخصص" Width="1.5*"/>
-                        <DataGridTextColumn Header="القسم" Width="1.5*"/>
-                        <DataGridTextColumn Header="رقم الهاتف" Width="120"/>
-                        <DataGridTextColumn Header="البريد الإلكتروني" Width="2*"/>
-                        <DataGridTextColumn Header="الحالة" Width="90"/>
-                        <DataGridTextColumn Header="تاريخ الانضمام" Width="110"/>
-                        <DataGridTextColumn Header="الإجراءات" Width="100"/>
-                    </DataGrid.Columns>
-                </DataGrid>
+
+                <!-- القسم الرابع: جدول عرض المرضى -->
+
+                <!-- القسم الرابع: جدول عرض المرضى -->
+                <Border Grid.Row="3"
+        Style="{StaticResource MainBorderStyle}">
+
+
+
+
+                    <DataGrid x:Name="dataGridPatients"
+          AutoGenerateColumns="False"
+          IsReadOnly="True"
+          ItemsSource="{Binding PatientsList}"
+          CanUserAddRows="False"
+          CanUserDeleteRows="False"
+          HeadersVisibility="Column"
+          SelectionMode="Single"
+          GridLinesVisibility="Horizontal"
+          HorizontalScrollBarVisibility="Disabled"
+          VerticalScrollBarVisibility="Auto"
+          RowHeight="42"
+          ColumnHeaderHeight="42"
+          MinColumnWidth="0"
+          FlowDirection="RightToLeft">
+
+                        <DataGrid.Columns>
+
+                            <!-- 1. رقم المريض -->
+                            <DataGridTextColumn
+            Header="رقم المريض"
+            Binding="{Binding PatientId}"
+            Width="*"/>
+
+                            <!-- 2. اسم المريض -->
+                            <DataGridTextColumn
+            Header="اسم المريض"
+            Binding="{Binding PatientName}"
+            Width="*"/>
+
+                            <!-- 3. رقم الملف الطبي -->
+                            <DataGridTextColumn
+            Header="رقم الملف الطبي"
+            Binding="{Binding RecordNumber}"
+            Width="*"/>
+
+                            <!-- 4. رقم الهاتف -->
+                            <DataGridTextColumn
+            Header="رقم الهاتف"
+            Binding="{Binding PatientPhone}"
+            Width="*"/>
+
+                            <!-- 5. تاريخ الميلاد -->
+                            <DataGridTextColumn
+            Header="تاريخ الميلاد"
+            Binding="{Binding PatientBirthDate}"
+            Width="*"/>
+
+                            <!-- 6. الجنس -->
+                            <DataGridTextColumn
+            Header="الجنس"
+            Binding="{Binding PatientGender}"
+            Width="*"/>
+
+                            <!-- 7. الحالة -->
+                            <DataGridTextColumn
+                                Header="الحالة"
+                                Binding="{Binding PatientStatus}"
+                                Width="0.8*"/>
+
+                            <!-- 8. الإجراءات -->
+                            <DataGridTemplateColumn Header="الإجراءات"
+                        Width="2*">
+
+                                <DataGridTemplateColumn.CellTemplate>
+
+                                    <DataTemplate>
+
+                                        <StackPanel Orientation="Horizontal"
+                                            HorizontalAlignment="Center">
+
+                                            <!-- فتح الملف الطبي للمريض الموجود في هذا الصف -->
+                                            <Button Content="عرض"
+                                                Style="{StaticResource ViewBButtonStyle}"
+                                                Margin="0,0,5,0"
+                                                Command="{Binding DataContext.ViewMedicalRecordCommand,
+                                                                  RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"/>
+
+                                            <Button Content="تعديل"
+                                            Style="{StaticResource EditButtonStyle}"
+                                            Command="{Binding DataContext.EditPatientCommand,
+                                            RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding PatientId}" />
+
+                                        </StackPanel>
+
+                                    </DataTemplate>
+
+                                </DataGridTemplateColumn.CellTemplate>
+
+                            </DataGridTemplateColumn>
+
+                        </DataGrid.Columns>
+
+                    </DataGrid>
+
+
+
+
+                </Border>
+
+
 
             </Border>
 
@@ -192,4 +328,6 @@
 
 
     </Border>
+
+
 </UserControl>

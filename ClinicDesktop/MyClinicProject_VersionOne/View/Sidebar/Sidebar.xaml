@@ -10,161 +10,219 @@
             <!-- الموارد المستخدمة داخل القائمة الجانبية -->
             <!-- ====================================================== -->
     <UserControl.Resources>
-        <!-- تحويل قيمة Boolean إلى Visibility: True = يظهر العنصر. False = يختفي العنصر. نستخدمه لإظهار وإخفاء القوائم الفرعية. -->
         <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+
+        <!-- 1. تنسيق الزر الفرعي المخصص (يحل مشكلة المربع الأبيض عند تمرير الفأرة) -->
+        <Style x:Key="ModernSubMenuButtonStyle" TargetType="Button">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Margin" Value="0,2"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Foreground" Value="#94A3B8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="SubBorder" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <!-- نقطة صغيرة أمام العنصر الفرعي -->
+                                <Ellipse x:Name="Dot" Width="5" Height="5" Fill="#475569" Margin="0,0,10,0"/>
+                                <ContentPresenter VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <!-- تأثير مرور الفأرة العصري -->
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="SubBorder" Property="Background" Value="#162E4D"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Dot" Property="Fill" Value="#38BDF8"/>
+                            </Trigger>
+                            <!-- تأثير الضغط -->
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="SubBorder" Property="Background" Value="#0284C7"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter TargetName="Dot" Property="Fill" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
-    
-    
+
     <!-- ====================================================== -->
-    <!-- الحاوية الخارجية للقائمة الجانبية -->
+    <!-- الحاوية الخارجية للقائمة الجانبية (متناسقة مع #0B192C) -->
     <!-- ====================================================== -->
-    
-    <Border Background="#0F2747" CornerRadius="10,0,0,10">
-        
-        <!-- Grid هو الحاوية الرئيسية التي تنظم محتويات القائمة. Margin يضيف مسافة داخلية من الجهة اليسرى. -->
-        
-        <Grid Margin="10,0,0,0">
-            <!-- تقسيم القائمة إلى صف للرأس وصف لعناصر القائمة -->
+    <Border Background="#0B192C" CornerRadius="14,0,0,14" BorderBrush="#1E293B" BorderThickness="1,0,0,0">
+        <Grid Margin="12,0">
             <Grid.RowDefinitions>
-                <RowDefinition Height="80"/>
+                <RowDefinition Height="88"/>
+                <!-- ترويسة الشعار -->
+                <RowDefinition Height="Auto"/>
+                <!-- خط فاصل ناعم -->
                 <RowDefinition Height="*"/>
+                <!-- عناصر القائمة -->
+                <RowDefinition Height="Auto"/>
+                <!-- تذييل سفلي -->
             </Grid.RowDefinitions>
-            
+
             <!-- ================================================== -->
-            <!-- رأس القائمة الجانبية -->
+            <!-- 1. رأس القائمة الجانبية (الشعار + اسم النظام) -->
             <!-- ================================================== -->
-            
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="20" VerticalAlignment="Center">
-                <!-- رمز القلب المستخدم كشعار للنظام -->
-                <TextBlock Text="♥" 
-                           FontSize="38" 
-                           Foreground="White"/>
-                <!-- اسم نظام إدارة العيادات -->
-                <TextBlock Text="نظام إدارة العيادات" 
-                           Foreground="White" 
-                           FontSize="24" 
-                           FontWeight="Bold" 
-                           VerticalAlignment="Center" 
-                           Margin="12,0,0,0"/>
+            <StackPanel Grid.Row="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="6,0">
+                <!-- أيقونة الشعار داخل حاوية متوهجة -->
+                <Border Width="44" Height="44" CornerRadius="12" Margin="0,0,12,0">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#0284C7" Offset="0"/>
+                            <GradientStop Color="#38BDF8" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <TextBlock Text="♥" FontSize="24" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="نظام إدارة العيادات"
+                               Foreground="White" FontSize="17" FontWeight="Bold"/>
+                    <TextBlock Text="الإدارة الطبية المتكاملة"
+                               Foreground="#38BDF8" FontSize="11" FontWeight="SemiBold" Margin="0,2,0,0"/>
+                </StackPanel>
             </StackPanel>
+
+            <!-- خط فاصل أنيق -->
+            <Border Grid.Row="1" Height="1" Background="#1E293B" Margin="4,0,4,12"/>
+
             <!-- ================================================== -->
-            <!-- منطقة القائمة الرئيسية -->
+            <!-- 2. منطقة القائمة الرئيسية والفرعية -->
             <!-- ================================================== -->
-            <!-- ScrollViewer يسمح بالتمرير عندما يزيد عدد عناصر القائمة على المساحة المتاحة. إخفاء شريط التمرير لا يمنع التمرير نفسه. -->
-            
-            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Hidden">
-                
-                <!-- ItemsControl يعرض عناصر MenuItems الموجودة في SidebarViewModel. -->
-                
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Hidden">
                 <ItemsControl ItemsSource="{Binding MenuItems}">
-                    
-                    <!-- تحديد شكل عرض كل عنصر في القائمة -->
-                    
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            
-                            <!-- تجميع العنصر الرئيسي والقائمة الفرعية -->
-                            
                             <StackPanel Margin="0,3">
-                                
-                                <!-- ================================== -->
-                                <!-- الزر الرئيسي لكل عنصر في القائمة -->
-                                <!-- ================================== -->
-                                <!-- ToggleButton يسمح بفتح القائمة الفرعية وإغلاقها. IsChecked مرتبط بخاصية IsExpanded في SidebarItemViewModel. Mode=TwoWay يعني أن تغيير حالة الزر ينعكس على الخاصية في ViewModel. -->
+
+                                <!-- الزر الرئيسي للقسم -->
                                 <ToggleButton IsChecked="{Binding IsExpanded, Mode=TwoWay}"
-                                            
-                                              Height="48" Background="Transparent" 
-                                              BorderThickness="0" Cursor="Hand" 
+                                              Height="46" Background="Transparent"
+                                              BorderThickness="0" Cursor="Hand"
                                               HorizontalContentAlignment="Stretch">
-                                    
-                                    <!-- تخصيص المظهر الداخلي للزر -->
                                     <ToggleButton.Template>
                                         <ControlTemplate TargetType="ToggleButton">
-                                            
-                                            <!-- خلفية الزر وحوافه -->
-                                            <Border x:Name="ItemBorder" Background="{TemplateBinding Background}" 
-                                                    CornerRadius="7" Padding="10,0">
-                                                <!-- تقسيم الزر إلى أيقونة وعنوان وسهم -->
-                                                
+                                            <Border x:Name="ItemBorder"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="10" Padding="10,0">
                                                 <Grid>
                                                     <Grid.ColumnDefinitions>
-                                                        <ColumnDefinition Width="38"/>
+                                                        <ColumnDefinition Width="4"/>
+                                                        <!-- شريط التمييز الجانبي -->
+                                                        <ColumnDefinition Width="36"/>
+                                                        <!-- الأيقونة -->
                                                         <ColumnDefinition Width="*"/>
+                                                        <!-- العنوان -->
                                                         <ColumnDefinition Width="22"/>
+                                                        <!-- سهم الفتح -->
                                                     </Grid.ColumnDefinitions>
-                                                    <!-- الأيقونة الخاصة بالعنصر -->
-                                                    <TextBlock Grid.Column="0" Text="{Binding Icon}" 
-                                                               FontSize="20" Foreground="#DCE8F5" 
-                                                               VerticalAlignment="Center" 
-                                                               HorizontalAlignment="Center"/>
-                                                    <!-- عنوان العنصر الرئيسي -->
-                                                    <TextBlock Grid.Column="1" Text="{Binding Title}" 
-                                                               FontSize="14" Foreground="White"
-                                                               VerticalAlignment="Center" Margin="8,0,0,0"/>
-                                                    
-                                                    <!-- سهم القائمة الفرعية. HasChildren تحدد ما إذا كان العنصر يحتوي على عناصر فرعية. إذا كانت HasChildren تساوي True يظهر السهم، وإلا يختفي. -->
-                                                    <TextBlock Grid.Column="2" Text="⌄" FontSize="18" Foreground="#9FB4" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasChildren, Converter={StaticResource BoolToVisibilityConverter}}"/>
+
+                                                    <!-- شريط التمييز المضيء عند الفتح -->
+                                                    <Border x:Name="ActiveIndicator" Grid.Column="0"
+                                                            Height="22" CornerRadius="2"
+                                                            Background="Transparent" VerticalAlignment="Center"/>
+
+                                                    <!-- الأيقونة -->
+                                                    <TextBlock x:Name="IconText" Grid.Column="1" Text="{Binding Icon}"
+                                                               FontSize="18" Foreground="#94A3B8"
+                                                               VerticalAlignment="Center" HorizontalAlignment="Center"/>
+
+                                                    <!-- عنوان العنصر -->
+                                                    <TextBlock x:Name="TitleText" Grid.Column="2" Text="{Binding Title}"
+                                                               FontSize="14" FontWeight="SemiBold" Foreground="#E2E8F0"
+                                                               VerticalAlignment="Center" Margin="6,0,0,0"/>
+
+                                                    <!-- سهم القائمة الفرعية -->
+                                                    <TextBlock x:Name="ArrowText" Grid.Column="3" Text="⌄"
+                                                               FontSize="16" Foreground="#64748B"
+                                                               VerticalAlignment="Center" HorizontalAlignment="Center"
+                                                               RenderTransformOrigin="0.5,0.6"
+                                                               Visibility="{Binding HasChildren, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                        <TextBlock.RenderTransform>
+                                                            <RotateTransform Angle="0"/>
+                                                        </TextBlock.RenderTransform>
+                                                    </TextBlock>
                                                 </Grid>
                                             </Border>
-                                            
-                                            <!-- ================================== -->
-                                            <!-- حالات تغيير لون الزر -->
-                                            <!-- ================================== -->
-                                            
+
                                             <ControlTemplate.Triggers>
-                                                <!-- تغيير الخلفية عند مرور المؤشر -->
+                                                <!-- عند تمرير الفأرة -->
                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter TargetName="ItemBorder" Property="Background" Value="#1D3B60"/>
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="#132948"/>
+                                                    <Setter TargetName="IconText" Property="Foreground" Value="#38BDF8"/>
+                                                    <Setter TargetName="TitleText" Property="Foreground" Value="White"/>
                                                 </Trigger>
-                                                <!-- تغيير الخلفية عند فتح العنصر -->
+
+                                                <!-- عند فتح القسم (IsExpanded = True) -->
                                                 <Trigger Property="IsChecked" Value="True">
-                                                    <Setter TargetName="ItemBorder" Property="Background" Value="#24558A"/>
+                                                    <Setter TargetName="ItemBorder" Property="Background" Value="#173359"/>
+                                                    <Setter TargetName="ActiveIndicator" Property="Background" Value="#38BDF8"/>
+                                                    <Setter TargetName="IconText" Property="Foreground" Value="#38BDF8"/>
+                                                    <Setter TargetName="TitleText" Property="Foreground" Value="White"/>
+                                                    <Setter TargetName="TitleText" Property="FontWeight" Value="Bold"/>
+                                                    <Setter TargetName="ArrowText" Property="Foreground" Value="#38BDF8"/>
+                                                    <!-- تدوير السهم للأعلى عند الفتح -->
+                                                    <Setter TargetName="ArrowText" Property="RenderTransform">
+                                                        <Setter.Value>
+                                                            <RotateTransform Angle="180"/>
+                                                        </Setter.Value>
+                                                    </Setter>
                                                 </Trigger>
                                             </ControlTemplate.Triggers>
                                         </ControlTemplate>
                                     </ToggleButton.Template>
                                 </ToggleButton>
-                                <!-- ================================== -->
-                                <!-- القائمة الفرعية -->
-                                <!-- ================================== -->
-                                <!-- ItemsSource="{Binding Children}" يربط القائمة الفرعية بالأبناء الموجودين في SidebarItemViewModel. Visibility تتحكم في ظهور القائمة حسب قيمة IsExpanded. ملاحظة: يوجد هنا أيضًا Style يحدد Visibility. الأفضل استخدام طريقة واحدة فقط حتى لا تتعارض إعدادات إظهار القائمة. -->
-                                <ItemsControl x:Name="SubMenu" ItemsSource="{Binding Children}">
-                                    
-                                    <!-- تحديد الحالة الافتراضية للقائمة الفرعية -->
-                                    
-                                    <ItemsControl.Style>
-                                        <Style TargetType="ItemsControl">
-                                            <!-- إخفاء القائمة افتراضيًا -->
+
+                                <!-- القائمة الفرعية مع خط ربط عمودي -->
+                                <Border Margin="24,4,8,6" Padding="10,2,0,2"
+                                        BorderBrush="#1E3A5F" BorderThickness="2,0,0,0">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
                                             <Setter Property="Visibility" Value="Collapsed"/>
-                                            <!-- إظهار القائمة عند فتح العنصر الرئيسي -->
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding IsExpanded}" Value="True">
                                                     <Setter Property="Visibility" Value="Visible"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
-                                    </ItemsControl.Style>
-                                    <!-- تحديد شكل كل عنصر فرعي -->
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <!-- زر يمثل عنصرًا فرعيًا. Content يعرض عنوان العنصر. يمكن ربط الزر لاحقًا بأمر لفتح الصفحة المطلوبة. -->
-                                            <Button Content="{Binding Title}"
-                                                    Tag="{Binding PageName}"
-                                                      Command="{Binding DataContext.NavigateToHomeCommand,RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
-                                                    CommandParameter="{Binding PageName}"
-       
-                                                    Height="40" Margin="35,2,5,2" 
-                                                    Padding="12,0" HorizontalContentAlignment="Left" 
-                                                    Background="Transparent" Foreground="#C5D4E5" 
-                                                    BorderThickness="0" Cursor="Hand" FontSize="13"/>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
+                                    </Border.Style>
+
+                                    <ItemsControl ItemsSource="{Binding Children}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Content="{Binding Title}"
+                                                        Tag="{Binding PageName}"
+                                                        Style="{StaticResource ModernSubMenuButtonStyle}"
+                                                        Command="{Binding DataContext.NavigateToHomeCommand, RelativeSource={RelativeSource AncestorType={x:Type Window}}}"
+                                                        CommandParameter="{Binding PageName}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+
                             </StackPanel>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
             </ScrollViewer>
+
+            <!-- ================================================== -->
+            <!-- 3. تذييل سفلي أنيق -->
+            <!-- ================================================== -->
+            <Border Grid.Row="3" Background="#0F233D" CornerRadius="10" Padding="12,10" Margin="0,10,0,14">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <Ellipse Width="8" Height="8" Fill="#22C55E" Margin="0,0,8,0"/>
+                    <TextBlock Text="النظام متصل ويعمل بكفاءة" Foreground="#94A3B8" FontSize="11"/>
+                </StackPanel>
+            </Border>
         </Grid>
     </Border>
 </UserControl>

@@ -1,70 +1,82 @@
-from typing import Dict, Any, List
-from sqlalchemy.orm import Session
-from sqlalchemy import select
-from app.core.BaseRepository import BaseRepository
-from app.modules.human_resources.models import Employee ,Shift# تأكد من مسار الموديل
-from app.modules.users.models import User,Role
+from typing import Optional                                          # استيراد النوع الاختياري
+from sqlalchemy.orm import Session                                   # استيراد جلسة SQLAlchemy
+from sqlalchemy import select                                        # استيراد select لبناء الاستعلامات
+from app.core.BaseRepository import BaseRepository                   # استيراد المستودع الأساسي
+from app.modules.human_resources.models import Employee, Shift, EmployeeShift # استيراد موديلات الموارد البشرية
+from app.modules.users.models import User, Role, UserFacility        # استيراد المستخدم والدور وجدول العضويات
 
 
+class EmployeeRepository(BaseRepository[Employee]):                  # مستودع جدول الموظفين
+    """مستودع الموظفين مع ربط المنشأة والدور عبر tbUserFacilities"""
 
-class EmployeeRepository(BaseRepository[Employee]):
-    def __init__(self, db: Session):
-        super().__init__(Employee,db)
+    def __init__(self, db: Session):                                 # مشيد المستودع
+        super().__init__(Employee, db)                               # تمرير موديل Employee والجلسة
 
- 
-
-    def get_employees_with_user_and_role(self, facility_id: Optional[int] = None):
-        """
-        دالة استعلام منخفضة المستوى (Data Access Layer):
-        المبدأ الهندسي:
-        1. تطبيق معيار SQLAlchemy 2.0 الحديث القائم على صياغة (select statements).
-        2. جلب الحقول المطلوبة للعرض فقط (Projection) بدلاً من جلب كامل الجداول لتحسين سرعة الاستجابة وتقليل استهلاك الذاكرة.
-        3. دمج بيانات الموظف الطبية مع حسابه في جدول المستخدمين ودوره الوظيفي في استعلام واحد (Single Trip to DB).
-        """
-        # بناء جملة الاستعلام وتحديد الأعمدة المطلوبة بدقة
+    def get_employees_with_user_and_role(self, facility_id: Optional[int] = None): # دالة جلب الموظفين مع أدوارهم
+        """جلب بيانات الموظفين مع حساباتهم وأدوارهم في المنشأة عبر جدول tbUserFacilities"""
         statement = (
             select(
-                Employee.EmployeeId,             # الرقم الوظيفي الأساسي
-                User.UserId,                     # معرف المستخدم العام
-                User.UserFullName,               # الاسم الكامل للموظف
-                User.Username,                   # اسم تسجيل الدخول
-                User.UserPhone,                  # رقم الهاتف للتواصل
-                User.UserEmail,                  # البريد الإلكتروني الرسمي
-                Role.RoleName,                   # اسم الدور (طبيب، ممرض، موظف استقبال)
-                Employee.Specialization,         # التخصص الطبي (إن كان طبيباً)
-                Employee.MedicalLicenseNumber,   # رقم ترخيص مزاولة المهنة
-                Employee.EmployeeStatus,         # حالة الحساب (Active / Inactive)
-                Employee.EmployeeCreatedAt,      # تاريخ ووقت إضافة الموظف
+                Employee.EmployeeId,                                 # الرقم الوظيفي
+                User.UserId,                                         # رقم المستخدم
+                User.UserFullName,                                   # الاسم الكامل
+                User.Username,                                       # اسم الدخول
+                User.UserPhone,                                      # رقم الهاتف
+                User.UserEmail,                                      # البريد الإلكتروني
+                Role.RoleName,                                       # اسم الدور في المنشأة
+                Employee.Specialization,                             # التخصص
+                Employee.MedicalLicenseNumber,                       # رقم الترخيص المهني
+                Employee.EmployeeStatus,                             # حالة الموظف
+                Employee.EmployeeCreatedAt,                          # تاريخ الإضافة
             )
-            # دمج إلزامي (Inner Join): لأن كل موظف يجب أن يمتلك حساباً في جدول المستخدمين
-            .join(User, User.UserId == Employee.UserId)
-            
-            # دمج خارجي (Outer Join): لضمان ظهور الموظف حتى لو لم يُحدد له دور وظيفي بعد
-            .outerjoin(Role, Role.RoleId == User.RoleId)
+            .join(User, User.UserId == Employee.UserId)              # ربط الموظف بحساب المستخدم
+            .join(UserFacility, UserFacility.user_id == User.UserId) # ربط المستخدم بعضويته في المنشأة
+            .outerjoin(Role, Role.RoleId == UserFacility.role_id)    # جلب اسم الدور من العضوية
+            .where(UserFacility.is_active == True)                   # العضويات النشطة فقط
         )
 
-        # عزل البيانات أمنياً (Multi-Tenancy):
-        # إذا تم تمرير معرف المنشأة، يتم قصر الاستعلام على موظفي هذه المنشأة فقط
-        if facility_id:
-            statement = statement.where(User.FacilityId == facility_id)
+        if facility_id:                                              # عزل البيانات حسب المنشأة
+            statement = statement.where(UserFacility.facility_id == facility_id) # حصر النتائج بالمنشأة الحالية
 
-        # تنفيذ الاستعلام وإرجاع جميع الأسطر الناتجة كقائمة كائنات سريعة القراءة
-        return self.db.execute(statement).all()
+        return self.db.execute(statement).all()                      # تنفيذ وإرجاع القائمة
 
 
-class ShiftRepository(BaseRepository[Shift]):
-    def __init__(self, db: Session):
-        super().__init__(Shift, db)
+class ShiftRepository(BaseRepository[Shift]):                        # مستودع جدول الورديات
+    """مستودع فترات الدوام والورديات"""
 
-    def create_shift(self, shift_dict: Dict[str, Any]) -> Shift:
-        """إنشاء وحفظ سجل الوردية مع تنفيذ commit مباشرة لأنها تخص جدولاً واحداً"""
-        return self.create(shift_dict)
-    # ========================================================
-    def get_by_name(self, shift_name: str, facility_id: int) -> Optional[Shift]:
+    def __init__(self, db: Session):                                 # مشيد المستودع
+        super().__init__(Shift, db)                                  # تمرير موديل Shift والجلسة
+
+    def get_by_name(
+        self, shift_name: str, facility_id: int, exclude_shift_id: Optional[int] = None
+    ) -> Optional[Shift]:                                            # دالة فحص تكرار اسم الوردية
         """فحص هل اسم الوردية موجود مسبقاً في هذه المنشأة لمنع التكرار"""
         statement = (
             select(Shift)
-            .where(Shift.FacilityId == facility_id)
-            .where(Shift.ShiftName == shift_name.strip())
+            .where(Shift.FacilityId == facility_id)                  # حصر البحث داخل المنشأة
+            .where(Shift.ShiftName == shift_name.strip())            # مطابقة اسم الوردية
         )
-        return self.db.scalars(statement).first()
+        if exclude_shift_id is not None:                             # استثناء الوردية الحالية عند التعديل
+            statement = statement.where(Shift.ShiftId != exclude_shift_id) # استثناء المعرف
+        return self.db.scalars(statement).first()                    # إرجاع السجل أو None
+
+
+class EmployeeShiftRepository(BaseRepository[EmployeeShift]):        # مستودع إسناد المناوبات
+    """مستودع إدارة إسناد المناوبات للموظفين (tbEmployeeShifts)"""
+
+    def __init__(self, db: Session):                                 # مشيد المستودع
+        super().__init__(EmployeeShift, db)                          # تمرير موديل EmployeeShift والجلسة
+
+    def get_assignments_by_facility(self, facility_id: int):         # دالة جلب مناوبات المنشأة
+        """جلب جميع المناوبات المسندة لموظفي منشأة معينة عبر tbUserFacilities"""
+        stmt = (
+            select(EmployeeShift, User.UserFullName, Employee.Specialization) # الحقول المطلوبة للعرض
+            .join(Employee, EmployeeShift.EmployeeId == Employee.EmployeeId) # ربط المناوبة بالموظف
+            .join(User, Employee.UserId == User.UserId)              # ربط الموظف بالمستخدم
+            .join(UserFacility, UserFacility.user_id == User.UserId) # ربط المستخدم بالمنشأة
+            .where(
+                UserFacility.facility_id == facility_id,             # حصر النتائج على المنشأة الحالية
+                UserFacility.is_active == True,                      # العضوية نشطة
+            )
+            .order_by(EmployeeShift.EmployeeShiftId.desc())          # ترتيب تنازلي بالأحدث
+        )
+        return self.db.execute(stmt).all()                           # تنفيذ وإرجاع القائمة

@@ -15,9 +15,6 @@ namespace MyClinicProject_VersionOne.View.PlatformAdmin.FacilitiesManagement.Fac
             this.DataContext = new CreateFacilityViewModel();
         }
 
-        private void btnCreateFacilityExit_Click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
-        }
+       
     }
 }

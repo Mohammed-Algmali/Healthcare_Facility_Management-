@@ -1,0 +1,168 @@
+﻿<Window x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.EmployShift.EditEmployeeShiftView"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.EmployShift"
+        mc:Ignorable="d"
+        Title="EditEmployeeShiftView" Width="650" Height="700"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        Background="Transparent"
+        FlowDirection="RightToLeft">
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <!-- الرأس Header -->
+                <RowDefinition Height="Auto"/>
+                <!-- بيانات الموظف الثابتة -->
+                <RowDefinition Height="Auto"/>
+                <!-- اختيار الوردية والفترة -->
+                <RowDefinition Height="Auto"/>
+                <!-- أيام العمل والملاحظات -->
+                <RowDefinition Height="Auto"/>
+                <!-- أزرار الحفظ والإلغاء -->
+            </Grid.RowDefinitions>
+            <!-- ===================================== -->
+            <!-- 1. شريط الرأس (Header) -->
+            <!-- ===================================== -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/appointment.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="تعديل مناوبة موظف"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="قم بتعديل بيانات المناوبة المسندة للموظف وجدول العمل وفترة السريان"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+            <!-- ===================================== -->
+            <!-- 2. بيانات الموظف التعريفية (غير قابلة للتعديل) -->
+            <!-- ===================================== -->
+            <Border Grid.Row="1" Style="{StaticResource ReadOnlyInfoBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="📝 بيانات تعريفية للموظف - غير قابلة للتعديل" Style="{StaticResource FiledLabelStyle}"/>
+                    <Grid Margin="0,5,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <!-- اسم الموظف -->
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text="اسم الموظف" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox Text="{Binding EmployeeName, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxStyle}"/>
+                        </StackPanel>
+                        <!-- التخصص -->
+                        <StackPanel Grid.Column="1" Margin="5,0,5,0">
+                            <TextBlock Text="التخصص" Style="{StaticResource FiledLabelStyle}"/>
+                            <TextBox Text="{Binding Specialization, Mode=OneWay}"
+                                     IsReadOnly="True"
+                                     Style="{StaticResource TextBoxStyle}"/>
+                        </StackPanel>
+                        <!-- حالة المناوبة -->
+                        <StackPanel Grid.Column="2" Margin="5,0,0,0">
+                            <TextBlock Text="حالة المناوبة*" Style="{StaticResource FiledLabelStyle}"/>
+                            <ComboBox ItemsSource="{Binding StatusesList}"
+                                      SelectedItem="{Binding Status, UpdateSourceTrigger=PropertyChanged}"
+                                      Style="{StaticResource ModernComboBoxStyle}"
+                                      Height="38"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <!-- ===================================== -->
+            <!-- 3. اختيار الوردية وفترة السريان -->
+            <!-- ===================================== -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="❶ الوردية وفترة السريان" Style="{StaticResource CardHeaderStyle}"/>
+                    <!-- اختيار الوردية -->
+                    <StackPanel Margin="0,5,0,10">
+                        <TextBlock Text="الوردية المسندة *" Style="{StaticResource FiledLabelStyle}"/>
+                        <ComboBox ItemsSource="{Binding ShiftsList}"
+                                  SelectedValuePath="ShiftId"
+                                  SelectedValue="{Binding SelectedShiftId}"
+                                  DisplayMemberPath="ShiftName"
+                                  Style="{StaticResource ModernComboBoxStyle}"
+                                  Height="38"
+                                  VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <!-- فترة المناوبة (من تاريخ - إلى تاريخ) -->
+                    <Grid Margin="0,5,0,5">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                            <TextBlock Text="ساري من تاريخ *" Style="{StaticResource FiledLabelStyle}"/>
+                            <DatePicker SelectedDate="{Binding EffectiveFrom}"
+                                        Style="{StaticResource ModernDatePicker}"
+                                        SelectedDateFormat="Short"
+                                        Height="38"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                            <TextBlock Text="إلى تاريخ" Style="{StaticResource FiledLabelStyle}"/>
+                            <DatePicker SelectedDate="{Binding EffectiveTo}"
+                                        Style="{StaticResource ModernDatePicker}"
+                                        SelectedDateFormat="Short"
+                                        Height="38"/>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+            <!-- ===================================== -->
+            <!-- 4. أيام العمل والملاحظات -->
+            <!-- ===================================== -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+                <StackPanel>
+                    <TextBlock Text="❷ أيام العمل الأسبوعية والملاحظات" Style="{StaticResource CardHeaderStyle}"/>
+                    <!-- أيام العمل -->
+                    <Border Background="#F5F8FC" CornerRadius="5" Padding="10" Margin="0,5,0,10">
+                        <WrapPanel VerticalAlignment="Center">
+                            <CheckBox Content="السبت"    Margin="10,7" IsChecked="{Binding IsSat}"/>
+                            <CheckBox Content="الأحد"    Margin="10,7" IsChecked="{Binding IsSun}"/>
+                            <CheckBox Content="الإثنين"  Margin="10,7" IsChecked="{Binding IsMon}"/>
+                            <CheckBox Content="الثلاثاء" Margin="10,7" IsChecked="{Binding IsTue}"/>
+                            <CheckBox Content="الأربعاء" Margin="10,7" IsChecked="{Binding IsWed}"/>
+                            <CheckBox Content="الخميس"   Margin="10,7" IsChecked="{Binding IsThu}"/>
+                            <CheckBox Content="الجمعة"   Margin="10,7" IsChecked="{Binding IsFri}"/>
+                        </WrapPanel>
+                    </Border>
+                    <!-- ملاحظات إضافية -->
+                    <StackPanel Margin="0,0,0,5">
+                        <TextBlock Text="ملاحظات إدارية" Style="{StaticResource FiledLabelStyle}"/>
+                        <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}"
+                                 Style="{StaticResource TextBoxStyle}"
+                                 Height="55"
+                                 TextWrapping="Wrap"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+            <!-- ===================================== -->
+            <!-- 5. أزرار العمليات (حفظ / خروج) -->
+            <!-- ===================================== -->
+            <Border Grid.Row="4" Style="{StaticResource MainBorderStyle}">
+                <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight">
+                    <Button Style="{StaticResource ButtonSave}" 
+                            Command="{Binding SaveCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+
+                    <Button Style="{StaticResource ButtonExit}" 
+                            Command="{Binding CancelCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

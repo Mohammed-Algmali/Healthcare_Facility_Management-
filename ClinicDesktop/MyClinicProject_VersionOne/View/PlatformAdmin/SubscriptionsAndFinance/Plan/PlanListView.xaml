@@ -6,208 +6,253 @@
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.PlatformAdmin.SubscriptionsAndFinance.Plan"
              mc:Ignorable="d" 
             d:DesignHeight="700" d:DesignWidth="1300"
-              FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
-
-
-        <Grid Margin="5" >
+            FlowDirection="RightToLeft">
+    <Border Background="#F8FAFC" CornerRadius="14" Padding="20">
+        <Grid>
             <Grid.RowDefinitions>
-
-                <!-- العنوان والنص التوضيحي -->
                 <RowDefinition Height="Auto"/>
-
-                <!-- بطاقات الإحصائيات -->
                 <RowDefinition Height="Auto"/>
-                <!-- شريط البحث والفلترة -->
-                <RowDefinition Height="Auto"/>
-                <!-- جدول البيانات -->
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- 1. العنوان والنص التوضيحي -->
-            <!-- العنوان والوصف -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
-
+            <!-- 1. الهيدر (العنوان + مبدّل العملة + زر إضافة باقة) -->
+            <Border Grid.Row="0" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="16" Padding="18" Margin="0,0,0,18">
+                <Grid>
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
+                    <Border Grid.Column="0" Background="#EFF6FF" CornerRadius="14" Width="52" Height="52" Margin="0,0,14,0">
+                        <TextBlock Text="💎" FontSize="25" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
 
-                    <!-- صورة  -->
-
-                    <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                  Style="{StaticResource ImageHeaderStyle}"/>
-
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                               
-                               >
-
-
-                        <TextBlock Text="الباقات والاسعار"
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock   Text="اداره جميع الباقات المتاحه في النظام" 
-                                      Style="{StaticResource SecondaryTextTitlePage}"/>
-
-
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock Text="باقات واشتراكات المنشآت الطبية" FontSize="19" FontWeight="ExtraBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                        <TextBlock Text="اختر دورة الفوترة والعملة لمعاينة الأسعار التفاعلية، أو أضف وعدّل الباقات" FontSize="12" Foreground="#64748B" Margin="0,3,0,0" TextWrapping="Wrap"/>
                     </StackPanel>
 
+                    <!-- مبدّل العملة (يتغير لونه تلقائياً حسب SelectedCurrency) -->
+                    <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="5" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="العملة:" FontSize="11" FontWeight="Bold" Foreground="#64748B" VerticalAlignment="Center" Margin="6,0"/>
+
+                            <Button Content="USD $" Command="{Binding ChangeCurrencyCommand}" CommandParameter="USD" Padding="10,6" Margin="2,0" BorderThickness="0" FontSize="11" FontWeight="Bold" Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Foreground" Value="#475569"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedCurrency}" Value="USD">
+                                                <Setter Property="Background" Value="#2563EB"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="SAR ر.س" Command="{Binding ChangeCurrencyCommand}" CommandParameter="SAR" Padding="10,6" Margin="2,0" BorderThickness="0" FontSize="11" FontWeight="Bold" Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Foreground" Value="#475569"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedCurrency}" Value="SAR">
+                                                <Setter Property="Background" Value="#2563EB"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+
+                            <Button Content="YER ر.ي" Command="{Binding ChangeCurrencyCommand}" CommandParameter="YER" Padding="10,6" Margin="2,0" BorderThickness="0" FontSize="11" FontWeight="Bold" Cursor="Hand">
+                                <Button.Style>
+                                    <Style TargetType="Button">
+                                        <Setter Property="Background" Value="Transparent"/>
+                                        <Setter Property="Foreground" Value="#475569"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedCurrency}" Value="YER">
+                                                <Setter Property="Background" Value="#2563EB"/>
+                                                <Setter Property="Foreground" Value="White"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- زر إضافة باقة جديدة -->
+                    <Button Grid.Column="3"
+                            Content="＋ إضافة باقة جديدة"
+                            Command="{Binding OpenCreatePlanCommand}"
+                            Height="40"
+                            Padding="18,0"
+                            Background="#2563EB"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand">
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="10"/>
+                            </Style>
+                        </Button.Resources>
+                    </Button>
                 </Grid>
             </Border>
 
-            <!-- بطاقات الإحصائيات -->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+            <!-- 2. شريط تبديل دورة الفوترة في المنتصف -->
+            <Border Grid.Row="1" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="6" HorizontalAlignment="Center" Margin="0,0,0,20">
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="اشتراك شهري" Command="{Binding ChangeCycleCommand}" CommandParameter="Monthly" Padding="18,9" Margin="2,0" BorderThickness="0" FontSize="13" FontWeight="Bold" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedCycle}" Value="Monthly">
+                                        <Setter Property="Background" Value="#2563EB"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
 
+                    <Button Content="ربع سنوي (3 أشهر)" Command="{Binding ChangeCycleCommand}" CommandParameter="Quarterly" Padding="18,9" Margin="2,0" BorderThickness="0" FontSize="13" FontWeight="Bold" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedCycle}" Value="Quarterly">
+                                        <Setter Property="Background" Value="#2563EB"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
 
-                <Grid Grid.Row="1">
-                    <Grid.ColumnDefinitions>
-                        <!--البطاقه الاولى-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثانيه-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثالث-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الرابعه-->
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <!--البطاقه الاولى وهي تجريبي-->
-                    <Border  Grid.Column="0"      >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="المجانيه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-
-                    <!--البطاقه الثانيه-->
-                    <Border  Grid.Column="1"     >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="الاساسيه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=102}"
-                            Tag="👥"/>
-                    </Border>
-
-                    <!--البطاقه الثالثه-->
-                    <Border  Grid.Column="2">
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="الاحترافيه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-                    <!--البطاقه الرابعه-->
-                    <Border  Grid.Column="3">
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="المؤسسات" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                    </Border>
-
-
-
-
-                </Grid>
-
-            </Border>
-
-            <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-
-                        <TextBox Grid.Column="0"  Margin="0,20,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                 />
-
-
-
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="دوره الفوترة" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
+                    <Button Command="{Binding ChangeCycleCommand}" CommandParameter="Annually" Padding="18,9" Margin="2,0" BorderThickness="0" Cursor="Hand">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="#475569"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding SelectedCycle}" Value="Annually">
+                                        <Setter Property="Background" Value="#2563EB"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="اشتراك سنوي" FontSize="13" FontWeight="Bold" VerticalAlignment="Center"/>
+                            <Border Background="#DCFCE7" CornerRadius="10" Padding="8,2" Margin="8,0,0,0">
+                                <TextBlock Text="وفّر 17%" FontSize="10" FontWeight="ExtraBold" Foreground="#15803D"/>
+                            </Border>
                         </StackPanel>
-
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="حاله الباقه" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="3" Margin="0,0,5,0">
-                            <TextBlock Text="نوع الباقات" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
-
-
-
-                        <!--زر التاريخ-->
-                      
-
-                        <RadioButton  Grid.Column="5" x:Name="btnCreateFacility"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه باقه جديده"
-                         />
-
-
-
-
-                    </Grid>
+                    </Button>
                 </StackPanel>
             </Border>
 
+            <!-- 3. شبكة البطاقات (تلتف تلقائياً بدون قص) -->
+            <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Hidden" HorizontalScrollBarVisibility="Disabled">
+                <ItemsControl ItemsSource="{Binding Plans}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
 
-            <!--جدول البيانات الرئيسي-->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Width="280" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="16" Padding="18" Margin="8">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
 
-                <DataGrid >
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Width="50" />
-                        <DataGridTextColumn Header="اسم الباقه" Width="*"/>
-                        <DataGridTextColumn Header="نوع الباقه" Width="2*"/>
-                        <DataGridTextColumn Header="دوره الفوترة" Width="*"/>
+                                    <!-- اسم الباقة والحالة -->
+                                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Grid.Column="0" Text="{Binding PlanName}" FontSize="15" FontWeight="ExtraBold" Foreground="#0F172A" TextWrapping="Wrap"/>
+                                        <Border Grid.Column="1" Background="#DCFCE7" CornerRadius="10" Padding="10,4" VerticalAlignment="Top" Margin="6,0,0,0">
+                                            <TextBlock Text="{Binding PlanStatus}" FontSize="11" FontWeight="Bold" Foreground="#15803D"/>
+                                        </Border>
+                                    </Grid>
 
-                        <DataGridTextColumn Header="السعر" Width="120"/>
-                        <DataGridTextColumn Header="تاريخ الانشاء" Width="120"/>
-                        <DataGridTextColumn Header="حاله الباقه" Width="110"/>
-                        <DataGridTextColumn Header="الاجراءات" Width="100"/>
-                    </DataGrid.Columns>
-                </DataGrid>
+                                    <!-- الوصف -->
+                                    <TextBlock Grid.Row="1" Text="{Binding PlanDescription}" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" MinHeight="36" Margin="0,0,0,14"/>
+
+                                    <!-- صندوق السعر الكبير -->
+                                    <StackPanel Grid.Row="2" Margin="0,0,0,14">
+                                        <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="14" Margin="0,0,0,12">
+                                            <StackPanel HorizontalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayPriceText}" FontSize="22" FontWeight="ExtraBold" Foreground="#0F766E" HorizontalAlignment="Center"/>
+                                                <TextBlock Text="{Binding DisplayCycleLabel}" FontSize="11" FontWeight="SemiBold" Foreground="#94A3B8" HorizontalAlignment="Center" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Background="#EFF6FF" CornerRadius="8" Padding="10,6" HorizontalAlignment="Center">
+                                            <TextBlock Text="{Binding AllowedBranches, StringFormat='🏢 يسمح حتى {0} فروع'}" FontSize="12" FontWeight="Bold" Foreground="#1D4ED8"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <!-- أزرار الاختيار والتعديل -->
+                                    <Grid Grid.Row="3">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Button Grid.Column="0"
+                                                Content="اختيار الباقة"
+                                                Command="{Binding DataContext.SelectPlanCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Height="36"
+                                                Margin="0,0,4,0"
+                                                Background="#F1F5F9"
+                                                Foreground="#1E293B"
+                                                BorderThickness="0"
+                                                FontWeight="Bold"
+                                                Cursor="Hand"/>
+                                        <Button Grid.Column="1"
+                                                Content="✏️ تعديل"
+                                                Command="{Binding DataContext.EditPlanCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                Height="36"
+                                                Margin="4,0,0,0"
+                                                Background="#EFF6FF"
+                                                Foreground="#1D4ED8"
+                                                BorderBrush="#BFDBFE"
+                                                BorderThickness="1"
+                                                FontWeight="Bold"
+                                                Cursor="Hand"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+
+            <!-- 4. شريط ملخص الباقة المختارة -->
+            <Border Grid.Row="3" Background="#F0FDFA" BorderBrush="#99F6E4" BorderThickness="1" CornerRadius="12" Padding="12" Margin="0,10,0,0">
+                <TextBlock Text="{Binding SelectedPlanBannerText, FallbackValue='اضغط على اختيار الباقة لمعاينة تفاصيلها هنا'}" FontSize="12" FontWeight="Bold" Foreground="#0F766E"/>
             </Border>
-
-
-
-
-
-
         </Grid>
-
-
     </Border>
 </UserControl>

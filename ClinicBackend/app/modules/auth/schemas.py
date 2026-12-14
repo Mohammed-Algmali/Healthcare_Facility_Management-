@@ -1,16 +1,26 @@
 # auth/schemas.py
-from typing import Optional
-from pydantic import BaseModel
+from typing import Optional, List, Dict                              # استيراد أنواع البيانات الاختيارية والقوائم والقواميس
+from pydantic import BaseModel, Field                                # استيراد BaseModel و Field لضبط القيم الافتراضية الآمنة
 
 
 # ==============================================================================
-# 1. مخطط إرجاع رمز الدخول (Token Response)
+# 1. مخطط إرجاع رمز الدخول وبيانات الجلسة والصلاحيات (Token Response)
+# ==============================================================================
 class Token(BaseModel):
-    access_token: str
-    token_type: str = "bearer"
-    role_id: int                           # رقم الدور (RoleId)
-    full_name: Optional[str] = None        # الاسم الكامل
-    facility_id: Optional[int] = None      # رقم المنشأة
+    """
+    الرد الموحد العائد من مسارات تسجيل الدخول وتبديل المنشأة (/login و /token و /switch-facility)
+    """
+    access_token: str                                                # رمز التوثيق الرقمي JWT
+    token_type: str = "bearer"                                       # نوع الرمز المستخدم في ترويسة Authorization
+    role_id: int                                                     # رقم الدور الوظيفي في المنشأة النشطة (للمرجعية فقط)
+    role_name: str = ""                                              # اسم الدور الوظيفي القادم من جدول الأدوار
+    full_name: Optional[str] = None                                  # الاسم الكامل للمستخدم لعرضه في الواجهة
+    facility_id: Optional[int] = None                                # رقم المنشأة النشطة حالياً للمستخدم
+    is_platform_facility: bool = False                               # هل المنشأة النشطة من نوع Platform (وفق القاعدة الذهبية)
+    permissions: List[str] = Field(default_factory=list)             # قائمة أكواد الصلاحيات المسموحة فعلياً للعضوية النشطة
+    permission_scopes: Dict[str, str] = Field(default_factory=dict)  # قاموس نطاق البيانات (ALL/ASSIGNED) لكل صلاحية ACTION
+
+
 # ==============================================================================
 # 2. مخطط فك تشفير الرمز واستخراج البيانات (Token Payload)
 # ==============================================================================
@@ -18,14 +28,10 @@ class TokenData(BaseModel):
     """
     البيانات المستخرجة من داخل الـ JWT بعد فك تشفيره للتحقق من هوية صاحب الطلب
     """
-    user_id: Optional[int] = None
-    # المعرف الأساسي للمستخدم المستخرج من الرمز
-
-    username: Optional[str] = None
-    # اسم المستخدم صاحب الجلسة الحالية
-
-    role_id: Optional[int] = None
-    # رقم دور وصلاحية المستخدم للتحقق من وصوله للمسارات المحمية
+    user_id: Optional[int] = None                                    # المعرف الأساسي للمستخدم المستخرج من الرمز
+    username: Optional[str] = None                                   # اسم المستخدم صاحب الجلسة الحالية
+    role_id: Optional[int] = None                                    # رقم الدور الوظيفي داخل المنشأة النشطة
+    facility_id: Optional[int] = None                                # رقم المنشأة النشطة المستخرج من الرمز
 
 
 # ==============================================================================
@@ -35,8 +41,5 @@ class LoginRequest(BaseModel):
     """
     بيانات اعتماد الدخول التي يرسلها المستخدم من الشاشة
     """
-    username: str
-    # اسم المستخدم المدخل
-
-    password: str
-    # كلمة المرور المدخلة
+    username: str                                                    # اسم المستخدم المدخل
+    password: str                                                    # كلمة المرور المدخلة

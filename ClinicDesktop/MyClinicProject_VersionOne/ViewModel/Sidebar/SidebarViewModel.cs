@@ -1,836 +1,287 @@
-﻿using System.Collections.ObjectModel;
-using System.ComponentModel;
-using System.Runtime.CompilerServices;
-using MyClinicProject_VersionOne.Model.Enums;
+﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
+
+
 namespace MyClinicProject_VersionOne.ViewModel.Sidebar
 {
-    //المسؤول عن اداره القائمه الجانبيه ب الكامل في التطبيق  نموج العرض الاساسي
-    public class SidebarViewModel:ViewModelBase
+    /// <summary>
+    /// نموذج العرض الأساسي المسؤول عن إدارة القائمة الجانبية (Sidebar) بالكامل:
+    /// 1. يبني عناصر القائمة ديناميكياً بناءً على الصلاحيات الفعلية في UserSession.
+    /// 2. يُخفي أي عنصر فرعي لا يمتلك المستخدم صلاحيته، ويُخفي القسم الرئيسي تلقائياً إذا خلا من العناصر.
+    /// 3. يعتمد على ViewModelBase في إشعارات تغيير الخصائص (INotifyPropertyChanged) دون تكرار.
+    /// </summary>
+    public class SidebarViewModel : ViewModelBase
     {
-        // متغير داخلي لحفظ حاله القائمه الجانبيه هل هي ممتده بالكامل
+        // =========================================================================
+        // 1. الخصائص المربوطة بواجهة القائمة الجانبية
+        // =========================================================================
+
+        // متغير داخلي لحفظ حالة القائمة الجانبية (هل هي ممتدة أم مصغّرة)
         private bool _isSidebarExpanded = true;
 
-        //القائمه الذكيه التي تحتوي على جمسع عناصر القائمه الجانبيه الرئيسيه و الفرعية وتظهر في الشاشة
-        public ObservableCollection<SidebarItemViewModel> MenuItems { get; }
+        /// <summary>
+        /// القائمة التي تحتوي على العناصر الرئيسية والفرعية المسموح بها للمستخدم الحالي فقط.
+        /// استخدام ObservableCollection يضمن تحديث الواجهة تلقائياً عند إعادة البناء (مثل تبديل المنشأة).
+        /// </summary>
+        public ObservableCollection<SidebarItemViewModel> MenuItems { get; } = new();
 
-        // خاصيه للتحكم في تمدد او تضغر القائمه الجانبيه بالكامل وتحديث الواجهه فورا
+        /// <summary>
+        /// خاصية للتحكم في تمديد أو تصغير القائمة الجانبية وتحديث الواجهة فوراً.
+        /// </summary>
         public bool IsSidebarExpanded
         {
             get => _isSidebarExpanded;
-
             set
             {
-                if(_isSidebarExpanded != value)
+                if (_isSidebarExpanded != value)
                 {
                     _isSidebarExpanded = value;
-                    OnPropertyChanged();
+                    OnPropertyChanged(); // استخدام OnPropertyChanged الموروثة من ViewModelBase
                 }
             }
         }
 
 
-        
+        // =========================================================================
+        // 2. دوال البناء (Constructors)
+        // =========================================================================
 
-        // الحدث المسؤول عن اعلام واجهه المستخدم بتغير قيم الخصائص
-        public event PropertyChangedEventHandler? PropertyChanged;
-
-
-        //داله مساعده لتنبيه الواجهه تلقائيا باسم الخاصيه التي تغيرت قيمتها
-        // داله مسؤوله عن ارسال اشعار لواجهه المستخدم لتحديث الشاشه فورا عند تغير اي قيما
-        //[CallerMemberName] "   دون الحاجه الي كتابتها يدويا" IsExpended ميزه ذكيه اجلب اسم الخاصيه التي تغيرت تلقائيا "مثل "
-        protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        /// <summary>
+        /// المشيّد الأساسي المعتمد في النظام الديناميكي:
+        /// يبني القائمة مباشرة من صلاحيات الجلسة الحالية في UserSession دون الحاجة لـ AccountType.
+        /// </summary>
+        public SidebarViewModel()
         {
-            // Invoke التحقق اولا اذا كانتالواجهه مربوطه وتستمع للتغيرات ثم ارسل التنبيه
-            PropertyChanged?.Invoke(
-                this,//اخبر الواجهه عن الكائن الحالي الذي حدث فيه التغيير
-                new PropertyChangedEventArgs(propertyName));//ارسل اسم الخاصيه التي تغيرت لتقوم الشاشه بتحديثها فورا
-
+            RefreshMenu();
         }
 
+      
+        // =========================================================================
+        // 3. بناء القائمة وتحديثها ديناميكياً حسب الصلاحيات
+        // =========================================================================
 
-
-        
-
-        // المنشئ الذي يستقبل نوع الحساب لتحديد القائمة المناسبة له.
-        // يمكن تمرير PlatformOwner أو HospitalManager أو Doctor أو Receptionist.
-        public SidebarViewModel(AccountType accountType)
+        /// <summary>
+        /// مسح القائمة وإعادة بنائها وفق الصلاحيات الفعلية للمستخدم الحالي.
+        /// تُستدعى عند فتح لوحة التحكم، ويمكن استدعاؤها مجدداً فور تبديل المنشأة (switch-facility).
+        /// </summary>
+        public void RefreshMenu()
         {
-            // إنشاء مجموعة فارغة لتخزين عناصر القائمة الجانبية.
-            // تستخدم ObservableCollection حتى تتمكن الواجهة من متابعة تغييرات المجموعة.
-            MenuItems = new ObservableCollection<SidebarItemViewModel>();
-
-            // تحميل عناصر القائمة بناءً على نوع الحساب المستلم.
-            LoadMenu(accountType);
-        }
-
-        // دالة مسؤولة عن تحديد القائمة التي ستظهر للمستخدم.
-        // تستقبل نوع الحساب، ثم تستدعي الدالة المناسبة لبناء قائمته.
-        private void LoadMenu(AccountType accountType)
-        {
-            // حذف العناصر الموجودة في المجموعة قبل تحميل قائمة جديدة.
-            // هذا يمنع بقاء عناصر القائمة السابقة عند إعادة تحميلها.
+            // تفريغ العناصر السابقة لمنع بقاء قوائم جلسة أو منشأة سابقة
             MenuItems.Clear();
 
-            // فحص نوع الحساب لتحديد القائمة المناسبة.
-            switch (accountType)
+            // بناء القائمة الموحدة مع تصفية العناصر بالصلاحيات
+            BuildDynamicMenu();
+        }
+
+        /// <summary>
+        /// بناء القائمة الجانبية الموحدة للنظام:
+        /// - العناصر المرتبطة بصلاحية (مثل وحدة المنشآت) تُفحص عبر UserSession.HasPermission.
+        /// - العناصر التي تُمرَّر لها صلاحية null تبقى ظاهرة مؤقتاً لحين إضافة صلاحيات وحداتها في قاعدة البيانات.
+        /// </summary>
+        private void BuildDynamicMenu()
+        {
+            // 1. لوحة التحكم الرئيسية
+            AddTopLevelItemIfAllowed(
+                title: "لوحة التحكم",
+                icon: "📊",
+                pageName: "Dashboard",
+                requiredPermission: null
+            );
+
+            // 2. المنشأة والفروع (مربوطة حالياً بصلاحية facilities.view_list لشاشة قائمة المنشآت)
+            AddGroupIfAllowed(
+                title: "المنشأة والفروع",
+                icon: "🏥",
+                childrenSpecs: new[]
+                {
+                    // يظهر فقط لمن يملك صلاحية عرض قائمة المنشآت (facilities.view_list)
+                    ("بيانات المنشأة", "FacilityListView", (string?)PermissionCodes.Facilities.ViewList),
+                    ("الباقات و الاسعار", "PlanListView", null),
+                    ("الاشتراكات", "SubscriptionListView", null),
+                    ("تغيرات الاشتراكات", "SubscriptionChangesLogView", null)
+                }
+            );
+
+            // 3. الموارد البشرية: ملفات الموظفين والدوام والمناوبات
+            AddGroupIfAllowed(
+                title: "الموارد البشرية",
+                icon: "👥",
+                childrenSpecs: new[]
+                {
+                    ("ملفات الموظفين", "EmployeeListView", (string?)null),
+                    ("الحضور والانصراف", "AttendanceListView", null),
+                    ("المناوبات", "DailyShiftsTabView", null),
+                    ("الدوام والمناوبات", "ShiftListView", null),
+                    ("تقييم الأداء والتدريب", "SurgeryListView", null)
+                }
+            );
+
+            // 4. المستخدمون والصلاحيات: إدارة الحسابات والأدوار والوصول
+            AddGroupIfAllowed(
+                title: "المستخدمون والصلاحيات",
+                icon: "🔐",
+                childrenSpecs: new[]
+                {
+                    ("إدارة المستخدمين", "PlatformTeamListView", (string?)null),
+                    ("الأدوار والصلاحيات", "RoleListView", null),
+                    ("الاشعارات", "NotificationTabView", null),
+                    ("سجل الصلاحيات", "PermissionAudit", null)
+                }
+            );
+
+            // 5. الإدارة الطبية: الأدوية والوصفات والمختبرات والعمليات
+            AddGroupIfAllowed(
+                title: "الإدارة الطبية",
+                icon: "🩺",
+                childrenSpecs: new[]
+                {
+                    ("الادويه", "MedicenTabView", (string?)null),
+                    ("الوصفات", "PrescriptionTabView", null),
+                    ("المختبرات", "LabOrderTabView", null),
+                    ("الصيدلية", "Pharmacy", null),
+                    ("العمليات والتخدير", "Operations", null),
+                    ("الوصفات وطلبات الفحوصات", "MedicalOrders", null)
+                }
+            );
+
+            // 6. المرضى والمواعيد: التسجيل والملفات الطبية وإدارة الزيارات
+            AddGroupIfAllowed(
+                title: "المرضى والمواعيد",
+                icon: "🗓️",
+                childrenSpecs: new[]
+                {
+                    ("جميع المرضى", "PatientListView", (string?)null),
+                    ("إضافة مريض جديد", "llPatient", null),
+                    ("الملفات الطبية", "MedicalRecords", null),
+                    ("تاريخ الزيارات", "PatientVisits", null),
+                    ("جميع المواعيد", "AppointmentListView", null),
+                    ("الامراض المزمنه", "ChronicDiseasesListView", null),
+                    ("الحضور وقوائم الانتظار", "WaitingList", null),
+                    ("إعادة الجدولة والإلغاء", "AppointmentChanges", null)
+                }
+            );
+
+            // 7. التقارير والإحصائيات: متابعة الأداء ومقارنة الفروع
+            AddGroupIfAllowed(
+                title: "التقارير والإحصائيات",
+                icon: "📈",
+                childrenSpecs: new[]
+                {
+                    ("تقارير الفروع", "BranchReports", (string?)null),
+                    ("تقارير المرضى والمواعيد", "PatientReports", null),
+                    ("تقارير الموارد البشرية", "HRReports", null),
+                    ("تقارير المشتريات والمخزون", "InventoryReports", null),
+                    ("مقارنة أداء الفروع", "BranchPerformance", null)
+                }
+            );
+
+            // 8. التواصل والإشعارات: التنبيهات والتعميمات وسجل الإشعارات
+            AddGroupIfAllowed(
+                title: "التواصل والإشعارات",
+                icon: "📢",
+                childrenSpecs: new[]
+                {
+                    ("الإشعارات الإدارية", "Notifications", (string?)null),
+                    ("التعميمات", "Announcements", null),
+                    ("قوالب الإشعارات", "NotificationTemplates", null),
+                    ("سجل الإشعارات", "NotificationHistory", null)
+                }
+            );
+
+            // 9. سجل العمليات
+            AddTopLevelItemIfAllowed(
+                title: "سجل العمليات",
+                icon: "📜",
+                pageName: "AuditLogView",
+                requiredPermission: null
+            );
+
+            // 10. الإعدادات والاشتراك (عنصر «الإعدادات» مربوط بصلاحية facilities.view_details)
+            AddGroupIfAllowed(
+                title: "الإعدادات والاشتراك",
+                icon: "⚙️",
+                childrenSpecs: new[]
+                {
+                    ("سجلات التدقيق", "AuditLogView", (string?)null),
+                    ("تفضيلات الإشعارات", "NotificationSettings", null),
+                    ("الوحدات المفعّلة", "EnabledModules", null),
+                    ("الباقة وتجديد الاشتراك", "Subscription", null),
+                    // يظهر فقط لمن يملك صلاحية عرض تفاصيل وإعدادات المنشأة (facilities.view_details)
+                    ("الإعدادات", "FacilitySettingsView", PermissionCodes.Facilities.ViewDetails)
+                }
+            );
+        }
+
+
+        // =========================================================================
+        // 4. دوال داخلية مساعدة للتحقق من الصلاحيات وإضافة العناصر
+        // =========================================================================
+
+        /// <summary>
+        /// فحص هل العنصر مسموح بعرضه:
+        /// - إذا كانت الصلاحية المطلوبة فارغة/null: يُسمح بعرضه مؤقتاً لحين تفعيل صلاحيات وحدته.
+        /// - إذا كانت الصلاحية محددة: يتم فحصها مباشرة عبر UserSession.HasPermission.
+        /// </summary>
+        private static bool IsAllowed(string? requiredPermission)
+        {
+            return string.IsNullOrWhiteSpace(requiredPermission)
+                || UserSession.HasPermission(requiredPermission);
+        }
+
+        /// <summary>
+        /// إضافة عنصر رئيسي مستقل (بدون أبناء) إلى القائمة الجانبية فقط إذا امتلك المستخدم صلاحيته.
+        /// </summary>
+        private void AddTopLevelItemIfAllowed(
+            string title,
+            string icon,
+            string pageName,
+            string? requiredPermission)
+        {
+            // تجاهل العنصر بالكامل إذا لم يمتلك المستخدم الصلاحية المطلوبة
+            if (!IsAllowed(requiredPermission))
+                return;
+
+            MenuItems.Add(new SidebarItemViewModel
             {
-                // إذا كان المستخدم مالك المنصة، يتم تحميل قائمة إدارة المنصة.
-                case AccountType.PlatformOwner:
-                    BuildPlatformMenu();
-                    break;
+                Title = title,
+                Icon = icon,
+                PageName = pageName
+            });
+        }
 
-                // إذا كان المستخدم مدير مستشفى، يتم تحميل قائمة إدارة المستشفى.
-                case AccountType.HospitalManager:
-                    BuildHospitalMenu();
-                    break;
+        /// <summary>
+        /// إنشاء قسم رئيسي وتعبئة العناصر الفرعية المسموحة فقط؛
+        /// وفي حال لم يتبقَّ أي عنصر فرعي مسموح به، لا يُضاف القسم الرئيسي نهائياً للقائمة.
+        /// </summary>
+        private void AddGroupIfAllowed(
+            string title,
+            string icon,
+            IEnumerable<(string Title, string PageName, string? RequiredPermission)> childrenSpecs)
+        {
+            var group = new SidebarItemViewModel
+            {
+                Title = title,
+                Icon = icon
+            };
 
-             
+            // فحص كل عنصر فرعي وإضافة المسموح به فقط
+            foreach (var child in childrenSpecs)
+            {
+                if (!IsAllowed(child.RequiredPermission))
+                    continue;
+
+                group.Children.Add(new SidebarItemViewModel
+                {
+                    Title = child.Title,
+                    PageName = child.PageName
+                });
+            }
+
+            // لا نعرض القسم الرئيسي في القائمة الجانبية إلا إذا احتوى على عنصر فرعي واحد مسموح به على الأقل
+            if (group.Children.Count > 0)
+            {
+                MenuItems.Add(group);
             }
         }
-
-        // دالة مسؤولة عن إنشاء قائمة مالك المنصة.
-        // تحتوي على الوظائف العامة التي تخص المنصة وجميع المستشفيات التابعة لها.
-        private void BuildPlatformMenu()
-        {
-            // إضافة عنصر الصفحة الرئيسية إلى قائمة مالك المنصة.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "لوحه التحكم",       // النص الذي يظهر للمستخدم.
-                PageName = "Dashboard"    // اسم الصفحة التي سيفتحها نظام التنقل.
-            });
-
-            // إضافة مجموعة إدارة المنصة، وتحتوي على عناصر فرعية.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "إدارة المنشاّت ",   // عنوان المجموعة الرئيسية.
-                Icon = "🏥",              // الأيقونة التي تظهر بجانب العنوان.
-                Children =                // العناصر الفرعية التابعة للمجموعة.
-                 {
-                     //   فتح صفحة إدارة المستشفيات والعيادات مع زر اضافه منشاه جديدة
-                     new SidebarItemViewModel
-                     {
-                         Title = "جميع المنشآت",
-                         PageName = "FacilityListView"
-                     },
-
-                    
-
-                     // فتح صفحة إدارة طليات المنشاه .
-                     new SidebarItemViewModel
-                     {
-                         Title = " طلبات التسجيل",
-                         PageName = ""
-                     }
-                 }
-            });
-
-            // إضافة المستخدمين والصلاحيات .
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "المستخدمين والصلاحيات",
-                Icon = "👥",
-                Children =
-                 {
-                     // عنصر فرعي لفتح صفحة إدارة قائمه اداره المنشآت.
-                     new SidebarItemViewModel
-                     {
-                         Title = "قائمه مديرو المنشآت",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة فريق المنصه.
-                     new SidebarItemViewModel
-                     {
-                         Title = "فريق اداره المنصة",
-                         PageName = "PlatformTeamListView"
-                     },
-
-                     // فتح صفحة إدارة الادوار والصلاحيات .
-                     new SidebarItemViewModel
-                     {
-                         Title = "الادور والصلاحيات",
-                         PageName = "RoleListView"
-                     },
-
-                     // فتح صفحة إدارة سجل من الصلاحيات .
-                     new SidebarItemViewModel
-                     {
-                         Title = "سجل منح الصلاحيات  ",
-                         PageName = ""
-                     }
-
-                 }
-            });
-
-            // إضافة مجموعة إدارة الاشتراكات والماليه.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الاشتراكات والماليه",
-                Icon = "👥",
-                Children =
-                 {
-                     // عنصر فرعي لفتح صفحة الباقاتوالاسعار.
-                     new SidebarItemViewModel
-                     {
-                         Title = " الباقات والاسعار",
-                         PageName = "PlanListView"
-                     },
-
-                     // فتح صفحة إدارة الاشتراكات الحاليه والمنتهيه .
-                     new SidebarItemViewModel
-                     {
-                         Title = "اشتراكات المنشآت",
-                         PageName = ""
-                     },
-
-                     
-
-                     // فتح صفحة إدارة الاشتراكات الحاليه والمنتهيه .
-                     new SidebarItemViewModel
-                     {
-                         Title = "المدفوعات والسندات",
-                         PageName = ""
-                     },
-
-                     
-
-                     // فتح صفحة إدارة سجل تغييرات الاشتراك    .
-                     new SidebarItemViewModel
-                     {
-                         Title = "سجل تغييرات الاشتراك",
-                         PageName = ""
-                     }
-                 }
-            });
-
-            // إضافة مجموعة إدارة الاشعارات والتعميم .
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الاشعارات والتعميم",
-                Icon = "👥",
-                Children =
-                 {
-                     // عنصر فرعي لفتح صفحة تذاكر ارسال الاشعارات.
-                     new SidebarItemViewModel
-                     {
-                         Title = "ارسال اشعار",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة قوالب الاشعارات     .
-                     new SidebarItemViewModel
-                     {
-                         Title = "قوالب الاشعارات",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة   سجل الاشعارات .
-                     new SidebarItemViewModel
-                     {
-                         Title = "سجل الاشعارات",
-                         PageName = ""
-                     }
-                 }
-            });
-            // إضافة مجموعة إدارة الدعم الفني.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الدعم الفني",
-                Icon = "👥",
-                Children =
-                 {
-                     // عنصر فرعي لفتح صفحة تذاكر الدعم البلاغات نفسها.
-                     new SidebarItemViewModel
-                     {
-                         Title = "تذاكر الدعم",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة   التصنيفات و الاولويات .
-                     new SidebarItemViewModel
-                     {
-                         Title = "التصنيفات و الاولويات",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة تقارير الدعم    .
-                     new SidebarItemViewModel
-                     {
-                         Title = "تقارير الدعم",
-                         PageName = ""
-                     }
-                 }
-            });
-
-            // إضافة مجموعة إدارة التقاريروالاحصائيات .
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "التقارير والاحصائيات",
-                Icon = "👥",
-                Children =
-                 {
-                     // عنصر فرعي لفتح صفحة تقارير المنشآت.
-                     new SidebarItemViewModel
-                     {
-                         Title = "تقارير المنشآت",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة تقارير الاشتراكات  .
-                     new SidebarItemViewModel
-                     {
-                         Title = "تقارير الاشتراكات",
-                         PageName = ""
-                     },
-
-                     // فتح صفحة إدارة تقارير الاستخدام والاداء    .
-                     new SidebarItemViewModel
-                     {
-                         Title = "تقارير الاستخدام والاداء",
-                         PageName = ""
-                     }
-                 }
-            });
-            // إضافة مجموعة إدارة سجل العمليات والتدقيق .
-            //يمكن اضافه جميع سجلات التدقيق في اي قائمه وعمل لها فلاتر
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "سجل العمليات والتدقيق",
-                Icon = "👥",
-                Children =
-                 {
-                     // سجل كامل للمستخدم والوقت والنوعا.
-                     new SidebarItemViewModel
-                     {
-                         Title = "سجل كامل للمستخدم والوقت والنوع",
-                         PageName = ""
-                     }
-                 }
-            });
-
-
-            // إضافة رابط إعدادات المنصة.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "إعدادات المنصة",
-                Icon = "👥",
-                Children =
-                 {
-                     //  إدارة الهويةالعامه.
-                     new SidebarItemViewModel
-                     {
-                         Title = "الهويةالعامه",
-                        PageName = ""
-                     },
-                      new SidebarItemViewModel
-                     {
-                         Title = "الاعدادات العامه",
-                        PageName = ""
-                     },
-
-                      new SidebarItemViewModel
-                     {
-                         Title = "اعدادات الاشعارات",
-                        PageName = ""
-                     },
-
-                      new SidebarItemViewModel
-                     {
-                         Title = " الامان",
-                        PageName = ""
-                     },
-
-                      new SidebarItemViewModel
-                     {
-                         Title = "اعدادات المنشآت الجديده",
-                        PageName = ""
-                     }
-
-                 }
-            });
-        }
-
-        // دالة مسؤولة عن إنشاء قائمة مدير المستشفى.
-        // تتضمن وظائف إدارة المرضى والمواعيد والفروع والموظفين والمالية.
-
-        private void BuildHospitalMenu()
-        {
-            // 1. لوحة التحكم: ملخص أداء المنشأة والمرضى والمواعيد والمخزون.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "لوحة التحكم",
-                Icon = "📊",
-                PageName = "Dashboard"
-            });
-
-            // 2. عن المنشأة والفروع: بيانات المستشفى والفروع والأقسام التنظيمية.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "المنشأة والفروع",
-                Icon = "🏥",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "بيانات المنشأة",
-                        PageName = "FacilityListView"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "إدارة الفروع",
-                        PageName = "Branch"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الأقسام والهيكل التنظيمي",
-                        PageName = "Organization"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الاشتراك وحالة المنشأة",
-                        PageName = "Subscription"
-                    }
-                }
-            });
-
-            // 3. الموارد البشرية: ملفات الموظفين والدوام والإجازات والرواتب.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الموارد البشرية",
-                Icon = "👥",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "ملفات الموظفين",
-                        PageName = "EmployeeListView"
-                    }, 
-                    
-                    new SidebarItemViewModel
-                    {
-                        Title = "الحضور والانصراف",
-                        PageName = "AttendanceListView"
-                    },
-
-                    new SidebarItemViewModel
-                    {
-                        Title = "التوظيف والوظائف",
-                        PageName = "JobListView"
-                    },
-                 
-                   
-                    new SidebarItemViewModel
-                    {
-                        Title = "الدوام والمناوبات",
-                        PageName = "ShiftListView"
-                    },
-                  
-                    new SidebarItemViewModel
-                    {
-                        Title = "تقييم الأداء والتدريب",
-                        PageName = "Performance"
-                    },
-                  
-                }
-            });
-
-            // 4. المستخدمون والصلاحيات: إدارة الحسابات والأدوار والوصول.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "المستخدمون والصلاحيات",
-                Icon = "🔐",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "إدارة المستخدمين",
-                        PageName = "UserController"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الأدوار والصلاحيات",
-                        PageName = "RoleListView"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "ربط المستخدمين بالموظفين",
-                        PageName = "UserEmployees"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "سجل الصلاحيات",
-                        PageName = "PermissionAudit"
-                    }
-                }
-            });
-
-            // 5. الإدارة الطبية: الكادر الطبي والأقسام والخدمات العلاجية.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الإدارة الطبية",
-                Icon = "🩺",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "الكادر الطبي",
-                        PageName = "MedicalStaff"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الأقسام الطبية",
-                        PageName = "MedicalDepartments"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الطوارئ",
-                        PageName = "Emergency"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "التنويم والأسرة",
-                        PageName = "Inpatient"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "المختبر",
-                        PageName = "Laboratory"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الأشعة",
-                        PageName = "Radiology"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الصيدلية",
-                        PageName = "Pharmacy"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "العمليات والتخدير",
-                        PageName = "Operations"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الوصفات وطلبات الفحوصات",
-                        PageName = "MedicalOrders"
-                    }
-                }
-            });
-
-            // 6. المرضى والمواعيد: التسجيل والملفات الطبية وإدارة الزيارات.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "المرضى والمواعيد",
-                Icon = "🗓️",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "جميع المرضى",
-                        PageName = "AllPatient"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "إضافة مريض جديد",
-                        PageName = "AddNewPatient"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الملفات الطبية",
-                        PageName = "MedicalRecords"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "تاريخ الزيارات",
-                        PageName = "PatientVisits"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "جميع المواعيد",
-                        PageName = "Appointments"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "جداول العيادات",
-                        PageName = "ClinicSchedules"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الحضور وقوائم الانتظار",
-                        PageName = "WaitingList"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "إعادة الجدولة والإلغاء",
-                        PageName = "AppointmentChanges"
-                    }
-                }
-            });
-
-            // 7. المشتريات والمخزون: الطلبات والموردون والمستودعات والأدوية.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "المشتريات والمخزون",
-                Icon = "📦",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "طلبات الشراء",
-                        PageName = "PurchaseRequests"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "اعتماد الطلبات",
-                        PageName = "PurchaseApprovals"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الموردون",
-                        PageName = "Suppliers"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "أوامر الشراء والاستلام",
-                        PageName = "PurchaseOrders"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الأصناف والأدوية",
-                        PageName = "InventoryItems"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "المستودعات",
-                        PageName = "Warehouses"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الصرف والتحويل بين الفروع",
-                        PageName = "StockTransfers"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الجرد وتنبيهات المخزون",
-                        PageName = "InventoryAlerts"
-                    }
-                }
-            });
-
-            // 8. الإدارة المالية: الفواتير والتحصيل والمصروفات والحسابات.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الإدارة المالية",
-                Icon = "💳",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                        Title = "الفواتير والتحصيل",
-                        PageName = "Invoices"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "المصروفات",
-                        PageName = "Expenses"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الحسابات والميزانيات",
-                        PageName = "Accounts"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "المستحقات والموردون",
-                        PageName = "Payables"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "التأمين والمطالبات",
-                        PageName = "Insurance"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "التقارير المالية",
-                        PageName = "FinancialReports"
-                    }
-                }
-            });
-
-            // 9. الأصول والصيانة: الأجهزة الطبية والأصول وطلبات الصيانة.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الأصول والصيانة",
-                Icon = "🛠️",
-                Children =
-                {
-                    new SidebarItemViewModel
-                    {
-                         Title = "سجل الأصول والأجهزة",
-                         PageName = "Assets"
-                    },
-
-                    new SidebarItemViewModel
-                    {
-                        Title = "طلبات الصيانة",
-                        PageName = "MaintenanceRequests"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "الصيانة الوقائية",
-                        PageName = "PreventiveMaintenance"
-                    },
-                    new SidebarItemViewModel
-                    {
-                        Title = "توزيع الأصول على الفروع",
-                        PageName = "AssetAssignments"
-                    }
-                }
-            });
-
-            // 10. الجودة وسلامة المرضى: مؤشرات الجودة والحوادث ومكافحة العدوى.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الجودة وسلامة المرضى",
-                Icon = "🛡️",
-                Children =
-        {
-            new SidebarItemViewModel
-            {
-                Title = "مؤشرات الجودة",
-                PageName = "QualityIndicators"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "بلاغات الحوادث",
-                PageName = "IncidentReports"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "مكافحة العدوى",
-                PageName = "InfectionControl"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "خطط التحسين",
-                PageName = "ImprovementPlans"
-            }
-        }
-            });
-
-            // 11. التقارير والإحصائيات: متابعة الأداء ومقارنة الفروع.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "التقارير والإحصائيات",
-                Icon = "📈",
-                Children =
-        {
-            new SidebarItemViewModel
-            {
-                Title = "تقارير الفروع",
-                PageName = "BranchReports"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "تقارير المرضى والمواعيد",
-                PageName = "PatientReports"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "تقارير الموارد البشرية",
-                PageName = "HRReports"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "تقارير المشتريات والمخزون",
-                PageName = "InventoryReports"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "مقارنة أداء الفروع",
-                PageName = "BranchPerformance"
-            }
-        }
-            });
-
-            // 12. التواصل والإشعارات: التنبيهات والتعميمات وسجل الإشعارات.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "التواصل والإشعارات",
-                Icon = "📢",
-                Children =
-        {
-            new SidebarItemViewModel
-            {
-                Title = "الإشعارات الإدارية",
-                PageName = "Notifications"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "التعميمات",
-                PageName = "Announcements"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "قوالب الإشعارات",
-                PageName = "NotificationTemplates"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "سجل الإشعارات",
-                PageName = "NotificationHistory"
-            }
-        }
-            });
-
-            // 13. سجل العمليات: تتبع التعديلات والموافقات والتغييرات الإدارية.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "سجل العمليات",
-                Icon = "📜",
-                PageName = "AuditLogView"
-            });
-
-            // 14. الإعدادات والاشتراك: إعدادات المنشأة والوحدات والباقة الحالية.
-            MenuItems.Add(new SidebarItemViewModel
-            {
-                Title = "الإعدادات والاشتراك",
-                Icon = "⚙️",
-                Children =
-        {
-            new SidebarItemViewModel
-            {
-                Title = "إعدادات المنشأة",
-                PageName = "AuditLogView"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "تفضيلات الإشعارات",
-                PageName = "NotificationSettings"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "الوحدات المفعّلة",
-                PageName = "EnabledModules"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "الباقة وتجديد الاشتراك",
-                PageName = "Subscription"
-            },
-            new SidebarItemViewModel
-            {
-                Title = "الإعدادات الافتراضية",
-                PageName = "GeneralSettings"
-            }
-        }
-            });
-        }
-        // دالة مسؤولة عن إنشاء القائمة الخاصة بالطبيب.
-      
-
-
     }
 }

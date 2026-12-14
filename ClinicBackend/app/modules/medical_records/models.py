@@ -5,7 +5,7 @@ from sqlalchemy import (
     BigInteger,
     Integer,
     String,
-    Text,
+    Text,UniqueConstraint,
     DateTime,
     ForeignKey,
     func,
@@ -17,65 +17,76 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 
 
-
 # ==============================================================================
-# 2. جدول الملف الطبي الدائم (tbMedicalFiles)
+# جدول الملف الطبي للمريض داخل المنشأة (tbMedicalFiles)
 # ==============================================================================
 class MedicalFile(Base):
     """
-    جدول الإضبارة والملف الطبي الموحد للمريض (EMR Master Record)
+    جدول الإضبارة والملف الطبي للمريض الخاص بكل منشأة طبية (EMR Master Record per Facility)
     """
     __tablename__ = "tbMedicalFiles"
 
+    __table_args__ = (
+        UniqueConstraint("user_id", "facility_id", name="uq_medical_file_user_facility"),
+        # منع إنشاء أكثر من ملف طبي لنفس المريض داخل نفس المنشأة
+        UniqueConstraint("facility_id", "record_num", name="uq_medical_file_facility_record_num"),
+        # منع تكرار رقم الملف الطبي داخل نفس المنشأة مع استقلالية الترقيم بين المنشآت
+    )
+
     medical_file_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للملف الطبي
-    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, unique=True, index=True)
-    # معرف المريض المالك لهذا الملف الطبي
-    record_num: Mapped[str] = mapped_column(String(50), unique=True, nullable=False, index=True)
-    # رقم الملف الطبي الموحد للمريض في المستشفى (مثل: MRN-2026-001)
+
+    user_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Users.UserId"), nullable=False, index=True)
+    # معرف المريض المالك لهذا الملف الطبي (يربط ملفاته عبر المنشآت بحساب واحد)
+
+    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
+    # معرف المنشأة الطبية صاحبة هذا الملف الطبي (لعزل بيانات المنشآت)
+
+    record_num: Mapped[str] = mapped_column(String(50), nullable=False, index=True)
+    # رقم الملف الطبي للمريض داخل المنشأة (مثل: MRN-2026-001)
+
     status: Mapped[str] = mapped_column(String(50), default="Active")
     # حالة الملف الطبي (Active نشط / Archived مؤرشف)
+
     smoking_status: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     # حالة التدخين (مدخن، غير مدخن، مدخن سابق)
 
-    groub_blood: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)
+    blood_group: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)
     # فصيلة الدم وعامل الريزوس (مثل: O+, A-, B+, AB+)
 
     notes: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     # ملاحظات طبية عامة وتنبيهات هامة تخص المريض
-    emergency_content_phone: Mapped[Optional[int]] = mapped_column(BigInteger, nullable=True)
+
+    emergency_contact_phone: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
     # رقم هاتف جهة الاتصال في حالات الطوارئ (الأب، الأم، أو القريب)
-  
 
     # 1. سجل العمليات الجراحية للمريض
     surgeries_history: Mapped[list["PatientSurgeriesHistory"]] = relationship(
-        "PatientSurgeriesHistory", 
+        "PatientSurgeriesHistory",
         back_populates="medical_file",
         cascade="all, delete-orphan"
     )
 
     # 2. سجل الأمراض المزمنة
     chronic_diseases: Mapped[list["PatientChronicDisease"]] = relationship(
-        "PatientChronicDisease", 
+        "PatientChronicDisease",
         back_populates="medical_file",
         cascade="all, delete-orphan"
     )
-    
+
     # 3. سجل الحساسيات
     allergies: Mapped[list["PatientAllergy"]] = relationship(
-        "PatientAllergy", 
+        "PatientAllergy",
         back_populates="medical_file",
         cascade="all, delete-orphan"
     )
 
     # 4. سجل الزيارات الطبية للمريض
     visits: Mapped[list["Visit"]] = relationship(
-        "Visit", 
+        "Visit",
         back_populates="medical_file",
         cascade="all, delete-orphan"
     )
-
-
 
 
 #///////////////////////////////////////
@@ -422,7 +433,9 @@ class PatientChronicDisease(Base):
 
 
 
-
+# ==============================================================================
+# جدول الزيارات السريرية (tbVisits)
+# ==============================================================================
 class Visit(Base):
     """
     جدول الزيارات واللقاءات السريرية الفعلية للمريض
@@ -432,13 +445,16 @@ class Visit(Base):
     visit_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للزيارة السريرية
 
+    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
+    # معرف المنشأة الطبية التي تمت فيها الزيارة (لعزل بيانات المنشآت)
+
     appointment_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("tbAppointments.appointment_id"), nullable=True, index=True)
     # معرف الموعد المسبق إن كانت الزيارة ناتجة عن حجز مسبق، أو Null إن كانت زيارة طارئة/مباشرة
 
     medical_file_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbMedicalFiles.medical_file_id"), nullable=False, index=True)
-    # معرف الملف الطبي للمريض
+    # معرف الملف الطبي للمريض داخل المنشأة
 
-    Employee_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbEmployees.EmployeeId"), nullable=False, index=True)
+    employee_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbEmployees.EmployeeId"), nullable=False, index=True)
     # معرف الطبيب المعالج الذي باشر الكشف على المريض في هذه الزيارة
 
     visit_checkintime: Mapped[datetime] = mapped_column(DateTime, nullable=False)
@@ -454,21 +470,24 @@ class Visit(Base):
     # حالة الزيارة الحالية: قيد الانتظار (Waiting)، عند الطبيب (In-Consultation)، أو منتهية (Completed)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
-
     # تاريخ ووقت فتح سجل الزيارة
 
-    # داخل كلاس Visit:
+    # العلاقات
     medical_file: Mapped["MedicalFile"] = relationship(
-        "MedicalFile", 
+        "MedicalFile",
         back_populates="visits"
     )
 
-    # ربط الزيارة بتشخيصات الطبيب خلالها
     diagnoses: Mapped[list["PatientDiagnosis"]] = relationship(
-        "PatientDiagnosis", 
+        "PatientDiagnosis",
         back_populates="visit",
         cascade="all, delete-orphan"
     )
+
+
+# ==============================================================================
+# جدول العلامات الحيوية (tbVitalSigns)
+# ==============================================================================
 class VitalSign(Base):
     """
     جدول العلامات الحيوية المقاسة للمريض أثناء الزيارة
@@ -487,11 +506,11 @@ class VitalSign(Base):
     heart_rate: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
     # معدل نبضات القلب في الدقيقة (Pulse Rate مثل: 75 bpm)
 
-    temperature_c: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    # درجة حرارة الجسم بالدرجة المئوية (مثل: 37.2 °C)
+    temperature_c: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    # درجة حرارة الجسم بالدرجة المئوية (مثل: 37.2)
 
-    oxygen_stauration: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
-    # نسبة تشبع الأكسجين في الدم (SpO2 مثل: 98%)
+    oxygen_saturation: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    # نسبة تشبع الأكسجين في الدم (SpO2 مثل: 98)
 
     weight: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
     # وزن المريض بالكيلوغرام (مثل: 70.5 kg)

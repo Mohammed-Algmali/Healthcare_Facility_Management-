@@ -26,11 +26,11 @@ namespace MyClinicProject_VersionOne.Services
         }
 
 
-        public async Task<(bool Success, FacilityResponseModel? Data, string ErrorMessage)> UpdateFacilityAsync(int facilityId, CreateFacilityModel model)
+        public async Task<(bool Success, FacilityResponseModel? Data, string ErrorMessage)> UpdateFacilityAsync(int facilityId, UpdateFacilityModel model)
 
 
         {
-            return await SendPutRequestAsync<FacilityResponseModel, CreateFacilityModel>($"/facilities/{facilityId}", model);
+            return await SendPutRequestAsync<FacilityResponseModel, UpdateFacilityModel>($"/facilities/{facilityId}", model);
 
 
 

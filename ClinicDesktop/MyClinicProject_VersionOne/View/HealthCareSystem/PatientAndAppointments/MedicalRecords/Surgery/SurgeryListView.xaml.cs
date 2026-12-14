@@ -24,5 +24,13 @@ namespace MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointment
         {
             InitializeComponent();
         }
+
+        private void btsu_Click(object sender, RoutedEventArgs e)
+        {
+            CreateTestView view = new CreateTestView();
+            view.ShowDialog();
+
+
+        }
     }
 }

@@ -17,20 +17,20 @@ from app.core.database import Base
 # ==============================================================================
 class Medicine(Base):
     """
-    دليل الأدوية والمستحضرات الصيدلانية المعتمدة في النظام
+    دليل الأدوية والمستحضرات الصيدلانية المعتمدة في النظام (كتالوج موحد)
     """
     __tablename__ = "tbMedicines"
 
-    Medicen_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
+    Medicine_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للدواء في الدليل الدوائي
 
     Name: Mapped[str] = mapped_column(String(100), nullable=False, index=True)
     # الاسم العلمي أو التجاري للدواء (مثل: Amoxicillin أو Panadol)
 
-    Strangth: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    Strength: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     # تركيز وقوة المادة الفعالة في الدواء (مثل: 500mg أو 250mg/5ml)
 
-    Dosage_from: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    Dosage_form: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
     # الشكل الصيدلاني للدواء (مثل: أقراص Tablets، شراب Syrup، حقن Injection، مرهم Ointment)
 
     # العلاقات
@@ -49,7 +49,10 @@ class Prescription(Base):
     Prescription_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للروشتة الطبية
 
-    Visit_is: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbVisits.visit_id"), nullable=False, index=True)
+    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
+    # معرف المنشأة الطبية التي صدرت منها الروشتة (لعزل بيانات المنشآت)
+
+    Visit_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbVisits.visit_id"), nullable=False, index=True)
     # معرف الزيارة السريرية التي قام فيها الطبيب بكتابة هذه الوصفة للمريض
 
     PrescriptionNote: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
@@ -74,13 +77,13 @@ class PrescriptionItem(Base):
     Prescription_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbPrescriptions.Prescription_id"), nullable=False, index=True)
     # معرف الروشتة التابع لها هذا الدواء
 
-    Medicen_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbMedicines.Medicen_id"), nullable=False, index=True)
+    Medicine_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbMedicines.Medicine_id"), nullable=False, index=True)
     # معرف الدواء المختار من دليل الأدوية
 
     Dosage: Mapped[str] = mapped_column(String(50), nullable=False)
     # كمية ومقدار الجرعة في المرة الواحدة (مثل: قرص واحد، ملعقة 5 مل، أمبولة واحدة)
 
-    Frequncy: Mapped[str] = mapped_column(String(50), nullable=False)
+    Frequency: Mapped[str] = mapped_column(String(50), nullable=False)
     # تكرار أخذ الدواء يومياً (مثل: مرتين يومياً كل 12 ساعة، 3 مرات بعد الأكل، أو عند اللزوم)
 
     Duration: Mapped[str] = mapped_column(String(50), nullable=False)

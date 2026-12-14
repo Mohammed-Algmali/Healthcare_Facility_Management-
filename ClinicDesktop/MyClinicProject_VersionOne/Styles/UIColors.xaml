@@ -12,21 +12,44 @@
     <SolidColorBrush x:Key="ButtonAddNormal">#0048FF</SolidColorBrush>
     <SolidColorBrush x:Key="ButtonAddActive">#005CB8</SolidColorBrush>
     <SolidColorBrush x:Key="ButtonADDHoverB">#0070DA</SolidColorBrush>
-    
-   
-    
-    
-  
 
 
-  
     
+    <!--هذا تنسيق التاريخ-->
+
+    <Style x:Key="ModernDatePicker" TargetType="DatePicker">
+        <Setter Property="Height" Value="38"/>
+        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="Foreground" Value="#34495E"/>
+        <Setter Property="Background" Value="White"/>
+        <Setter Property="BorderBrush" Value="#DCE4EC"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Padding" Value="8,4"/>
+        <Setter Property="HorizontalContentAlignment" Value="Right"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="CalendarStyle">
+            <Setter.Value>
+                <Style TargetType="Calendar">
+                    <Setter Property="FirstDayOfWeek" Value="Saturday"/>
+                    <Setter Property="Foreground" Value="#183653"/>
+                    <Setter Property="Background" Value="White"/>
+                </Style>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+
+
+
+
+
+
     <!--تنسيق الصور الموجوده في اعلى النوافذ جوار العنوان-->
     <Style x:Key="ImageHeaderStyle" TargetType="Image">
         <Setter Property="Margin" Value="0,0,15,0"/>
     </Style>
 
-
+    
 
 
 
@@ -321,6 +344,9 @@
             </Setter.Value>
         </Setter>
     </Style>
+
+
+
 
 
 

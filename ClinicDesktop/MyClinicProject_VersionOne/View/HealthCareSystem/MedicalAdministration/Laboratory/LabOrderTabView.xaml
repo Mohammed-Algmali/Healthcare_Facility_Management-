@@ -4,77 +4,204 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.MedicalAdministration.Laboratory"
+             xmlns:vm="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.MedicalAdministration.Laboratory"
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="800"
           FlowDirection="RightToLeft">
+    <!-- ربط الواجهة بالـ ViewModel الخاص بقائمة طلبات المختبر -->
+    <!-- ربط الواجهة بـ LabOrdersTabViewModel -->
+    <UserControl.DataContext>
+        <vm:LabOrdersTabViewModel />
+    </UserControl.DataContext>
 
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
 
-
-        <Grid Margin="0" >
-            <Grid.RowDefinitions>
-
-                <RowDefinition Height="*"/>
-                <!--شريط عنوان طلبات الفحوصات المختبرية     -->
-
-            </Grid.RowDefinitions>
-
-            <Border Grid.Row="0"  Style="{StaticResource MainBorderStyle}">
-
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <!--القسم الاول -->
-                        <RowDefinition Height="Auto"/>
-                        <!-- القسم الثاني للبيانات الجدولية -->
-                        <RowDefinition Height="*"/>
-
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Column="0" Text="طلبات الفحوصات المخبرية   " Style="{StaticResource CardHeaderStyle}"/>
-                        <RadioButton  Grid.Column="1" Content="  طباعة " Style="{StaticResource ButtonPrint}" />
-
-
-
-                    </Grid>
-
-
-                    <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}" >
-
-                        <DataGrid >
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="رقم الفحص" Width="50"/>
-                                <DataGridTextColumn Header="اسم المريض" Width="2*"/>
-                                <DataGridTextColumn Header="اسم الدكتور" Width="1.5*"/>
-                                <DataGridTextColumn Header="الفحوص" Width="1.5*"/>
-                                <DataGridTextColumn Header="وقت الطلب  " Width="80"/>
-                                <DataGridTextColumn Header="الحالة" Width="70"/>
-                                <DataGridTextColumn Header="الوصف " Width="80"/>
-                                <DataGridTextColumn Header="الإجراءات" Width="80"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-
-                    </Border>
-
-
-                </Grid>
-
-            </Border>
-
-
-
-
-
-
+        <!-- الترويسة العلوية وزر التحديث -->
+        <Grid Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel Orientation="Vertical" HorizontalAlignment="Left">
+                <TextBlock Text="قائمة طلبات المختبر" FontSize="22" FontWeight="Bold" Foreground="#0F172A"/>
+                <TextBlock Text="متابعة الطلبات الواردة من العيادات، سحب العينات، وإدخال النتائج" FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+            </StackPanel>
+            <Button Content="تحديث القائمة"
+                    Command="{Binding RefreshCommand}"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Padding="16,8"
+                    Background="#0F766E"
+                    Foreground="White"
+                    FontWeight="SemiBold"
+                    BorderThickness="0"
+                    Cursor="Hand"/>
         </Grid>
 
+        <!-- بطاقات الإحصائيات العلوية -->
+        <UniformGrid Grid.Row="1" Columns="4" Margin="0,0,0,16">
+            <Border Background="White" CornerRadius="10" Padding="16" Margin="0,0,10,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="إجمالي الطلبات" FontSize="13" Foreground="#64748B"/>
+                    <TextBlock Text="{Binding TotalCount}" FontSize="24" FontWeight="Bold" Foreground="#0F172A" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
 
-    </Border>
+            <Border Background="White" CornerRadius="10" Padding="16" Margin="5,0,5,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="قيد الانتظار" FontSize="13" Foreground="#64748B"/>
+                    <TextBlock Text="{Binding PendingCount}" FontSize="24" FontWeight="Bold" Foreground="#D97706" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="White" CornerRadius="10" Padding="16" Margin="5,0,5,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="تم سحب العينة" FontSize="13" Foreground="#64748B"/>
+                    <TextBlock Text="{Binding CollectedCount}" FontSize="24" FontWeight="Bold" Foreground="#2563EB" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <Border Background="White" CornerRadius="10" Padding="16" Margin="10,0,0,0" BorderBrush="#E2E8F0" BorderThickness="1">
+                <StackPanel>
+                    <TextBlock Text="مكتمل" FontSize="13" Foreground="#64748B"/>
+                    <TextBlock Text="{Binding CompletedCount}" FontSize="24" FontWeight="Bold" Foreground="#059669" Margin="0,6,0,0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <!-- بطاقة البحث وجدول الطلبات -->
+        <Border Grid.Row="2" Background="White" CornerRadius="12" Padding="16" BorderBrush="#E2E8F0" BorderThickness="1">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- شريط البحث وأزرار التصفية -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="300"
+                             Height="36"
+                             Padding="10,6"
+                             HorizontalAlignment="Left"
+                             VerticalContentAlignment="Center"
+                             BorderBrush="#CBD5E1"
+                             BorderThickness="1"
+                             ToolTip="ابحث باسم المريض أو رقم الملف أو رقم الطلب"/>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button Content="الكل" Command="{Binding FilterStatusCommand}" CommandParameter="All" Padding="14,7" Margin="0,0,6,0" Background="#F1F5F9" BorderThickness="0" Cursor="Hand"/>
+                        <Button Content="قيد الانتظار" Command="{Binding FilterStatusCommand}" CommandParameter="Pending" Padding="14,7" Margin="0,0,6,0" Background="#FEF3C7" Foreground="#92400E" BorderThickness="0" Cursor="Hand"/>
+                        <Button Content="تم سحب العينة" Command="{Binding FilterStatusCommand}" CommandParameter="Sample Collected" Padding="14,7" Margin="0,0,6,0" Background="#DBEAFE" Foreground="#1E40AF" BorderThickness="0" Cursor="Hand"/>
+                        <Button Content="مكتمل" Command="{Binding FilterStatusCommand}" CommandParameter="Completed" Padding="14,7" Background="#D1FAE5" Foreground="#065F46" BorderThickness="0" Cursor="Hand"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- جدول طلبات المختبر -->
+                <DataGrid Grid.Row="1"
+                          ItemsSource="{Binding FilteredOrders}"
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal"
+                          HorizontalGridLinesBrush="#F1F5F9"
+                          RowHeight="46"
+                          Background="White"
+                          BorderThickness="0">
+                    <DataGrid.ColumnHeaderStyle>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="#F8FAFC"/>
+                            <Setter Property="Foreground" Value="#334155"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="Padding" Value="12,10"/>
+                            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+                            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                        </Style>
+                    </DataGrid.ColumnHeaderStyle>
+
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الطلب" Binding="{Binding LabOrderId}" Width="90"/>
+                        <DataGridTextColumn Header="المريض" Binding="{Binding PatientName}" Width="160"/>
+                        <DataGridTextColumn Header="رقم الملف" Binding="{Binding RecordNum}" Width="130"/>
+                        <DataGridTextColumn Header="الطبيب المعالج" Binding="{Binding DoctorName}" Width="140"/>
+                        <DataGridTextColumn Header="التحاليل المطلوبة" Binding="{Binding TestsSummary}" Width="*"/>
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding OrderStatus}" Width="130"/>
+
+                        <!-- عمود أزرار الإجراءات -->
+                        <DataGridTemplateColumn Header="الإجراءات" Width="210">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="سحب العينة"
+                                                Command="{Binding DataContext.MarkSampleCollectedCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="10,5"
+                                                Margin="0,0,6,0"
+                                                Background="#0F766E"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Cursor="Hand">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CanCollectSample}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+
+                                        <Button Content="إدخال النتائج"
+                                                Command="{Binding DataContext.OpenEnterResultsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="10,5"
+                                                Margin="0,0,6,0"
+                                                Background="#2563EB"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Cursor="Hand">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CanEnterResults}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+
+                                        <Button Content="عرض التقرير"
+                                                Command="{Binding DataContext.OpenViewResultsCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Padding="10,5"
+                                                Background="#059669"
+                                                Foreground="White"
+                                                BorderThickness="0"
+                                                Cursor="Hand">
+                                            <Button.Style>
+                                                <Style TargetType="Button">
+                                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding CanViewResults}" Value="True">
+                                                            <Setter Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Button.Style>
+                                        </Button>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
 </UserControl>
-
