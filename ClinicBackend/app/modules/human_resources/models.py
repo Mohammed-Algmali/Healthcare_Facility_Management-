@@ -101,11 +101,6 @@ class Employee(Base):
     user: Mapped["User"] = relationship("User", back_populates="employee")
 
 
-    
-
-    # العلاقات
-    
-    schedules: Mapped[List["EmployeeShift"]] = relationship("EmployeeShift", back_populates="employee", cascade="all, delete-orphan")
     attendances: Mapped[List["Attendance"]] = relationship(
         "Attendance",
         back_populates="employee",
@@ -113,7 +108,6 @@ class Employee(Base):
     )
 
   
-   
 class EmployeeShift(Base):
     """
     جدول إسناد المناوبات الأسبوعية للموظفين (tbEmployeeShifts)
@@ -123,8 +117,13 @@ class EmployeeShift(Base):
     EmployeeShiftId: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي لسجل الإسناد
 
-    EmployeeId: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbEmployees.EmployeeId", ondelete="CASCADE"), nullable=False, index=True)
-    # معرف الموظف أو الطبيب المكلف بالمناوبة
+    UserFacilityId: Mapped[int] = mapped_column(
+        BigInteger,
+        ForeignKey("tbUserFacilities.user_facility_id", 
+        ondelete="RESTRICT")
+        ,nullable=False,
+        index=True,)
+    # معرف عضوية الموظف داخل المنشأة، وهو المرجع المحدد للموظف والمنشأة معاً
 
     ShiftId: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbShifts.ShiftId", ondelete="RESTRICT"), nullable=False, index=True)
     # معرف المناوبة المرجعية (صباحي، مسائي، ليلي)
@@ -147,12 +146,22 @@ class EmployeeShift(Base):
     CreatedAt: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     # تاريخ ووقت إنشاء سجل الإسناد تلقائياً
 
-    # علاقة للقراءة السريعة لجلب اسم المناوبة ووقتها تلقائياً
-    employee: Mapped["Employee"] = relationship("Employee", back_populates="schedules")
+    # العلاقة مع عضوية الموظف في المنشأة
+    # نستخدم UserFacilityId لتحديد المنشأة التي يتبع لها هذا الإسناد
+    user_facility: Mapped["UserFacility"] = relationship("UserFacility")
 
     # استخدام lazy="joined" يجبر SQLAlchemy على جلب بيانات المناوبة (الاسم، وقت البداية، وقت النهاية)
     # في نفس استعلام SQL واحد تلقائياً بدلاً من إرسال استعلام منفصل لكل صف (منع مشكلة N+1)
     shift: Mapped["Shift"] = relationship("Shift", back_populates="employee_shifts",lazy="joined")
+
+
+
+
+
+
+
+
+
 
 class Attendance(Base):
     """

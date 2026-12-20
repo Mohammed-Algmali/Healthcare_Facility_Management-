@@ -1,259 +1,310 @@
 ﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts.ShiftListView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts"
-             mc:Ignorable="d" 
-              d:DesignHeight="700" d:DesignWidth="1200"
-            FlowDirection="RightToLeft">
+             mc:Ignorable="d"
+             d:DesignHeight="700"
+             d:DesignWidth="1200"
+             FlowDirection="RightToLeft">
+    <UserControl.Resources>
 
+        <!-- تحويل القيم المنطقية إلى Visible أو Collapsed -->
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
 
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+    </UserControl.Resources>
 
+    <Border Background="#FFB4D7FA"
+            CornerRadius="2">
 
-        <Grid Margin="5" >
+        <Grid Margin="5">
+
             <Grid.RowDefinitions>
-
                 <!-- العنوان والنص التوضيحي -->
                 <RowDefinition Height="Auto"/>
 
-                <!-- بطاقات الإحصائيات -->
+                <!-- بطاقات إحصائيات الورديات -->
                 <RowDefinition Height="Auto"/>
-                <!-- شريط البحث والفلترة -->
+
+                <!-- البحث وأوامر الشاشة -->
                 <RowDefinition Height="Auto"/>
+
                 <!-- جدول البيانات -->
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
+            <!-- ===================================================== -->
             <!-- 1. العنوان والنص التوضيحي -->
-            <!-- العنوان والوصف -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
+            <!-- ===================================================== -->
+
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
 
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة  -->
-
+                    <!-- صورة العنوان -->
                     <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                  Style="{StaticResource ImageHeaderStyle}"/>
-
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
                     <!-- العنوان والوصف -->
+                    <StackPanel Grid.Column="1">
 
-                    <StackPanel Grid.Column="1"
-                               
-                               >
+                        <TextBlock Text="إدارة الورديات"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
 
-
-                        <TextBlock Text="اداره الوارديات"
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock   Text="متابعه واداره الوارديات الموجوده في النظام" 
-                                      Style="{StaticResource SecondaryTextTitlePage}"/>
-
+                        <TextBlock Text="متابعة وإدارة الورديات الموجودة في المنشأة الحالية"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
 
                     </StackPanel>
 
                 </Grid>
+
             </Border>
 
-            <!-- بطاقات الإحصائيات -->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+            <!-- ===================================================== -->
+            <!-- 2. بطاقات إحصائيات الورديات -->
+            <!-- ===================================================== -->
 
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
 
-                <Grid Grid.Row="1">
+                <Grid>
+
                     <Grid.ColumnDefinitions>
-                        <!--البطاقه الاولى-->
+                        <!-- إجمالي الورديات -->
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثانيه-->
+
+                        <!-- الورديات النشطة -->
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثالث-->
+
+                        <!-- الورديات الصباحية -->
                         <ColumnDefinition Width="*"/>
-                        <!--البطاقه الرابعه-->
+
+                        <!-- الورديات المسائية -->
+                        <ColumnDefinition Width="*"/>
+
+                        <!-- الورديات الليلية -->
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
-                    <!--البطاقه الاولى وهي تجريبي-->
-                    <Border  Grid.Column="0"      >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="اجمالي الموظفين" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=48}"
-                            Tag="👥"/>
+                    <!-- البطاقة الأولى: إجمالي الورديات -->
+                    <Border Grid.Column="0">
+
+                        <HeaderedContentControl
+                            Style="{StaticResource StatisticCardStyle}"
+                            Header="إجمالي الورديات"
+                            Content="{Binding TotalShiftsCount, FallbackValue=0}"
+                            Tag="🕒"/>
+
                     </Border>
 
+                    <!-- البطاقة الثانية: الورديات النشطة -->
+                    <Border Grid.Column="1">
 
-                    <!--البطاقه الثانيه-->
-                    <Border  Grid.Column="1"     >
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="الحضور اليوم" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=37}"
-                            Tag="👥"/>
+                        <HeaderedContentControl
+                            Style="{StaticResource StatisticCardStyle}"
+                            Header="الورديات النشطة"
+                            Content="{Binding ActiveShiftsCount, FallbackValue=0}"
+                            Tag="✓"/>
+
                     </Border>
 
-                    <!--البطاقه الثالثه-->
-                    <Border  Grid.Column="2">
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="المتاخرين" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=2}"
-                            Tag="👥"/>
+                    <!-- البطاقة الثالثة: الورديات الصباحية -->
+                    <Border Grid.Column="2">
+
+                        <HeaderedContentControl
+                            Style="{StaticResource StatisticCardStyle}"
+                            Header="الورديات الصباحية"
+                            Content="{Binding MorningShiftsCount, FallbackValue=0}"
+                            Tag="☀"/>
+
                     </Border>
 
-                    <!--البطاقه الرابعه-->
-                    <Border  Grid.Column="3">
-                        <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
-                            Header="حالات الغياب" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=9}"
-                            Tag="👥"/>
+                    <!-- البطاقة الرابعة: الورديات المسائية -->
+                    <Border Grid.Column="3">
+
+                        <HeaderedContentControl
+                            Style="{StaticResource StatisticCardStyle}"
+                            Header="الورديات المسائية"
+                            Content="{Binding EveningShiftsCount, FallbackValue=0}"
+                            Tag="🌆"/>
+
                     </Border>
 
+                    <!-- البطاقة الخامسة: الورديات الليلية -->
+                    <Border Grid.Column="4">
 
+                        <HeaderedContentControl
+                            Style="{StaticResource StatisticCardStyle}"
+                            Header="الورديات الليلية"
+                            Content="{Binding NightShiftsCount, FallbackValue=0}"
+                            Tag="🌙"/>
 
+                    </Border>
 
                 </Grid>
 
             </Border>
 
-            <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
+            <!-- ===================================================== -->
+            <!-- 3. البحث وأوامر الشاشة -->
+            <!-- ===================================================== -->
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
 
+                <Grid>
 
-                        <TextBox Grid.Column="0"  Margin="0,20,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                 />
+                    <Grid.ColumnDefinitions>
+                        <!-- مربع البحث -->
+                        <ColumnDefinition Width="2*"/>
 
+                        <!-- مؤشر التحميل -->
+                        <ColumnDefinition Width="Auto"/>
 
+                        <!-- زر التحديث -->
+                        <ColumnDefinition Width="Auto"/>
 
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="الاقسام" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
+                        <!-- زر الإنشاء -->
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="الحالات" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
+                    <!-- البحث باسم الوردية أو نوعها -->
+                    <TextBox Grid.Column="0"
+                             Margin="0,20,5,0"
+                             Style="{DynamicResource searchTextBoxStyle}"
+                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                             Tag="ابحث باسم الوردية أو نوعها"/>
 
-                        <StackPanel Grid.Column="3" Margin="0,0,5,0">
-                            <TextBlock Text="حالات اخرى" Style="{StaticResource FiledLabelStyle}"/>
-                            <ComboBox Grid.Column="0"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                                <ComboBoxItem Content="كل " />
-                            </ComboBox>
-                        </StackPanel>
+                    <!-- مؤشر تحميل البيانات -->
+                    <TextBlock Grid.Column="1"
+                               Text="جاري تحميل الورديات..."
+                               VerticalAlignment="Center"
+                               Margin="10,0"
+                               Foreground="#1E40AF"
+                               FontWeight="SemiBold"
+                               Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"/>
 
+                    <!-- زر تحديث القائمة -->
+                    <Button Grid.Column="2"
+                            Content="تحديث"
+                            Command="{Binding RefreshCommand}"
+                            Padding="15,7"
+                            Margin="5"
+                            VerticalAlignment="Center"/>
 
+                    <!-- زر إنشاء وردية جديدة -->
+                    <RadioButton Grid.Column="3"
+                                 x:Name="btnCreateShift"
+                                 Command="{Binding OpenCreateShiftCommand}"
+                                 Visibility="{Binding CanCreateShift, Converter={StaticResource BoolToVis}}"
+                                 Style="{StaticResource ButtonADD}"
+                                 Content="إضافة وردية جديدة"/>
 
+                </Grid>
 
-                        <RadioButton  Grid.Column="4" x:Name="btnCreateShift"
-                                      Click="btnCreateShift_Click"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه ورديه جديده"
-                         />
-
-
-
-
-                    </Grid>
-                </StackPanel>
             </Border>
 
+            <!-- ===================================================== -->
+            <!-- 4. جدول الورديات -->
+            <!-- ===================================================== -->
 
-            <!--جدول البيانات الرئيسي-->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}">
 
                 <DataGrid ItemsSource="{Binding Shifts}"
-          AutoGenerateColumns="False"
-          IsReadOnly="True">
+                          AutoGenerateColumns="False"
+                          IsReadOnly="True"
+                          CanUserAddRows="False"
+                          CanUserDeleteRows="False"
+                          HeadersVisibility="Column">
+
                     <DataGrid.Columns>
+
+                        <!-- رقم الوردية -->
                         <DataGridTextColumn Header="#"
-                            Binding="{Binding ShiftId}"
-                            Width="50" />
+                                            Binding="{Binding ShiftId}"
+                                            Width="60"/>
 
+                        <!-- اسم الوردية -->
                         <DataGridTextColumn Header="اسم الوردية"
-                            Binding="{Binding ShiftName}"
-                            Width="*" />
+                                            Binding="{Binding ShiftName}"
+                                            Width="*"/>
 
+                        <!-- وقت البداية -->
                         <DataGridTextColumn Header="وقت البداية"
-                            Binding="{Binding StartTime}"
-                            Width="*" />
+                                            Binding="{Binding StartTime}"
+                                            Width="*"/>
 
+                        <!-- وقت النهاية -->
                         <DataGridTextColumn Header="وقت النهاية"
-                            Binding="{Binding EndTime}"
-                            Width="*" />
+                                            Binding="{Binding EndTime}"
+                                            Width="*"/>
 
+                        <!-- دقائق السماح بالتأخير -->
                         <DataGridTextColumn Header="مدة التأخير المسموح بها"
-                            Binding="{Binding GracePeriodMinutes}"
-                            Width="*" />
+                                            Binding="{Binding GracePeriodMinutes}"
+                                            Width="*"/>
 
+                        <!-- ساعات العمل -->
                         <DataGridTextColumn Header="ساعات العمل"
-                            Binding="{Binding TotalHours}"
-                            Width="120" />
+                                            Binding="{Binding TotalHours}"
+                                            Width="120"/>
 
+                        <!-- حالة الوردية -->
                         <DataGridTextColumn Header="حالة الوردية"
-                            Binding="{Binding ShiftStatus}"
-                            Width="150" />
+                                            Binding="{Binding ShiftStatus}"
+                                            Width="130"/>
 
+                        <!-- نوع الوردية -->
                         <DataGridTextColumn Header="نوع الوردية"
-                            Binding="{Binding ShiftType}"
-                            Width="110" />
+                                            Binding="{Binding ShiftType}"
+                                            Width="110"/>
 
-                        <!-- عمود الإجراءات (استخدمنا DataGridTemplateColumn بدلاً من DataGridTextColumn) -->
-                        <DataGridTemplateColumn Header="الإجراءات" Width="*">
+                        <!-- عمود الإجراءات -->
+                        <DataGridTemplateColumn Header="الإجراءات"
+                                                Width="110">
+
                             <DataGridTemplateColumn.CellTemplate>
+
                                 <DataTemplate>
-                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                        <Button Content="👁️ عرض"
-                                            Style="{StaticResource ViewBButtonStyle}"
-                                Command="{Binding DataContext.ViewShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                 CommandParameter="{Binding}"/>
 
-                                        <Button Content="✏️تعديل"
-                                            Style="{DynamicResource EditButtonStyle}"
-                                Command="{Binding DataContext.EditShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                CommandParameter="{Binding}" />
+                                    <StackPanel Orientation="Horizontal"
+                                                HorizontalAlignment="Center">
+
+                                        <!-- زر تعديل الوردية -->
+                                        <Button Content="✏️ تعديل"
+                                                Style="{DynamicResource EditButtonStyle}"
+                                                Command="{Binding DataContext.EditShiftCommand,
+                                                    RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                CommandParameter="{Binding}"
+                                                Visibility="{Binding DataContext.CanEditShift,
+                                                    RelativeSource={RelativeSource AncestorType=DataGrid},
+                                                    Converter={StaticResource BoolToVis}}"/>
+
                                     </StackPanel>
+
                                 </DataTemplate>
+
                             </DataGridTemplateColumn.CellTemplate>
+
                         </DataGridTemplateColumn>
+
                     </DataGrid.Columns>
+
                 </DataGrid>
+
             </Border>
-
-
-
-
-
 
         </Grid>
 
-
     </Border>
+
 </UserControl>
-
-

@@ -1,4 +1,4 @@
-from typing import Optional, Dict, Any                               # استيراد أنواع البيانات المساعدة
+from typing import Optional, Dict, Any, List                              # استيراد أنواع البيانات المساعدة
 from sqlalchemy import select, and_, func                                  # استيراد select و and_ لبناء الاستعلامات
 from sqlalchemy.orm import Session                                   # استيراد جلسة قاعدة البيانات
 from app.core.BaseRepository import BaseRepository                   # استيراد المستودع الأساسي الموحد
@@ -23,6 +23,52 @@ class RoleRepository(BaseRepository[Role]):                          # مستو�
         )
 
         return self.db.scalar(statement)
+    
+
+    def get_active_by_facility(
+        self,
+        facility_id: int,
+    ) -> List[Role]:
+        """
+        جلب جميع الأدوار النشطة التابعة لمنشأة محددة فقط.
+
+        تُستخدم لتعبئة قائمة الأدوار عند تسجيل موظف جديد،
+        مع ضمان عدم عرض أدوار المنشآت الأخرى أو أدوار المنصة.
+        """
+
+        statement = (
+            select(Role)
+            .where(
+                Role.FacilityId == facility_id,
+                Role.RoleStatus == "Active",
+            )
+            .order_by(Role.RoleName.asc())
+        )
+
+        return list(self.db.scalars(statement).all())
+    
+
+
+
+    def get_all_by_facility(
+        self,
+        facility_id: int,
+    ) -> List[Role]:
+        """
+        جلب جميع الأدوار التابعة لمنشأة محددة،
+        سواء كانت نشطة أو متوقفة.
+        تُستخدم في واجهة إدارة الأدوار.
+        """
+
+        statement = (
+            select(Role)
+            .where(
+                Role.FacilityId == facility_id,
+            )
+            .order_by(Role.RoleName.asc())
+        )
+
+        return list(self.db.scalars(statement).all())
 
 
 

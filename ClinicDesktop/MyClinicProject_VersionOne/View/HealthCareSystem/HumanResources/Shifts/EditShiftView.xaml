@@ -5,214 +5,293 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts"
         mc:Ignorable="d"
-        Title="EditShiftView" Width="580" Height="550"
+        Title="EditShiftView"
+        Width="580"
+        Height="550"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         Background="Transparent"
-           FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+        FlowDirection="RightToLeft">
+
+    <Border Background="#FFB4D7FA"
+            CornerRadius="2">
+
         <Grid>
+
             <Grid.RowDefinitions>
+                <!-- عنوان النافذة -->
                 <RowDefinition Height="Auto"/>
+
+                <!-- البيانات التعريفية وحالة الوردية -->
                 <RowDefinition Height="Auto"/>
+
+                <!-- البيانات الأساسية -->
                 <RowDefinition Height="*"/>
+
+                <!-- أوقات الوردية -->
                 <RowDefinition Height="*"/>
+
+                <!-- أزرار التحكم -->
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
+            <!-- ===================================================== -->
+            <!-- 1. عنوان النافذة -->
+            <!-- ===================================================== -->
+
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
 
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة المستخدم -->
-
+                    <!-- صورة العنوان -->
                     <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                 Style="{StaticResource ImageHeaderStyle}"/>
-
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
                     <!-- العنوان والوصف -->
+                    <StackPanel Grid.Column="1">
 
-                    <StackPanel Grid.Column="1"
-                              
-                               >
+                        <TextBlock Text="تعديل بيانات الوردية"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
 
-                        <TextBlock Text="تعديل  بيانات وارديه "
-                                            Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock Text="قم بتعديل بيانات الوارديه الموجوده  في النظام"
-                                                Style="{StaticResource SecondaryTextTitlePage}"/>
+                        <TextBlock Text="تعديل بيانات الوردية المسجلة في النظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
 
                     </StackPanel>
 
                 </Grid>
+
             </Border>
 
-            <Border Grid.Row="1" Style="{StaticResource ReadOnlyInfoBorderStyle}">
+            <!-- ===================================================== -->
+            <!-- 2. البيانات التعريفية وحالة الوردية -->
+            <!-- ===================================================== -->
+
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
+
                 <StackPanel>
-                    <TextBlock Text="📝 بيانات تعريفيه - غير قابله للتعديل" Style="{StaticResource FiledLabelStyle}"/>
+
+                    <TextBlock Text="البيانات التعريفية وحالة الوردية"
+                               Style="{StaticResource FiledLabelStyle}"/>
+
                     <Grid>
+
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            <TextBlock Text="رقم الواريه*" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox 
-                                    x:Name="txtShiftId"
-                                 Text="{Binding ShiftId, Mode=OneWay}"
-                                 IsReadOnly="True"
-                                     Style="{DynamicResource searchTextBoxStyle}"/>
-                        </StackPanel>
+                        <!-- رقم الوردية: للقراءة فقط -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
 
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="تاريخ الإنشاء*" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox x:Name="txtPlanCreateAt"
-                                     Text="{Binding EmployeeCreatedAt, StringFormat=yyyy/MM/dd}"
+                            <TextBlock Text="رقم الوردية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="txtShiftId"
+                                     Text="{Binding ShiftId, Mode=OneWay}"
                                      IsReadOnly="True"
-                                     Style="{StaticResource TextBoxStyle}"/>
+                                     Style="{DynamicResource searchTextBoxStyle}"/>
+
                         </StackPanel>
 
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="حاله الواريه*" Style="{StaticResource FiledLabelStyle}"/>
+                        <!-- حالة الوردية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="حالة الوردية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
                             <ComboBox ItemsSource="{Binding StatusesList}"
-                                  SelectedItem="{Binding ShiftStatus, UpdateSourceTrigger=PropertyChanged}"
-                                    
-                                      Style="{StaticResource ModernComboBoxStyle}"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-            </Border>
-
-            <!--"❶ البيانات الأساسية"-->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
-                    <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
-
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-
-
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            <TextBlock Text="اسم الوارديه" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtShiftName"
-                                        Text="{Binding ShiftName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}"/>
-                        </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-
-                            <TextBlock Text="نوع الوارديه*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
-
-                            <ComboBox ItemsSource="{Binding ShiftTypesList}"
-                                  SelectedItem="{Binding ShiftType, UpdateSourceTrigger=PropertyChanged}"
-                                  Style="{StaticResource ModernComboBoxStyle}"
-                                      
+                                      SelectedItem="{Binding ShiftStatus, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding CanEditShiftStatus}"
+                                      Style="{StaticResource ModernComboBoxStyle}"
                                       Height="38"
                                       VerticalContentAlignment="Center"/>
 
                         </StackPanel>
 
+                    </Grid>
 
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="*ساعات العمل"  Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtTotalHours"
+                </StackPanel>
+
+            </Border>
+
+            <!-- ===================================================== -->
+            <!-- 3. البيانات الأساسية -->
+            <!-- ===================================================== -->
+
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <StackPanel>
+
+                    <TextBlock Text="❶ البيانات الأساسية"
+                               Style="{StaticResource CardHeaderStyle}"/>
+
+                    <Grid>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- اسم الوردية -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="اسم الوردية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtShiftName"
+                                     Text="{Binding ShiftName, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding CanEditShiftName}"
+                                     Style="{StaticResource TextBoxStyle}"/>
+
+                        </StackPanel>
+
+                        <!-- نوع الوردية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="نوع الوردية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox ItemsSource="{Binding ShiftTypesList}"
+                                      SelectedItem="{Binding ShiftType, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding CanEditShiftType}"
+                                      Style="{StaticResource ModernComboBoxStyle}"
+                                      Height="38"
+                                      VerticalContentAlignment="Center"/>
+
+                        </StackPanel>
+
+                        <!-- إجمالي ساعات العمل: محسوبة تلقائياً -->
+                        <StackPanel Grid.Column="2"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="ساعات العمل"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtTotalHours"
                                      Style="{StaticResource TextBoxStyle}"
                                      IsReadOnly="True"
                                      Background="#F1F5F9"
                                      Foreground="#0284C7"
                                      FontWeight="Bold"
                                      Text="{Binding TotalHours, Mode=OneWay, StringFormat='{}{0} ساعات'}"/>
+
                         </StackPanel>
 
-
-
                     </Grid>
+
                 </StackPanel>
+
             </Border>
 
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+            <!-- ===================================================== -->
+            <!-- 4. أوقات الوردية وفترة السماح -->
+            <!-- ===================================================== -->
+
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}">
+
                 <StackPanel>
-                    <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
+
+                    <TextBlock Text="❷ أوقات الوردية وفترة السماح"
+                               Style="{StaticResource CardHeaderStyle}"/>
 
                     <Grid>
+
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
+                        <!-- وقت البداية -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
 
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            <TextBlock Text="وقت البدايه" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtStartTime"
-                                       Style="{StaticResource TextBoxStyle}"
-                                       Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
+                            <TextBlock Text="وقت البداية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
 
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="وقت النهايه" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtEndTime"
+                            <TextBox x:Name="TxtStartTime"
                                      Style="{StaticResource TextBoxStyle}"
-                                     Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"/>
+                                     Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding CanEditStartTime}"/>
+
                         </StackPanel>
 
+                        <!-- وقت النهاية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
 
+                            <TextBlock Text="وقت النهاية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
 
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="*دقائق التاخير "  Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtGracePeriod"
+                            <TextBox x:Name="TxtEndTime"
                                      Style="{StaticResource TextBoxStyle}"
-                                     Text="{Binding GracePeriodMinutes, UpdateSourceTrigger=PropertyChanged}"/>
+                                     Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding CanEditEndTime}"/>
+
                         </StackPanel>
 
+                        <!-- دقائق السماح بالتأخير -->
+                        <StackPanel Grid.Column="2"
+                                    Margin="0,0,5,0">
 
+                            <TextBlock Text="دقائق السماح بالتأخير"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtGracePeriod"
+                                     Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding GracePeriodMinutes, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding CanEditGracePeriod}"/>
+
+                        </StackPanel>
 
                     </Grid>
+
                 </StackPanel>
+
             </Border>
 
+            <!-- ===================================================== -->
+            <!-- 5. أزرار الحفظ والإلغاء -->
+            <!-- ===================================================== -->
 
-            <Border Grid.Row="4"  Style="{StaticResource MainBorderStyle}">
+            <Border Grid.Row="4"
+                    Style="{StaticResource MainBorderStyle}">
 
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight"
-                           >
+                <StackPanel Orientation="Horizontal"
+                            FlowDirection="LeftToRight">
 
-                    <!-- زر الحفظ -->
-
+                    <!-- زر حفظ التعديلات -->
                     <Button Style="{StaticResource ButtonSave}"
-                           Command="{Binding SaveCommand}"
-                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            Command="{Binding SaveCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
 
-                    <!-- زر الإلغاء -->
+                    <!-- زر إلغاء التعديل -->
                     <Button Style="{StaticResource ButtonExit}"
-                        Command="{Binding CancelCommand}"
-                        CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            Command="{Binding CancelCommand}"
+                            CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                            IsEnabled="{Binding IsLoading, Mode=OneWay}"/>
 
                 </StackPanel>
 
             </Border>
+
         </Grid>
 
-
-
     </Border>
+
 </Window>

@@ -3,34 +3,40 @@ using System;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows;
+using MyClinicProject_VersionOne.Helpers;
 
 namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.Shift
 {
-    public class CreateShiftViewModel:ViewModelBase
-    {// خدمة الاتصال المسؤولة عن إرسال طلبات الورديات إلى خادم FastAPI
+    /// <summary>
+    /// نموذج العرض الخاص بإنشاء وردية جديدة.
+    /// مسؤول عن إدخال البيانات والتحقق منها وإرسالها إلى الباك إند.
+    /// </summary>
+    public class CreateShiftViewModel : ViewModelBase
+    {
+        // خدمة الاتصال المسؤولة عن إرسال طلبات الورديات إلى خادم FastAPI
         private readonly ShiftService _shiftService;
 
-        // =========================================================================
-        // 1. المتغيرات الخاصة لتخزين القيم في الذاكرة (Backing Fields)
-        // =========================================================================
-        private bool _isLoading = false;             // حالة الاتصال بالسيرفر
-        private string _statusMessage = string.Empty; // نص رسالة النتيجة للمستخدم
-        private bool _isSuccess = false;              // هل نجحت العملية (للتحكم بلون الرسالة)
+        // =====================================================================
+        // 1. المتغيرات الخاصة لتخزين القيم في الذاكرة
+        // =====================================================================
 
-        private string _shiftName = string.Empty;     // اسم الوردية
-        private string _startTime = "08:00:00";       // وقت بداية الدوام
-        private string _endTime = "14:00:00";         // وقت نهاية الدوام
-        private int _gracePeriodMinutes = 15;         // فترة السماح بالتأخير بالدقائق
-        private double _totalHours = 6.0;             // إجمالي الساعات المحسوبة
-        private string _selectedShiftType = "صباحية"; // نوع الوردية المختار افتراضياً
+        private bool _isLoading = false;
+        private string _statusMessage = string.Empty;
+        private bool _isSuccess = false;
 
+        private string _shiftName = string.Empty;
+        private string _startTime = "08:00:00";
+        private string _endTime = "14:00:00";
+        private int _gracePeriodMinutes = 15;
+        private double _totalHours = 6.0;
+        private string _selectedShiftType = "صباحية";
 
-        // =========================================================================
-        // 2. الخصائص العامة المربوطة بعناصر الواجهة (Properties)
-        // =========================================================================
+        // =====================================================================
+        // 2. خصائص البيانات المرتبطة بالواجهة
+        // =====================================================================
 
         /// <summary>
-        /// خاصية اسم الوردية (مثل: الوردية الصباحية، مناوبة طوارئ ليلية)
+        /// اسم الوردية.
         /// </summary>
         public string ShiftName
         {
@@ -38,13 +44,13 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             set
             {
                 _shiftName = value ?? string.Empty;
-                OnPropertyChanged(); // إشعار الواجهة بتحديث النص فوراً
-                SaveShiftCommand?.RaiseCanExecuteChanged(); // إعادة تقييم زر الحفظ
+                OnPropertyChanged();
+                SaveShiftCommand?.RaiseCanExecuteChanged();
             }
         }
 
         /// <summary>
-        /// وقت بدء العمل الرسمي: يقوم بتحديث القيمة وإعادة حساب الساعات الإجمالية فوراً
+        /// وقت بداية الوردية.
         /// </summary>
         public string StartTime
         {
@@ -53,13 +59,12 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             {
                 _startTime = value ?? string.Empty;
                 OnPropertyChanged();
-                CalculateTotalHours(); // إعادة الحساب الرياضي للساعات تلقائياً
-
+                CalculateTotalHours();
             }
         }
 
         /// <summary>
-        /// وقت انتهاء العمل الرسمي
+        /// وقت نهاية الوردية.
         /// </summary>
         public string EndTime
         {
@@ -68,13 +73,12 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             {
                 _endTime = value ?? string.Empty;
                 OnPropertyChanged();
-                CalculateTotalHours(); // إعادة الحساب الرياضي للساعات تلقائياً
-
+                CalculateTotalHours();
             }
         }
 
         /// <summary>
-        /// الدقائق المسموحة للموظف للتأخير الصباحي قبل بدء تسجيل خصم في الحضور
+        /// عدد دقائق السماح بالتأخير.
         /// </summary>
         public int GracePeriodMinutes
         {
@@ -87,7 +91,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
         }
 
         /// <summary>
-        /// إجمالي عدد ساعات العمل (حقل للقراءة فقط يُحسب آلياً)
+        /// إجمالي ساعات العمل المحسوبة تلقائياً.
         /// </summary>
         public double TotalHours
         {
@@ -100,7 +104,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
         }
 
         /// <summary>
-        /// نوع الوردية المختار من القائمة المنسدلة
+        /// نوع الوردية المختار.
         /// </summary>
         public string SelectedShiftType
         {
@@ -116,7 +120,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
         }
 
         /// <summary>
-        /// مؤشر التحميل: يصبح true أثناء اتصال البرنامج بالسيرفر لتعطيل الزر
+        /// مؤشر التحميل أثناء الاتصال بالسيرفر.
         /// </summary>
         public bool IsLoading
         {
@@ -130,7 +134,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
         }
 
         /// <summary>
-        /// نص رسالة التنبيه التي تظهر أسفل النافذة (سواء بنجاح الحفظ أو الخطأ القادم من السيرفر)
+        /// رسالة نتيجة عملية إنشاء الوردية.
         /// </summary>
         public string StatusMessage
         {
@@ -143,7 +147,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
         }
 
         /// <summary>
-        /// مؤشر لتحديد لون الرسالة (أخضر عند النجاح، أحمر عند الفشل)
+        /// تحديد نجاح أو فشل عملية إنشاء الوردية.
         /// </summary>
         public bool IsSuccess
         {
@@ -155,129 +159,194 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             }
         }
 
+        /// <summary>
+        /// دالة يتم استدعاؤها عند نجاح الإنشاء لإغلاق نافذة الإضافة.
+        /// تقوم شاشة القائمة بربطها مع DialogResult.
+        /// </summary>
+        public Action? CloseWithSuccess { get; set; }
 
-        // =========================================================================
-        // 3. القوائم المنسدلة والأوامر (Collections & Commands)
-        // =========================================================================
+        // =====================================================================
+        // 3. القوائم والأوامر
+        // =====================================================================
 
-        // القائمة التي تغذي الـ ComboBox بالخيارات الثلاثة الثابتة
+        /// <summary>
+        /// أنواع الورديات المتاحة.
+        /// </summary>
         public ObservableCollection<string> ShiftTypesList { get; set; }
 
-        // أمر حفظ الوردية المربوط بزر "حفظ الوردية" في XAML
+        /// <summary>
+        /// أمر حفظ الوردية الجديدة.
+        /// </summary>
         public RelayCommand SaveShiftCommand { get; }
 
+        /// <summary>
+        /// أمر إلغاء إنشاء الوردية وإغلاق النافذة.
+        /// </summary>
         public RelayCommand CancelCommand { get; }
-        // أمر تفريغ الحقول وإعادة التهيئة
+
+        /// <summary>
+        /// أمر إعادة ضبط حقول النموذج.
+        /// </summary>
         public RelayCommand ResetFormCommand { get; }
 
+        // =====================================================================
+        // 4. المُنشئ
+        // =====================================================================
 
-        // =========================================================================
-        // 4. دالة البناء (Constructor)
-        // =========================================================================
         public CreateShiftViewModel()
         {
-            // 1. تهيئة خدمة الاتصال مع مسارات الورديات
+            // تهيئة خدمة الورديات
             _shiftService = new ShiftService();
 
-            // 2. تعبئة قائمة أنواع الورديات لتظهر فور فتح الشاشة
-            ShiftTypesList = new ObservableCollection<string> { "صباحية", "مسائية", "ليلية" };
+            // تعبئة قائمة أنواع الورديات
+            ShiftTypesList = new ObservableCollection<string>
+            {
+                "صباحية",
+                "مسائية",
+                "ليلية"
+            };
 
-            // 3. ربط أمر الحفظ بدالة التنفيذ غير المتزامنة وشرط التفعيل
+            // ربط أمر الحفظ بدالة التنفيذ غير المتزامنة
             SaveShiftCommand = new RelayCommand(
-                executeAsync: async (param) => await ExecuteSaveShiftAsync(),
-                canExecute: (param) => CanSaveShift()
+                executeAsync: async param => await ExecuteSaveShiftAsync(),
+                canExecute: param => CanSaveShift()
             );
 
-            CancelCommand = new RelayCommand((param) =>
+            // ربط أمر الإلغاء
+            CancelCommand = new RelayCommand(param =>
             {
-                // 1. تفريغ كل الحقول والمدخلات
+                // إعادة ضبط النموذج
                 ResetForm();
 
-                // 2. إذا كانت الشاشة نافذة مستقلة (Window)، يقوم بإغلاقها فوراً
+                // إغلاق نافذة الإنشاء عند استلام النافذة كمعامل
                 if (param is Window window)
                 {
                     window.Close();
                 }
             });
 
-            // 4. ربط أمر الإلغاء بدالة تفريغ الحقول
+            // ربط أمر إعادة ضبط الحقول
             ResetFormCommand = new RelayCommand(
-                execute: (param) => ResetForm()
+                execute: param => ResetForm()
             );
         }
 
-
-        // =========================================================================
-        // 5. دوال المعالجة ومنطق الأعمال (Methods)
-        // =========================================================================
+        // =====================================================================
+        // 5. التحقق من إمكانية الحفظ
+        // =====================================================================
 
         /// <summary>
-        /// شرط تفعيل زر الحفظ:
-        /// لا يسمح بالضغط على الزر إلا إذا كان اسم الوردية مكتوباً والبرنامج ليس في حالة انتظار
+        /// لا يسمح بالحفظ إذا كان الاسم فارغاً أو كانت العملية قيد التنفيذ.
         /// </summary>
         private bool CanSaveShift()
         {
-            return !IsLoading && !string.IsNullOrWhiteSpace(ShiftName);
+            return !IsLoading &&
+                   !string.IsNullOrWhiteSpace(ShiftName);
         }
 
+        // =====================================================================
+        // 6. إنشاء وردية جديدة
+        // =====================================================================
+
         /// <summary>
-        /// الدالة الرئيسية لتجميع بيانات الوردية وإرسالها إلى FastAPI
+        /// تجميع بيانات الوردية وإرسالها إلى الباك إند.
         /// </summary>
         private async Task ExecuteSaveShiftAsync()
         {
+            // إعادة تهيئة رسائل العملية
             StatusMessage = string.Empty;
-            IsLoading = true; // قفل الزر وإظهار حالة التحميل
+            IsSuccess = false;
 
-            // 1. تجميع البيانات داخل كائن الطلب المطابق لمخطط بايثون (ShiftCreate)
-            var newShift = new ShiftCreateRequestModel
+            // تفعيل مؤشر التحميل وتعطيل زر الحفظ
+            IsLoading = true;
+
+            try
             {
-                ShiftName = this.ShiftName.Trim(),
-                StartTime = this.StartTime.Trim(),
-                EndTime = this.EndTime.Trim(),
-                GracePeriodMinutes = this.GracePeriodMinutes,
-                TotalHours = this.TotalHours,
-                ShiftType = this.SelectedShiftType,
-               
-            };
+                // تجهيز بيانات طلب إنشاء الوردية
+                var newShift = new ShiftCreateRequestModel
+                {
+                    ShiftName = ShiftName.Trim(),
+                    StartTime = StartTime.Trim(),
+                    EndTime = EndTime.Trim(),
+                    GracePeriodMinutes = GracePeriodMinutes,
+                    TotalHours = TotalHours,
+                    ShiftType = SelectedShiftType
+                };
 
-            // 2. إرسال الطلب عبر خدمة الورديات واستلام النتيجة
-            var (success, data, error) = await _shiftService.CreateShiftAsync(newShift);
+                // إرسال الطلب إلى الباك إند
+                var (success, data, error) =
+                    await _shiftService.CreateShiftAsync(newShift);
 
-            IsLoading = false; // إعادة تفعيل الزر
+                if (success && data != null)
+                {
+                    // تسجيل نجاح العملية
+                    IsSuccess = true;
 
-            // 3. معالجة النتيجة وعرض الرسائل المناسبة
-            if (success && data != null)
-            {
-                IsSuccess = true;
-                StatusMessage = $"تم حفظ الوردية ({data.ShiftName}) بنجاح في النظام!";
+                    // تحديد رسالة النجاح
+                    StatusMessage =
+                        $"تم حفظ الوردية ({data.ShiftName}) بنجاح.";
 
-                MessageBox.Show($"تم حفظ الوردية الجديدة ({data.ShiftName}) بنجاح!",
-                                "نجاح العملية",
-                                MessageBoxButton.OK,
-                                MessageBoxImage.Information);
+                    // عرض إشعار النجاح الموحد
+                    ToastNotificationWindow.ShowToast(
+                        StatusMessage,
+                        isError: false
+                    );
 
-                // تفريغ الحقول لتهيئة الشاشة لإدخال وردية أخرى
-                ResetForm();
+                    // إغلاق نافذة الإنشاء وإبلاغ شاشة القائمة بنجاح الحفظ
+                    CloseWithSuccess?.Invoke();
+                }
+                else
+                {
+                    // تحديد فشل العملية
+                    IsSuccess = false;
+
+                    // الاحتفاظ برسالة الخطأ القادمة من الخدمة
+                    StatusMessage = string.IsNullOrWhiteSpace(error)
+                        ? "تعذر حفظ الوردية الجديدة."
+                        : error;
+
+                    // عرض إشعار الخطأ الموحد
+                    ToastNotificationWindow.ShowToast(
+                        StatusMessage,
+                        isError: true
+                    );
+                }
             }
-            else
+            catch
             {
+                // التعامل مع الأخطاء غير المتوقعة
                 IsSuccess = false;
-                StatusMessage = error;
+
+                StatusMessage =
+                    "حدث خطأ غير متوقع أثناء محاولة حفظ الوردية.";
+
+                // عرض إشعار الخطأ الموحد
+                ToastNotificationWindow.ShowToast(
+                    StatusMessage,
+                    isError: true
+                );
+            }
+            finally
+            {
+                // إيقاف مؤشر التحميل في جميع الحالات
+                IsLoading = false;
             }
         }
 
-
+        // =====================================================================
+        // 7. حساب إجمالي ساعات العمل
+        // =====================================================================
 
         /// <summary>
-        /// دالة الحساب الذكي لإجمالي ساعات العمل:
-        /// تطرح وقت البدء من وقت الانتهاء تلقائياً،
-        /// مع معالجة ذكية للورديات الليلية التي تمتد بعد منتصف الليل إلى اليوم التالي (+24 ساعة).
+        /// حساب الفرق بين وقت البداية والنهاية،
+        /// مع دعم الورديات التي تتجاوز منتصف الليل.
         /// </summary>
         private void CalculateTotalHours()
         {
-            if (TimeSpan.TryParse(StartTime, out var start) && TimeSpan.TryParse(EndTime, out var end))
+            if (TimeSpan.TryParse(StartTime, out var start) &&
+                TimeSpan.TryParse(EndTime, out var end))
             {
-                // إذا كان وقت الانتهاء بعد البدء نحسب الفارق، وإلا نضيف 24 ساعة للورديات الليلية
+                // إذا كان وقت النهاية أقل من البداية، فالوردية تمتد لليوم التالي
                 var duration = end >= start
                     ? (end - start).TotalHours
                     : (end.Add(TimeSpan.FromHours(24)) - start).TotalHours;
@@ -286,10 +355,12 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             }
         }
 
-
+        // =====================================================================
+        // 8. إعادة ضبط النموذج
+        // =====================================================================
 
         /// <summary>
-        /// دالة إعادة ضبط الحقول للقيم الافتراضية
+        /// إعادة الحقول إلى قيمها الافتراضية.
         /// </summary>
         public void ResetForm()
         {
@@ -300,8 +371,7 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             TotalHours = 6.0;
             SelectedShiftType = "صباحية";
             StatusMessage = string.Empty;
+            IsSuccess = false;
         }
     }
 }
-    
-

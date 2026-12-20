@@ -1,4 +1,4 @@
-"""تهيئة المنصة وأدوارها وصلاحيات وحدة المنشآت لأول تشغيل.
+"""تهيئة المنصة وأدوارها وصلاحيات المنشآت والموارد البشرية لأول تشغيل.
 
 التشغيل من مجلد ClinicBackend:
     python -m app.seed
@@ -90,6 +90,74 @@ PERMISSION_DEFINITIONS: list[dict[str, Any]] = [
     {"code": "facilities.update.license_issue_date", "name": "تعديل تاريخ إصدار الترخيص", "module": "facilities", "type": "FIELD", "parent": "facilities.update", "field": "LicenseIssueDate"},
     {"code": "facilities.update.license_expiry_date", "name": "تعديل تاريخ انتهاء الترخيص", "module": "facilities", "type": "FIELD", "parent": "facilities.update", "field": "LicenseExpiryDate"},
     {"code": "facilities.update.status", "name": "تعديل حالة المنشأة", "module": "facilities", "type": "FIELD", "parent": "facilities.update", "field": "FacilityStatus"},
+
+    # =====================================================================
+    # وحدة الموارد البشرية: إدارة الموظفين والأطباء
+    # المسارات الفعلية: POST /employees, GET /employees,
+    # GET /employees/{employee_id}, PUT /employees/{employee_id}
+    # =====================================================================
+    {"code": "employees.page", "name": "واجهة إدارة الموظفين", "module": "human_resources", "type": "PAGE"},
+    {"code": "employees.view_list", "name": "عرض قائمة الموظفين", "module": "human_resources", "type": "ACTION", "parent": "employees.page"},
+    {"code": "employees.view_details", "name": "عرض تفاصيل الموظف", "module": "human_resources", "type": "ACTION", "parent": "employees.page"},
+    {"code": "employees.create", "name": "إضافة موظف أو طبيب", "module": "human_resources", "type": "ACTION", "parent": "employees.page"},
+    {"code": "employees.update", "name": "تعديل بيانات الموظف وحسابه", "module": "human_resources", "type": "ACTION", "parent": "employees.page"},
+
+    # حقول تعديل حساب المستخدم المرتبط بالموظف (EmployeeUserUpdate)
+    {"code": "employees.update.user_full_name", "name": "تعديل اسم الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "UserFullName"},
+    {"code": "employees.update.username", "name": "تعديل اسم الدخول", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "Username"},
+    {"code": "employees.update.email", "name": "تعديل البريد الإلكتروني للموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "UserEmail"},
+    {"code": "employees.update.phone", "name": "تعديل هاتف الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "UserPhone"},
+    {"code": "employees.update.gender", "name": "تعديل جنس الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "gender"},
+    {"code": "employees.update.birth_date", "name": "تعديل تاريخ ميلاد الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "birth_date"},
+    {"code": "employees.update.address", "name": "تعديل عنوان الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "UserAddress"},
+    {"code": "employees.update.user_status", "name": "تعديل حالة حساب الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "UserStatus"},
+    {"code": "employees.update.role_id", "name": "تغيير الدور الوظيفي للموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "RoleId"},
+
+    # حقول تعديل البيانات المهنية للموظف (EmployeeDetailsUpdate)
+    {"code": "employees.update.medical_license", "name": "تعديل رقم الترخيص المهني", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "MedicalLicenseNumber"},
+    {"code": "employees.update.specialization", "name": "تعديل التخصص", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "Specialization"},
+    {"code": "employees.update.qualification", "name": "تعديل المؤهل العلمي", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "Qualification"},
+    {"code": "employees.update.emergency_phone", "name": "تعديل هاتف الطوارئ", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "EmergencyContactPhone"},
+    {"code": "employees.update.notes", "name": "تعديل ملاحظات الموظف", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "Notes"},
+    {"code": "employees.update.employee_status", "name": "تعديل الحالة الوظيفية", "module": "human_resources", "type": "FIELD", "parent": "employees.update", "field": "EmployeeStatus"},
+
+    # =====================================================================
+    # وحدة الموارد البشرية: إدارة الورديات (Shifts)
+    # المسارات الفعلية: POST /shifts, GET /shifts,
+    # GET /shifts/{shift_id}, PUT /shifts/{shift_id}
+    # =====================================================================
+    {"code": "shifts.page", "name": "واجهة إدارة الورديات", "module": "human_resources", "type": "PAGE"},
+    {"code": "shifts.view_list", "name": "عرض قائمة الورديات", "module": "human_resources", "type": "ACTION", "parent": "shifts.page"},
+    {"code": "shifts.view_details", "name": "عرض تفاصيل الوردية", "module": "human_resources", "type": "ACTION", "parent": "shifts.page"},
+    {"code": "shifts.create", "name": "إنشاء وردية جديدة", "module": "human_resources", "type": "ACTION", "parent": "shifts.page"},
+    {"code": "shifts.update", "name": "تعديل بيانات الوردية", "module": "human_resources", "type": "ACTION", "parent": "shifts.page"},
+
+    # حقول تعديل الوردية (ShiftUpdateRequest)
+    {"code": "shifts.update.name", "name": "تعديل اسم الوردية", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "ShiftName"},
+    {"code": "shifts.update.start_time", "name": "تعديل وقت بداية الوردية", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "StartTime"},
+    {"code": "shifts.update.end_time", "name": "تعديل وقت نهاية الوردية", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "EndTime"},
+    {"code": "shifts.update.grace_period", "name": "تعديل فترة السماح", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "GracePeriodMinutes"},
+    {"code": "shifts.update.total_hours", "name": "تعديل إجمالي ساعات الوردية", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "TotalHours"},
+    {"code": "shifts.update.type", "name": "تعديل نوع الوردية", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "ShiftType"},
+    {"code": "shifts.update.status", "name": "تعديل حالة الوردية", "module": "human_resources", "type": "FIELD", "parent": "shifts.update", "field": "ShiftStatus"},
+
+    # =====================================================================
+    # وحدة الموارد البشرية: إسناد مناوبات الموظفين (Employee Shifts)
+    # المسارات الفعلية: POST /employee-shifts/assign,
+    # GET /employee-shifts/assignments, PUT /employee-shifts/{employee_shift_id}
+    # =====================================================================
+    {"code": "employee_shifts.page", "name": "واجهة جدولة مناوبات الموظفين", "module": "human_resources", "type": "PAGE"},
+    {"code": "employee_shifts.assign", "name": "إسناد وردية إلى موظف", "module": "human_resources", "type": "ACTION", "parent": "employee_shifts.page"},
+    {"code": "employee_shifts.view_assignments", "name": "عرض مناوبات الموظفين المسندة", "module": "human_resources", "type": "ACTION", "parent": "employee_shifts.page"},
+    {"code": "employee_shifts.update", "name": "تعديل مناوبة موظف مسندة", "module": "human_resources", "type": "ACTION", "parent": "employee_shifts.page"},
+
+    # حقول تعديل إسناد المناوبة (EmployeeShiftUpdate)
+    {"code": "employee_shifts.update.shift_id", "name": "تغيير الوردية المسندة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "ShiftId"},
+    {"code": "employee_shifts.update.work_days", "name": "تعديل أيام عمل الموظف", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "WorkDays"},
+    {"code": "employee_shifts.update.effective_from", "name": "تعديل تاريخ بداية المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "EffectiveFrom"},
+    {"code": "employee_shifts.update.effective_to", "name": "تعديل تاريخ نهاية المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "EffectiveTo"},
+    {"code": "employee_shifts.update.status", "name": "تعديل حالة إسناد المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "Status"},
+    {"code": "employee_shifts.update.notes", "name": "تعديل ملاحظات إسناد المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "Notes"},
 ]
 
 

@@ -7,631 +7,462 @@
         xmlns:helpers="clr-namespace:MyClinicProject_VersionOne.Helpers;assembly=MyClinicProject_VersionOne"
         xmlns:vm="clr-namespace:MyClinicProject_VersionOne.ViewModel"
         mc:Ignorable="d"
-        Title="إنشاء دور جديد" Width="1200" MinHeight="800"
+        Title="إنشاء دور جديد" 
+           Width="1250"
+        Height="850"
+        MinWidth="950"
+        MinHeight="650"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
+        ResizeMode="CanResize"
         Background="Transparent"
         FlowDirection="RightToLeft">
 
-    <!-- 1. ربط الواجهة مع ViewModel الخاص بإنشاء الدور -->
+    <Window.Resources>
 
+        <!-- تحويل القيمة المنطقية إلى حالة ظهور -->
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
 
-    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <!-- نمط البطاقات الرئيسية -->
+        <Style x:Key="RoleCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="15"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
 
-        <Grid >
+        <!-- نمط عناوين الأقسام -->
+        <Style x:Key="SectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="#1E3A8A"/>
+            <Setter Property="Margin" Value="0,0,0,12"/>
+        </Style>
 
+        <!-- نمط تسميات الحقول -->
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#475569"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+
+        <!-- نمط حقول الإدخال -->
+        <Style x:Key="RoleInputStyle" TargetType="TextBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="Padding" Value="9,5"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderBrush" Value="#CBD5E1"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+        </Style>
+
+        <!-- نمط أزرار النافذة -->
+        <Style x:Key="RoleButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="22,9"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+    </Window.Resources>
+
+    <Border Background="#FFB4D7FA" Padding="9">
+
+        <Grid>
             <Grid.RowDefinitions>
-
                 <RowDefinition Height="Auto"/>
-                <!--عنوان راس الصفحه-->
-
                 <RowDefinition Height="*"/>
-                <!--المحتوي-->
-
                 <RowDefinition Height="Auto"/>
-                <!--المحتوي-->
-
             </Grid.RowDefinitions>
 
+            <!-- ================================================= -->
+            <!-- رأس النافذة -->
+            <!-- ================================================= -->
+            <Border Grid.Row="0"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="15"
+                    Margin="0,0,0,9">
 
-
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-
-                            >
-
-                <Grid >
-
-
-
+                <Grid>
                     <Grid.ColumnDefinitions>
-
-
-
-                        <!-- الصورة -->
-
                         <ColumnDefinition Width="Auto"/>
-
-
-
-                        <!-- العنوان والوصف -->
-
                         <ColumnDefinition Width="*"/>
-
-
-
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-
-
-
-
-                    <!-- صورة المستخدم -->
-
-
-
-                    <Image Grid.Column="0"
-
-                                   Source="/Styles/Images/user.png"
-
-                                 Style="{StaticResource ImageHeaderStyle}"/>
-
-
-
-
-
-                    <!-- العنوان والوصف -->
-
-
+                    <Border Width="45"
+                            Height="45"
+                            CornerRadius="10"
+                            Background="#DBEAFE"
+                            VerticalAlignment="Center">
+                        <TextBlock Text="🛡"
+                                   FontSize="23"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                    </Border>
 
                     <StackPanel Grid.Column="1"
-
-                                Orientation="Vertical"
-
-                               >
-
-
-
+                                Margin="12,0"
+                                VerticalAlignment="Center">
                         <TextBlock Text="إنشاء دور جديد"
+                                   FontSize="19"
+                                   FontWeight="Bold"
+                                   Foreground="#0F172A"/>
 
-                                            Style="{StaticResource PrimaryTextTitleadd}"/>
-
-
-
-                        <TextBlock Text="قم بتحديد بيانات الدور والصلاحيات المسموحه له داخل النظام"
-
-                                                Style="{StaticResource SecondaryTextTitlePage}"/>
-
-
-
+                        <TextBlock Text="إنشاء دور وظيفي وتحديد الصلاحيات المسموحة له داخل النظام"
+                                   FontSize="11"
+                                   Foreground="#64748B"
+                                   Margin="0,4,0,0"/>
                     </StackPanel>
 
-
-
+                    <Button Grid.Column="2"
+                            Content="✕"
+                            Width="34"
+                            Height="34"
+                            Background="#FEE2E2"
+                            Foreground="#B91C1C"
+                            FontSize="15"
+                            FontWeight="Bold"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            Click="txtPatientCreateExit_Click"/>
                 </Grid>
-
             </Border>
 
+            <!-- ================================================= -->
+            <!-- المحتوى -->
+            <!-- ================================================= -->
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
 
+                <StackPanel>
 
-            <Grid Grid.Row="1">
-
-                <Grid.ColumnDefinitions>
-
-                    <ColumnDefinition Width="Auto"/>
-
-                    <ColumnDefinition Width="*"/>
-
-                </Grid.ColumnDefinitions>
-
-
-
-                <Grid Grid.Column="0" >
-
-                    <Grid.RowDefinitions>
-
-                        <RowDefinition Height="Auto"/>
-                        <!---->
-
-                        <RowDefinition Height="*"/>
-                        <!---->
-
-                    </Grid.RowDefinitions>
-
-                    <Border Grid.Row="0" Style="{StaticResource ReadOnlyInfoBorderStyle}">
+                    <!-- البيانات الأساسية -->
+                    <Border Style="{StaticResource RoleCardStyle}">
 
                         <StackPanel>
+                            <TextBlock Text="❶ البيانات الأساسية للدور"
+                                       Style="{StaticResource SectionTitleStyle}"/>
 
-                            <TextBlock Style="{StaticResource CardHeaderStyle}" Text="❶ معلومات الدور"/>
-
-
-
-                            <TextBlock Style="{StaticResource TextSecond}" 
-                                       TextWrapping="Wrap" Text="بعد انشاء الدور يمكن للمستخدم استخدام النظام حسب الصلاحيات المسموح بها"/>
-
-
-
-                        </StackPanel>
-
-                    </Border>
-
-
-
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-
-                        <StackPanel>
-
-
-
-                        </StackPanel>
-                    </Border>
-
-                </Grid>
-
-
-
-                <Grid Grid.Column="1" Margin="5,0,0,0" >
-
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <!---->
-                        <RowDefinition Height="*"/>
-                        <!---->
-                    </Grid.RowDefinitions>
-
-
-                    <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
-
-                        <StackPanel>
-                            <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                                    <TextBlock Text="اسم الدور*" Style="{StaticResource FiledLabelStyle}"/>
-                                    <!-- يقبل حروف ومسافات فقط ويمنع الأرقام -->
-                                    <TextBox x:Name="TxtRoleName"
-                                         Style="{StaticResource TextBoxStyle}"
-                                         Text="{Binding RoleName, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-                                    <!-- رسالة الخطأ الخاصة باسم الدور -->
-                                    <TextBlock Text="{Binding ElementName=TxtRoleName, Path=(Validation.Errors)/ErrorContent}"
-                                           Foreground="#DC2626" 
-                                           FontSize="11" 
-                                           Margin="0,2,0,12"/>
 
+                                <StackPanel Grid.Column="0"
+                                            Margin="0,0,7,0">
+
+                                    <TextBlock Text="اسم الدور البرمجي *"
+                                               Style="{StaticResource FieldLabelStyle}"/>
+
+                                    <TextBox Style="{StaticResource RoleInputStyle}"
+                                             Text="{Binding RoleName,
+                                             UpdateSourceTrigger=PropertyChanged,
+                                             ValidatesOnNotifyDataErrors=True}"/>
+
+                                    <TextBlock Text="{Binding Path=(Validation.Errors)[0].ErrorContent,
+                                             RelativeSource={RelativeSource PreviousData}}"
+                                               Foreground="#DC2626"
+                                               FontSize="10"/>
                                 </StackPanel>
 
+                                <StackPanel Grid.Column="1"
+                                            Margin="7,0,0,0">
 
+                                    <TextBlock Text="مستوى الدور *"
+                                               Style="{StaticResource FieldLabelStyle}"/>
 
-
-
-                                <StackPanel Grid.Column="1" Margin="0,0,0,0">
-
-                                    <TextBlock Text="*المستوى" Style="{StaticResource FiledLabelStyle}"/>
-
-                                    <TextBox x:Name="TxtLevel"
-                                             Style="{StaticResource TextBoxStyle}"
+                                    <TextBox Style="{StaticResource RoleInputStyle}"
                                              MaxLength="2"
-                                             Text="{Binding LevelText, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
-
-                                    <TextBlock Text="{Binding ElementName=TxtLevel, Path=(Validation.Errors)/ErrorContent}"
-                                               Foreground="#DC2626" 
-                                               FontSize="11" 
-                                               Margin="0,2,0,10"/>
-
+                                             Text="{Binding LevelText,
+                                             UpdateSourceTrigger=PropertyChanged,
+                                             ValidatesOnNotifyDataErrors=True}"/>
                                 </StackPanel>
-
-
-
-
-
-
-
                             </Grid>
 
-                            <StackPanel >
+                            <TextBlock Text="وصف الدور"
+                                       Style="{StaticResource FieldLabelStyle}"
+                                       Margin="0,12,0,6"/>
 
-                                <TextBlock Text="الوصف" Style="{StaticResource FiledLabelStyle}" />
-
-                                <TextBox x:Name="TxtDescription"
-
-                                     Style="{StaticResource TextBoxStyle}"
-
+                            <TextBox Style="{StaticResource RoleInputStyle}"
                                      Height="75"
-
                                      VerticalContentAlignment="Top"
-
-                                     Padding="8,8"
-
                                      TextWrapping="Wrap"
-
                                      AcceptsReturn="True"
+                                     Text="{Binding Description,
+                                     UpdateSourceTrigger=PropertyChanged,
+                                     ValidatesOnNotifyDataErrors=True}"/>
+                        </StackPanel>
+                    </Border>
 
-                                     Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, ValidatesOnNotifyDataErrors=True}"/>
+                    <!-- ================================================= -->
+                    <!-- الصلاحيات -->
+                    <!-- ================================================= -->
+                    <Border Style="{StaticResource RoleCardStyle}">
 
+                        <StackPanel>
 
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
 
-                                <TextBlock Text="{Binding ElementName=TxtDescription, Path=(Validation.Errors)/ErrorContent}"
+                                <StackPanel>
+                                    <TextBlock Text="❷ صلاحيات الدور"
+                                               Style="{StaticResource SectionTitleStyle}"
+                                               Margin="0"/>
 
-                                   Foreground="#DC2626" 
+                                    <TextBlock Text="حدد الصفحات والعمليات والحقول التي يسمح لهذا الدور باستخدامها."
+                                               FontSize="11"
+                                               Foreground="#64748B"
+                                               Margin="0,5,0,0"/>
+                                </StackPanel>
 
-                                   FontSize="11" 
+                                <!-- دليل أنواع الصلاحيات -->
+                                <WrapPanel Grid.Column="1"
+                                           VerticalAlignment="Center">
 
-                                   />
+                                    <Border Background="#E0F2FE"
+                                            CornerRadius="5"
+                                            Padding="8,4"
+                                            Margin="3">
+                                        <TextBlock Text="PAGE"
+                                                   Foreground="#0369A1"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"/>
+                                    </Border>
 
-                            </StackPanel>
+                                    <Border Background="#EDE9FE"
+                                            CornerRadius="5"
+                                            Padding="8,4"
+                                            Margin="3">
+                                        <TextBlock Text="ACTION"
+                                                   Foreground="#5B21B6"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"/>
+                                    </Border>
+
+                                    <Border Background="#DCFCE7"
+                                            CornerRadius="5"
+                                            Padding="8,4"
+                                            Margin="3">
+                                        <TextBlock Text="FIELD"
+                                                   Foreground="#15803D"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"/>
+                                    </Border>
+                                </WrapPanel>
+                            </Grid>
+
+                            <Separator Background="#E2E8F0"
+                                       Margin="0,0,0,12"/>
+
+                            <!-- بطاقات الوحدات والصلاحيات -->
+                            <ItemsControl ItemsSource="{Binding PermissionModules}">
+
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel/>
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+
+                                        <Border Width="350"
+                                                Background="#F8FAFC"
+                                                BorderBrush="#E2E8F0"
+                                                BorderThickness="1"
+                                                CornerRadius="10"
+                                                Padding="12"
+                                                Margin="0,0,10,10">
+
+                                            <StackPanel>
+
+                                                <!-- عنوان الوحدة -->
+                                                <TextBlock Text="{Binding ModuleName}"
+                                                           FontSize="13"
+                                                           FontWeight="Bold"
+                                                           Foreground="#1E293B"
+                                                           Margin="0,0,0,9"/>
+
+                                                <Separator Background="#E2E8F0"
+                                                           Margin="0,0,0,9"/>
+
+                                                <!-- الصلاحيات الرئيسية -->
+                                                <ItemsControl ItemsSource="{Binding Permissions}">
+
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+
+                                                            <StackPanel Margin="0,0,0,8">
+
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <CheckBox Content="{Binding PermissionName}"
+                                                                              IsChecked="{Binding IsSelected,
+                                                                              Mode=TwoWay,
+                                                                              UpdateSourceTrigger=PropertyChanged}"
+                                                                              FontSize="12"
+                                                                              FontWeight="SemiBold"
+                                                                              Foreground="#334155"
+                                                                              VerticalAlignment="Center"/>
+
+                                                                    <TextBlock Grid.Column="1"
+                                                                               Text="{Binding PermissionType}"
+                                                                               FontSize="9"
+                                                                               FontWeight="Bold"
+                                                                               Foreground="#64748B"
+                                                                               VerticalAlignment="Center"
+                                                                               Margin="5,0"/>
+                                                                </Grid>
+
+                                                                <!-- نطاق البيانات لصلاحيات ACTION -->
+                                                                <StackPanel Orientation="Horizontal"
+                                                                            Margin="22,5,0,5"
+                                                                            Visibility="{Binding IsScopedPermission,
+                                                                            Converter={StaticResource BoolToVisibilityConverter}}">
+
+                                                                    <TextBlock Text="نطاق البيانات:"
+                                                                               FontSize="10"
+                                                                               Foreground="#64748B"
+                                                                               VerticalAlignment="Center"
+                                                                               Margin="0,0,7,0"/>
+
+                                                                    <ComboBox Width="115"
+                                                                              Height="27"
+                                                                              FontSize="10"
+                                                                              ItemsSource="{Binding DataScopeOptions}"
+                                                                              SelectedItem="{Binding DataScope,
+                                                                              Mode=TwoWay,
+                                                                              UpdateSourceTrigger=PropertyChanged}"/>
+                                                                </StackPanel>
+
+                                                                <!-- الحقول التابعة للإجراء -->
+                                                                <ItemsControl ItemsSource="{Binding Children}"
+                                                                              Margin="22,5,0,0">
+
+                                                                    <ItemsControl.ItemTemplate>
+                                                                        <DataTemplate>
+
+                                                                            <CheckBox Content="{Binding PermissionName}"
+                                                                                      IsChecked="{Binding IsSelected,
+                                                                                      Mode=TwoWay,
+                                                                                      UpdateSourceTrigger=PropertyChanged}"
+                                                                                      FontSize="11"
+                                                                                      Foreground="#475569"
+                                                                                      Margin="0,3"/>
+
+                                                                        </DataTemplate>
+                                                                    </ItemsControl.ItemTemplate>
+
+                                                                </ItemsControl>
+
+                                                            </StackPanel>
+
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+
+                                                </ItemsControl>
+
+                                            </StackPanel>
+                                        </Border>
+
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- حالة عدم تحميل كتالوج الصلاحيات -->
+                            <TextBlock Text="سيتم تحميل الصلاحيات من كتالوج النظام عند ربط الواجهة بالخدمة."
+                                       FontSize="11"
+                                       Foreground="#64748B"
+                                       TextAlignment="Center"
+                                       Margin="0,12,0,0"
+                                       Visibility="{Binding IsPermissionCatalogEmpty,
+                                       Converter={StaticResource BoolToVisibilityConverter}}"/>
 
                         </StackPanel>
-
-
-
-
-
-
-
-
-
                     </Border>
 
+                    <!-- ================================================= -->
+                    <!-- رسالة الحالة -->
+                    <!-- ================================================= -->
+                    <TextBlock Text="{Binding StatusMessage}"
+                               FontSize="12"
+                               FontWeight="SemiBold"
+                               Foreground="#B91C1C"
+                               TextWrapping="Wrap"
+                               Margin="5,0,5,8"/>
 
-
-                    <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-
-                        <UniformGrid Columns="4">
-
-
-
-                            <!-- 1. إدارة المرضى -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal" >
-
-                                            <TextBlock Text="👤" Margin="5,0,0,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="إدارة المرضى" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="6 صلاحيات" FontSize="10" Foreground="#94A3B8"  />
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="عرض قائمة المرضى" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إضافة مريض جديد" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تعديل بيانات المريض" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="الوصول للسجل الطبي" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إدارة التحويلات والإحالات" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 2. المواعيد -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal">
-
-                                            <TextBlock Text="📅" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="المواعيد" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="5 صلاحيات" FontSize="10" Foreground="#94A3B8"  Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="عرض المواعيد" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إضافة موعد" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إلغاء موعد" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إدارة قوائم الانتظار" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 3. الزيارات والفحوصات -->
-
-                            <Border Background="#FFDAE6EE" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10" >
-
-                                        <StackPanel Orientation="Horizontal">
-
-                                            <TextBlock Text="🩺" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="الزيارات والفحوصات" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="5 صلاحيات" FontSize="10" Foreground="#94A3B8" Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="إنشاء زيارة طبية" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تعديل الزيارة" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إضافة نتائج الفحوصات" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="طلب التحاليل المخبرية" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="عرض النتائج" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 4. التقارير -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-
-                                            <TextBlock Text="📊" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="التقارير" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="4 صلاحيات" FontSize="10" Foreground="#94A3B8" Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="عرض التقارير" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تصدير التقارير" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تقارير إدارية" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تقارير طبية" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 5. المستخدمين -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal" >
-
-                                            <TextBlock Text="👥" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="إدارة المستخدمين" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="5 صلاحيات" FontSize="10" Foreground="#94A3B8" Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="إضافة مستخدم" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تعديل مستخدم" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="حذف مستخدم" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إدارة الأدوار والصلاحيات" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="عرض سجل النشاطات" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 6. المنشأة والفروع -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal" >
-
-                                            <TextBlock Text="🏢" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="إدارة المنشأة والفروع" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="4 صلاحيات" FontSize="10" Foreground="#94A3B8" Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="عرض بيانات المنشأة" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تعديل بيانات المنشأة" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إدارة الفروع" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إدارة الأقسام" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 7. الصيدلية والمخزون -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal" >
-
-                                            <TextBlock Text="💊" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="الصيدلية والمخزون" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="4 صلاحيات" FontSize="10" Foreground="#94A3B8" Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="عرض الأدوية" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إضافة دواء" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تعديل المخزون" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إصدار وصفة طبية" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                            <!-- 8. المالية والفواتير -->
-
-                            <Border Background="White" CornerRadius="10" Padding="15" Margin="5" BorderBrush="#E2E8F0" BorderThickness="1">
-
-                                <StackPanel>
-
-                                    <StackPanel Margin="0,0,0,10">
-
-                                        <StackPanel Orientation="Horizontal" >
-
-                                            <TextBlock Text="💳" Margin="0,0,5,0" VerticalAlignment="Center"/>
-
-                                            <TextBlock Text="المالية والفواتير" FontWeight="Bold" FontSize="13" Foreground="#1E293B"/>
-
-
-
-                                        </StackPanel>
-
-                                        <TextBlock Text="4 صلاحيات" FontSize="10" Foreground="#94A3B8" Margin="5,0,0,0"/>
-
-                                    </StackPanel>
-
-                                    <Separator Background="#F1F5F9" Margin="0,0,0,10"/>
-
-                                    <CheckBox Content="عرض الفواتير" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إصدار فاتورة" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="تعديل فاتورة" IsChecked="True" Margin="0,0,0,8"/>
-
-                                    <CheckBox Content="إدارة المدفوعات" IsChecked="True" Margin="0,0,0,8"/>
-
-                                </StackPanel>
-
-                            </Border>
-
-
-
-                        </UniformGrid>
-
-
-
-                    </Border>
-
-                </Grid>
-
-
-
-
-
-            </Grid>
-
-
-            <Border Grid.Row="2"
-
-                Style="{StaticResource MainBorderStyle}">
-                <StackPanel  Orientation="Horizontal"
-                             FlowDirection="LeftToRight">
-                    <!-- زر الإلغاء -->
-
-                    <Button Style="{StaticResource ButtonExit}"
-                            x:Name="txtPatientCreateExit"
-                            Click="txtPatientCreateExit_Click"/>
-                         
-                    <!-- زر الحفظ -->
-
-                    <Button Style="{StaticResource ButtonSave}"
-                          Command="{Binding SaveRoleCommand}"
-                            x:Name="txtPatientCreateSave"/>
                 </StackPanel>
+            </ScrollViewer>
 
+            <!-- ================================================= -->
+            <!-- أزرار أسفل النافذة -->
+            <!-- ================================================= -->
+            <Border Grid.Row="2"
+                    Background="White"
+                    CornerRadius="10"
+                    Padding="12"
+                    Margin="0,9,0,0">
 
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
 
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center">
+
+                        <TextBlock Text="جارٍ الحفظ..."
+                                   FontSize="11"
+                                   Foreground="#2563EB"
+                                   VerticalAlignment="Center"
+                                   Visibility="{Binding IsLoading,
+                                   Converter={StaticResource BoolToVisibilityConverter}}"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal">
+
+                        <Button Content="حفظ الدور"
+                                Style="{StaticResource RoleButtonStyle}"
+                                Background="#2563EB"
+                                Margin="0,0,8,0"
+                                Command="{Binding SaveRoleCommand}"
+                                IsEnabled="{Binding IsLoading,
+                                Converter={StaticResource BoolToVisibilityConverter},
+                                ConverterParameter=Invert}"/>
+
+                        <Button Content="تفريغ الحقول"
+                                Style="{StaticResource RoleButtonStyle}"
+                                Background="#64748B"
+                                Margin="0,0,8,0"
+                                Command="{Binding ResetFormCommand}"/>
+
+                        <Button Content="إلغاء"
+                                Style="{StaticResource RoleButtonStyle}"
+                                Background="#DC2626"
+                                Click="txtPatientCreateExit_Click"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
-
-
         </Grid>
-
     </Border>
 </Window>

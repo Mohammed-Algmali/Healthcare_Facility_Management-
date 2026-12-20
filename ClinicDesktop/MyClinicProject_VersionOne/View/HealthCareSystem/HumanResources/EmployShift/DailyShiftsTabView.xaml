@@ -1,119 +1,241 @@
 ﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.EmployShift.DailyShiftsTabView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.EmployShift"
-             mc:Ignorable="d" 
-            d:DesignHeight="720" d:DesignWidth="1050"
+             mc:Ignorable="d"
+             d:DesignHeight="720"
+             d:DesignWidth="1050"
              FlowDirection="RightToLeft">
 
+    <!-- محوّل الرؤية للتحكم بظهور العناصر حسب الصلاحيات -->
     <UserControl.Resources>
-
-        <!-- قالب موحد لخلية اليوم داخل الجدول لتجنب تكرار الكود 7 مرات -->
-        <DataTemplate x:Key="DayShiftCellTemplate">
-            <Border Style="{StaticResource ShiftBadgeBorderStyle}">
-                <TextBlock Text="{Binding FallbackValue='-'}" Style="{StaticResource ShiftBadgeTextStyle}"/>
-            </Border>
-        </DataTemplate>
-
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
     </UserControl.Resources>
 
     <Border Background="#FFB4D7FA" CornerRadius="2">
         <Grid Margin="5">
+
             <Grid.RowDefinitions>
-                <!-- رأس الصفحة + زر إضافة مناوبة وتبديل الأسبوع -->
                 <RowDefinition Height="Auto"/>
-                <!--  شريط أيام الأسبوع السبعة (مصحح بدون تكرار الإثنين) -->
                 <RowDefinition Height="Auto"/>
-                <!--  شريط الفلترة والبحث + الجدول الأسبوعي الكامل (7 أيام) -->
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
-                <!--  شريط الترقيم وإجمالي الموظفين والأزرار -->
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <!-- رأس الصفحة (العنوان + التنقل بين الأسابيع + زر إضافة مناوبة) -->
+            <!-- ========================================================= -->
+            <!-- 0. رأس الصفحة وزر إسناد مناوبة جديدة                      -->
+            <!-- ========================================================= -->
+
             <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
                 <Grid Margin="5,2">
+
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
-                    <Image Grid.Column="0" Source="/Styles/Images/user.png" Width="40" Height="40" Margin="5" VerticalAlignment="Center"/>
+                    <Image Grid.Column="0"
+                           Source="/Styles/Images/appointment.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
-                    <StackPanel Grid.Column="1" Orientation="Vertical" VerticalAlignment="Center" Margin="10,0,0,0">
-                        <TextBlock Text="جدول مناوبات الكادر الطبي والإداري" Style="{StaticResource PrimaryTextTitleadd}"/>
-                        <TextBlock Text="إدارة وتوزيع نوبات العمل الأسبوعية (صباحي، مسائي، ليلي) والإجازات حسب الأقسام" Style="{StaticResource SecondaryTextTitlePage}"/>
+                    <StackPanel Grid.Column="1"
+                                Orientation="Vertical"
+                                VerticalAlignment="Center"
+                                Margin="10,0,0,0">
+
+                        <TextBlock Text="إدارة مناوبات الموظفين"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
+
+                        <TextBlock Text="عرض وإدارة إسنادات المناوبات، فترات السريان، وأيام التكرار الأسبوعي للموظفين"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
+
                     </StackPanel>
 
-                    <!-- أداة التنقل بين الأسابيع (إضافة ضرورية جداً لهذه الشاشة) -->
-                    <Border Grid.Column="2" Background="#F8FAFC" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="6" Padding="8,4" VerticalAlignment="Center" Margin="0,0,12,0">
-                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Button Content="▶" Command="{Binding PreviousWeekCommand}" Background="Transparent" BorderThickness="0" Foreground="#334155" FontWeight="Bold" Cursor="Hand" Padding="6,2"/>
-                            <TextBlock Text="{Binding CurrentWeekRangeText, FallbackValue='الأسبوع: 26 أكتوبر - 1 نوفمبر'}" FontWeight="Bold" Foreground="#1E293B" VerticalAlignment="Center" Margin="10,0"/>
-                            <Button Content="◀" Command="{Binding NextWeekCommand}" Background="Transparent" BorderThickness="0" Foreground="#334155" FontWeight="Bold" Cursor="Hand" Padding="6,2"/>
-                        </StackPanel>
-                    </Border>
+                    <!-- زر إسناد مناوبة جديدة -->
+                    <Button Grid.Column="2"
+                            Content="+ إسناد مناوبة جديدة"
+                            Command="{Binding OpenAssignShiftCommand}"
+                            Visibility="{Binding CanCreateAssignment, Converter={StaticResource BoolToVis}}"
+                            Background="#0066CC"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            FontSize="12.5"
+                            Padding="16,9"
+                            BorderThickness="0"
+                            Cursor="Hand"
+                            VerticalAlignment="Center">
 
-                    <!-- زر إضافة / توزيع مناوبة جديدة -->
-                    <Button Grid.Column="3" 
-                            Content="إسناد مناوبة لموظف"
-                        Command="{Binding OpenAssignShiftCommand}"
-     
-                            Background="#0066CC" Foreground="White" FontWeight="Bold" Padding="14,8" BorderThickness="0" Cursor="Hand" VerticalAlignment="Center"/>
+                        <Button.Resources>
+                            <Style TargetType="Border">
+                                <Setter Property="CornerRadius" Value="6"/>
+                            </Style>
+                        </Button.Resources>
+
+                    </Button>
+
                 </Grid>
             </Border>
 
-            <!-- شريط أيام الأسبوع السبعة (تم إصلاح تكرار يوم الإثنين ليصبح 7 أعمدة صحيحة) -->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
-                <UniformGrid Columns="7" Margin="2">
-                    <RadioButton Content="السبت" Tag="26 أكتوبر" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                    <RadioButton Content="الأحد" Tag="27 أكتوبر" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                    <RadioButton Content="الإثنين" Tag="28 أكتوبر" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                    <RadioButton Content="الثلاثاء" Tag="29 أكتوبر" IsChecked="True" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                    <RadioButton Content="الأربعاء" Tag="30 أكتوبر" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                    <RadioButton Content="الخميس" Tag="31 أكتوبر" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                    <RadioButton Content="الجمعة" Tag="1 نوفمبر" GroupName="WeekDaysGroup" Style="{StaticResource WeekDaySelectorStyle}"/>
-                </UniformGrid>
+
+            <!-- ========================================================= -->
+            <!-- 1. بطاقات الإحصائيات الأربع                              -->
+            <!-- ========================================================= -->
+
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}"
+                    Visibility="{Binding CanViewAssignments, Converter={StaticResource BoolToVis}}">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <HeaderedContentControl Grid.Column="0"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="إجمالي الإسنادات"
+                                            Content="{Binding TotalAssignmentsCount, FallbackValue=0}"
+                                            Tag="📅"/>
+
+                    <HeaderedContentControl Grid.Column="1"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="الإسنادات النشطة"
+                                            Content="{Binding ActiveAssignmentsCount, FallbackValue=0}"
+                                            Tag="✅"/>
+
+                    <HeaderedContentControl Grid.Column="2"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="المناوبات المستمرة"
+                                            Content="{Binding OngoingAssignmentsCount, FallbackValue=0}"
+                                            Tag="♾️"/>
+
+                    <HeaderedContentControl Grid.Column="3"
+                                            Style="{StaticResource StatisticCardStyle}"
+                                            Header="المنتهية / الموقوفة"
+                                            Content="{Binding InactiveOrEndedAssignmentsCount, FallbackValue=0}"
+                                            Tag="⏹️"/>
+
+                </Grid>
             </Border>
 
-            <!--  شريط الفلترة والبحث + جدول المناوبات الأسبوعي -->
-            <!-- ===================================== -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+
+            <!-- ========================================================= -->
+            <!-- 2. البحث والفلاتر                                         -->
+            <!-- ========================================================= -->
+
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}"
+                    Visibility="{Binding CanViewAssignments, Converter={StaticResource BoolToVis}}">
+
+                <StackPanel>
+
+                    <TextBlock Text="البحث والتصفية"
+                               Style="{StaticResource CardHeaderStyle}"/>
+
+                    <Grid Margin="0,4,0,2">
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.8*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- البحث باسم الموظف أو التخصص -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,6,0">
+
+                            <TextBlock Text="البحث عن موظف"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox Style="{StaticResource searchTextBoxStyle}"
+                                     Tag="ابحث باسم الموظف أو التخصص..."
+                                     Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                     Height="38"/>
+
+                        </StackPanel>
+
+
+                        <!-- فلتر الوردية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,6,0">
+
+                            <TextBlock Text="الوردية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                      ItemsSource="{Binding ShiftFilters}"
+                                      SelectedItem="{Binding SelectedShiftFilter}"
+                                      VerticalContentAlignment="Center"
+                                      Height="38"/>
+
+                        </StackPanel>
+
+
+                        <!-- فلتر حالة الإسناد -->
+                        <StackPanel Grid.Column="2"
+                                    Margin="0,0,6,0">
+
+                            <TextBlock Text="حالة الإسناد"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                      ItemsSource="{Binding StatusFilters}"
+                                      SelectedItem="{Binding SelectedStatusFilter}"
+                                      VerticalContentAlignment="Center"
+                                      Height="38"/>
+
+                        </StackPanel>
+
+
+                        <!-- فلتر فترة السريان -->
+                        <StackPanel Grid.Column="3">
+
+                            <TextBlock Text="فترة السريان"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <ComboBox Style="{StaticResource ModernComboBoxStyle}"
+                                      ItemsSource="{Binding PeriodFilters}"
+                                      SelectedItem="{Binding SelectedPeriodFilter}"
+                                      VerticalContentAlignment="Center"
+                                      Height="38"/>
+
+                        </StackPanel>
+
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+
+            <!-- ========================================================= -->
+            <!-- 3. جدول إسنادات المناوبات                                -->
+            <!-- ========================================================= -->
+
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}"
+                    Visibility="{Binding CanViewAssignments, Converter={StaticResource BoolToVis}}">
+
                 <Grid>
+
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Text="❹ جدول المناوبات المسندة" Style="{StaticResource CardHeaderStyle}"/>
+                    <TextBlock Grid.Row="0"
+                               Text="قائمة إسنادات المناوبات"
+                               Style="{StaticResource CardHeaderStyle}"
+                               Margin="0,0,0,8"/>
 
-                    <!-- البحث والتصفية -->
-                    <Grid Grid.Row="1" Margin="0,5,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
 
-                        <TextBox Grid.Column="0"
-                                 Style="{StaticResource searchTextBoxStyle}"
-                                 Tag="ابحث باسم الموظف"
-                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
-
-                        <ComboBox Grid.Column="1"
-                                  Margin="5,0,0,0"
-                                  Style="{StaticResource ModernComboBoxStyle}"
-                                  ItemsSource="{Binding ShiftFilters}"
-                                  SelectedItem="{Binding SelectedShiftFilter}"
-                                  Height="38"/>
-                    </Grid>
-
-                    <!-- جدول البيانات -->
-                    <DataGrid Grid.Row="2"
+                    <DataGrid Grid.Row="1"
                               ItemsSource="{Binding AssignmentsList}"
                               AutoGenerateColumns="False"
                               CanUserAddRows="False"
@@ -122,84 +244,286 @@
                               HeadersVisibility="Column"
                               GridLinesVisibility="Horizontal"
                               HorizontalGridLinesBrush="#EDF0F4"
-                              RowHeight="42"
+                              RowHeight="52"
                               FontSize="12"
                               Background="White"
-                             
                               AlternatingRowBackground="#FAFCFE"
                               FlowDirection="RightToLeft">
 
                         <DataGrid.Columns>
-                            <DataGridTextColumn Header="الموظف"      Binding="{Binding EmployeeName}"   Width="2*"/>
-                            <DataGridTextColumn Header="التخصص"      Binding="{Binding Specialization}" Width="*"/>
-                            <DataGridTextColumn Header="الوردية"     Binding="{Binding ShiftName}"      Width="*"/>
-                            <DataGridTextColumn Header="من الساعة"   Binding="{Binding StartTime}"      Width="*"/>
-                            <DataGridTextColumn Header="إلى الساعة"  Binding="{Binding EndTime}"        Width="*"/>
-                            <DataGridTextColumn Header="الأيام"      Binding="{Binding WorkDaysArabic}" Width="2*"/>
 
-                            <DataGridTemplateColumn Header="الحالة" Width="*">
+                            <!-- الموظف والتخصص -->
+                            <DataGridTemplateColumn Header="الموظف"
+                                                    Width="1.8*">
+
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border Background="#E5F7EC" CornerRadius="5" Padding="8,4" HorizontalAlignment="Center">
-                                            <TextBlock Text="{Binding Status}" Foreground="#219653" FontWeight="SemiBold"/>
-                                        </Border>
+
+                                        <StackPanel VerticalAlignment="Center"
+                                                    Margin="4,0">
+
+                                            <TextBlock Text="{Binding EmployeeName}"
+                                                       FontWeight="Bold"
+                                                       FontSize="12.5"
+                                                       Foreground="#0F172A"/>
+
+                                            <TextBlock Text="{Binding Specialization, TargetNullValue='غير محدد'}"
+                                                       FontSize="11"
+                                                       Foreground="#64748B"
+                                                       Margin="0,2,0,0"/>
+
+                                        </StackPanel>
+
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
+
                             </DataGridTemplateColumn>
 
-                            <DataGridTemplateColumn Header="الإجراءات" Width="2*">
+
+                            <!-- الوردية وأيام التكرار -->
+                            <DataGridTemplateColumn Header="الوردية وأيام التكرار"
+                                                    Width="1.7*">
+
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+
+                                        <StackPanel VerticalAlignment="Center"
+                                                    Margin="4,0">
+
+                                            <TextBlock Text="{Binding ShiftName}"
+                                                       FontWeight="SemiBold"
+                                                       FontSize="12.5"
+                                                       Foreground="#0284C7"/>
+
+                                            <TextBlock Text="{Binding WorkDaysArabic}"
+                                                       FontSize="11"
+                                                       Foreground="#475569"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding WorkDaysArabic}"
+                                                       Margin="0,2,0,0"/>
+
+                                        </StackPanel>
+
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+
+                            </DataGridTemplateColumn>
+
+
+                            <!-- وقت العمل -->
+                            <DataGridTemplateColumn Header="وقت العمل"
+                                                    Width="1.1*">
+
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+
+                                        <TextBlock VerticalAlignment="Center"
+                                                   HorizontalAlignment="Center"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#1E293B"
+                                                   FlowDirection="LeftToRight">
+
+                                            <Run Text="{Binding StartTime, Mode=OneWay}"/>
+                                            <Run Text=" - "/>
+                                            <Run Text="{Binding EndTime, Mode=OneWay}"/>
+
+                                        </TextBlock>
+
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+
+                            </DataGridTemplateColumn>
+
+
+                            <!-- فترة السريان -->
+                            <DataGridTemplateColumn Header="فترة السريان"
+                                                    Width="1.4*">
+
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+
+                                        <TextBlock VerticalAlignment="Center"
+                                                   HorizontalAlignment="Center"
+                                                   FontSize="11.5"
+                                                   Foreground="#334155">
+
+                                            <Run Text="{Binding EffectiveFrom, Mode=OneWay}"/>
+                                            <Run Text=" – "/>
+                                            <Run Text="{Binding EffectiveTo, Mode=OneWay, TargetNullValue='مستمرة'}"
+                                                 FontWeight="SemiBold"
+                                                 Foreground="#0F766E"/>
+
+                                        </TextBlock>
+
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+
+                            </DataGridTemplateColumn>
+
+
+                            <!-- حالة الإسناد -->
+                            <DataGridTemplateColumn Header="الحالة"
+                                                    Width="0.9*">
+
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+
+                                        <Border CornerRadius="6"
+                                                Padding="10,4"
+                                                HorizontalAlignment="Center"
+                                                VerticalAlignment="Center">
+
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+
+                                                    <Setter Property="Background"
+                                                            Value="#E5F7EC"/>
+
+                                                    <Style.Triggers>
+
+                                                        <DataTrigger Binding="{Binding Status}"
+                                                                     Value="Cancelled">
+
+                                                            <Setter Property="Background"
+                                                                    Value="#FEE2E2"/>
+
+                                                        </DataTrigger>
+
+                                                    </Style.Triggers>
+
+                                                </Style>
+                                            </Border.Style>
+
+
+                                            <TextBlock FontWeight="SemiBold"
+                                                       FontSize="11.5">
+
+                                                <TextBlock.Style>
+                                                    <Style TargetType="TextBlock">
+
+                                                        <Setter Property="Text"
+                                                                Value="{Binding Status}"/>
+
+                                                        <Setter Property="Foreground"
+                                                                Value="#15803D"/>
+
+                                                        <Style.Triggers>
+
+                                                            <DataTrigger Binding="{Binding Status}"
+                                                                         Value="Active">
+
+                                                                <Setter Property="Text"
+                                                                        Value="نشطة"/>
+
+                                                            </DataTrigger>
+
+                                                            <DataTrigger Binding="{Binding Status}"
+                                                                         Value="Cancelled">
+
+                                                                <Setter Property="Text"
+                                                                        Value="ملغاة"/>
+
+                                                                <Setter Property="Foreground"
+                                                                        Value="#B91C1C"/>
+
+                                                            </DataTrigger>
+
+                                                        </Style.Triggers>
+
+                                                    </Style>
+                                                </TextBlock.Style>
+
+                                            </TextBlock>
+
+                                        </Border>
+
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+
+                            </DataGridTemplateColumn>
+
+
+                            <!-- الإجراءات -->
+                            <DataGridTemplateColumn Header="الإجراءات"
+                                                    Width="1.9*">
+
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+
+                                        <StackPanel Orientation="Horizontal"
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center">
+
+                                            <!-- عرض التفاصيل -->
                                             <Button Content="👁️ عرض"
-                        Style="{StaticResource ViewBButtonStyle}"
-                        Margin="0,0,5,0"/>
-                      
-                                            <Button Content="تعديل"
-                                              Style="{StaticResource EditButtonStyle}"
-                                                Command="{Binding DataContext.EditShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    Style="{StaticResource ViewBButtonStyle}"
+                                                    Margin="0,0,4,0"
+                                                    Visibility="{Binding DataContext.CanViewAssignmentDetails, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.ViewAssignmentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                                     CommandParameter="{Binding}"/>
 
 
+                                            <!-- تعديل الإسناد -->
+                                            <Button Content="تعديل"
+                                                    Style="{StaticResource EditButtonStyle}"
+                                                    Margin="0,0,4,0"
+                                                    Visibility="{Binding DataContext.CanUpdateAssignment, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.EditShiftCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}"/>
+
+
+                                            <!-- إنهاء الإسناد -->
+                                            <Button Content="إنهاء"
+                                                    Background="#FEE2E2"
+                                                    Foreground="#B91C1C"
+                                                    BorderBrush="#FECACA"
+                                                    BorderThickness="1"
+                                                    FontWeight="SemiBold"
+                                                    FontSize="11.5"
+                                                    Padding="8,4"
+                                                    Cursor="Hand"
+                                                    ToolTip="إنهاء أو إيقاف هذا الإسناد"
+                                                    Visibility="{Binding DataContext.CanEndAssignment, RelativeSource={RelativeSource AncestorType=DataGrid}, Converter={StaticResource BoolToVis}}"
+                                                    Command="{Binding DataContext.EndAssignmentCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                    CommandParameter="{Binding}">
+
+                                                <Button.Resources>
+                                                    <Style TargetType="Border">
+                                                        <Setter Property="CornerRadius" Value="5"/>
+                                                    </Style>
+                                                </Button.Resources>
+
+                                            </Button>
 
                                         </StackPanel>
+
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
+
                             </DataGridTemplateColumn>
+
                         </DataGrid.Columns>
                     </DataGrid>
+
                 </Grid>
             </Border>
 
 
-            <!--  الشريط السفلي: الترقيم (Pagination) + إجمالي الموظفين + زر الطباعة -->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
-                <Grid Margin="10,4">
-                    <Grid.ColumnDefinitions>
-                        <!-- أزرار الترقيم في اليمين -->
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                        <!-- نص العرض + طباعة الجدول في اليسار -->
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
+            <!-- ========================================================= -->
+            <!-- 4. الشريط السفلي: ملخص النتائج فقط                         -->
+            <!-- ========================================================= -->
 
-                    <!-- أزرار الصفحات (1، 2، 3، 4 كما في الصورة) -->
-                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Button Content="→" Width="28" Height="28" Background="White" BorderBrush="#CBD5E1" Margin="2,0"/>
-                        <Border Width="28" Height="28" Background="#0066CC" CornerRadius="4" Margin="2,0">
-                            <TextBlock Text="1" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <Button Content="2" Width="28" Height="28" Background="White" BorderBrush="#CBD5E1" Margin="2,0"/>
-                        <Button Content="3" Width="28" Height="28" Background="White" BorderBrush="#CBD5E1" Margin="2,0"/>
-                        <Button Content="4" Width="28" Height="28" Background="White" BorderBrush="#CBD5E1" Margin="2,0"/>
-                        <Button Content="←" Width="28" Height="28" Background="White" BorderBrush="#CBD5E1" Margin="2,0"/>
-                    </StackPanel>
+            <Border Grid.Row="4"
+                    Style="{StaticResource MainBorderStyle}"
+                    Visibility="{Binding CanViewAssignments, Converter={StaticResource BoolToVis}}">
 
-                    <!-- إجمالي الموظفين + زر الطباعة بنمطك -->
-                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding PaginationSummary, FallbackValue='عرض 1 - 10 من 32 موظف'}" Foreground="#475569" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,15,0"/>
-                        <RadioButton Content="طباعة الجدول" Command="{Binding PrintScheduleCommand}" Style="{StaticResource ButtonPrint}"/>
-                    </StackPanel>
+                <Grid Margin="6,2">
+
+                    <TextBlock Text="{Binding PaginationSummary, FallbackValue='إجمالي النتائج المعروضة: 0 إسناد'}"
+                               Foreground="#475569"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"/>
+
                 </Grid>
             </Border>
 

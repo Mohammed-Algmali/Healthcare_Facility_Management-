@@ -1,118 +1,216 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 
 namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.Shift
 {
     /// <summary>
-    /// نموذج العرض (ViewModel) الخاص بنافذة تعديل بيانات الوردية.
-    /// يتولى إدارة ربط البيانات (Data Binding)، التحقق من صحة المدخلات،
-    /// وإرسال التعديلات إلى الخادم عبر خدمة الورديات (ShiftService).
+    /// نموذج العرض الخاص بتعديل بيانات الوردية.
+    /// يدير صلاحيات الحقول، ومقارنة القيم الأصلية والجديدة،
+    /// وإرسال الحقول التي تغيرت فقط إلى الباك إند.
     /// </summary>
     public class EditShiftViewModel : ViewModelBase
     {
-        /// <summary>
-        /// خدمة الاتصال بواجهة برمجة التطبيقات (API) الخاصة بإدارة الورديات.
-        /// </summary>
+        // خدمة الاتصال بالباك إند
         private readonly ShiftService _shiftService = new ShiftService();
 
         // =====================================================================
-        // 1. البيانات التعريفية والمحسوبة (للقراءة فقط)
+        // 1. حفظ القيم الأصلية للوردية قبل التعديل
+        // =====================================================================
+
+        // الاحتفاظ بالقيم الأصلية لاكتشاف الحقول التي تغيرت
+        private readonly string _originalShiftName;
+        private readonly string _originalStartTime;
+        private readonly string _originalEndTime;
+        private readonly int _originalGracePeriodMinutes;
+        private readonly double _originalTotalHours;
+        private readonly string _originalShiftType;
+        private readonly string _originalShiftStatus;
+
+        // =====================================================================
+        // 2. الصلاحيات المرتبطة بحقول الوردية
         // =====================================================================
 
         /// <summary>
-        /// المعرف الفريد للوردية المراد تعديلها (Primary Key).
+        /// صلاحية تنفيذ عملية تعديل الوردية.
+        /// </summary>
+        public bool CanUpdateShift =>
+            UserSession.HasPermission(PermissionCodes.Shifts.Update);
+
+        /// <summary>
+        /// صلاحية تعديل اسم الوردية.
+        /// </summary>
+        public bool CanEditShiftName =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateName);
+
+        /// <summary>
+        /// صلاحية تعديل وقت البداية.
+        /// </summary>
+        public bool CanEditStartTime =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateStartTime);
+
+        /// <summary>
+        /// صلاحية تعديل وقت النهاية.
+        /// </summary>
+        public bool CanEditEndTime =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateEndTime);
+
+        /// <summary>
+        /// صلاحية تعديل فترة السماح.
+        /// </summary>
+        public bool CanEditGracePeriod =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateGracePeriod);
+
+        /// <summary>
+        /// صلاحية تعديل إجمالي ساعات العمل.
+        /// </summary>
+        public bool CanEditTotalHours =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateTotalHours);
+
+        /// <summary>
+        /// صلاحية تعديل نوع الوردية.
+        /// </summary>
+        public bool CanEditShiftType =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateType);
+
+        /// <summary>
+        /// صلاحية تعديل حالة الوردية.
+        /// </summary>
+        public bool CanEditShiftStatus =>
+            UserSession.HasPermission(PermissionCodes.Shifts.UpdateStatus);
+
+        // =====================================================================
+        // 3. البيانات التعريفية والمحسوبة
+        // =====================================================================
+
+        /// <summary>
+        /// المعرف الفريد للوردية.
         /// </summary>
         public int ShiftId { get; set; }
 
         private double _totalHours;
+
         /// <summary>
-        /// إجمالي ساعات العمل المحسوبة للوردية (يُحدّث تلقائياً من الخادم بعد الحفظ).
+        /// إجمالي ساعات العمل المحسوبة للوردية.
         /// </summary>
         public double TotalHours
         {
             get => _totalHours;
-            set { _totalHours = value; OnPropertyChanged(); }
+            set
+            {
+                _totalHours = value;
+                OnPropertyChanged();
+            }
         }
 
         private bool _isOvernight;
+
         /// <summary>
-        /// مؤشر يوضح ما إذا كانت الوردية تمتد لليوم التالي (وردية مبيت/ليلية).
+        /// تحديد ما إذا كانت الوردية تمتد إلى اليوم التالي.
         /// </summary>
         public bool IsOvernight
         {
             get => _isOvernight;
-            set { _isOvernight = value; OnPropertyChanged(); }
+            set
+            {
+                _isOvernight = value;
+                OnPropertyChanged();
+            }
         }
 
         // =====================================================================
-        // 2. البيانات الأساسية للوردية (Shifts)
+        // 4. البيانات الأساسية للوردية
         // =====================================================================
 
         private string _shiftName = string.Empty;
+
         /// <summary>
-        /// اسم الوردية (مثال: الوردية الصباحية، الوردية المسائية).
+        /// اسم الوردية.
         /// </summary>
         public string ShiftName
         {
             get => _shiftName;
-            set { _shiftName = value; OnPropertyChanged(); }
+            set
+            {
+                _shiftName = value;
+                OnPropertyChanged();
+            }
         }
 
         private string _startTime = "08:00:00";
+
         /// <summary>
-        /// وقت بداية الوردية بصيغة نصية (HH:mm أو HH:mm:ss).
+        /// وقت بداية الوردية.
         /// </summary>
         public string StartTime
         {
             get => _startTime;
-            set { _startTime = value; OnPropertyChanged();
+            set
+            {
+                _startTime = value;
+                OnPropertyChanged();
+
+                // إعادة حساب ساعات العمل عند تغيير وقت البداية
                 CalculateTotalHours();
             }
         }
 
         private string _endTime = "16:00:00";
+
         /// <summary>
-        /// وقت نهاية الوردية بصيغة نصية (HH:mm أو HH:mm:ss).
+        /// وقت نهاية الوردية.
         /// </summary>
         public string EndTime
         {
             get => _endTime;
-            set {
-                _endTime = value; OnPropertyChanged();
+            set
+            {
+                _endTime = value;
+                OnPropertyChanged();
+
+                // إعادة حساب ساعات العمل عند تغيير وقت النهاية
                 CalculateTotalHours();
             }
         }
 
         private int _gracePeriodMinutes = 15;
+
         /// <summary>
-        /// فترة السماح بالدقائق المسموح بها لتأخر الموظف قبل احتساب التأخير.
+        /// فترة السماح بالتأخير بالدقائق.
         /// </summary>
         public int GracePeriodMinutes
         {
             get => _gracePeriodMinutes;
-            set { _gracePeriodMinutes = value; OnPropertyChanged(); }
+            set
+            {
+                _gracePeriodMinutes = value;
+                OnPropertyChanged();
+            }
         }
 
         // =====================================================================
-        // 3. التصنيف والحالة ومؤشر التحميل
+        // 5. نوع الوردية وحالتها
         // =====================================================================
 
         private string _shiftType = "صباحية";
+
         /// <summary>
-        /// تصنيف نوع الوردية (صباحية، مسائية، ليلية، مرنة).
+        /// نوع الوردية.
         /// </summary>
         public string ShiftType
         {
             get => _shiftType;
-            set { _shiftType = value; OnPropertyChanged(); }
+            set
+            {
+                _shiftType = value;
+                OnPropertyChanged();
+            }
         }
 
         /// <summary>
-        /// القائمة المنسدلة لأنواع الورديات المتاحة في النظام.
+        /// أنواع الورديات المتاحة.
         /// </summary>
         public List<string> ShiftTypesList { get; } = new List<string>
         {
@@ -123,144 +221,436 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
         };
 
         private string? _shiftStatus = "Active";
+
         /// <summary>
-        /// حالة تفعيل الوردية في النظام (Active أو Inactive).
+        /// حالة تفعيل الوردية.
         /// </summary>
         public string? ShiftStatus
         {
             get => _shiftStatus;
-            set { _shiftStatus = value; OnPropertyChanged(); }
+            set
+            {
+                _shiftStatus = value;
+                OnPropertyChanged();
+            }
         }
 
         /// <summary>
-        /// القائمة المنسدلة لحالات الوردية المتاحة.
+        /// الحالات المتاحة للوردية.
         /// </summary>
-        public List<string> StatusesList { get; } = new List<string> { "Active", "Inactive" };
+        public List<string> StatusesList { get; } = new List<string>
+        {
+            "Active",
+            "Inactive"
+        };
+
+        // =====================================================================
+        // 6. مؤشر التحميل ورسائل الحالة
+        // =====================================================================
 
         private bool _isLoading;
+
         /// <summary>
-        /// مؤشر حالة التحميل لإظهار شريط التقدم وتعطيل الأزرار أثناء الاتصال بالخادم.
+        /// مؤشر تنفيذ عملية التعديل.
         /// </summary>
         public bool IsLoading
         {
             get => _isLoading;
-            set { _isLoading = value; OnPropertyChanged(); }
+            set
+            {
+                _isLoading = value;
+                OnPropertyChanged();
+
+                // إعادة تقييم حالة زر الحفظ
+                SaveCommand?.RaiseCanExecuteChanged();
+            }
         }
 
         // =====================================================================
-        // 4. الأوامر (Commands)
+        // 7. الأوامر
         // =====================================================================
 
         /// <summary>
-        /// أمر حفظ التعديلات وإرسالها إلى الخادم.
+        /// أمر حفظ التعديلات.
         /// </summary>
         public RelayCommand SaveCommand { get; }
 
         /// <summary>
-        /// أمر إلغاء العملية وإغلاق نافذة التعديل دون حفظ.
+        /// أمر إلغاء التعديل.
         /// </summary>
         public RelayCommand CancelCommand { get; }
 
         // =====================================================================
-        // 5. الباني (Constructor) — تعبئة الحقول من البيانات المجلوبة
+        // 8. المُنشئ وتهيئة البيانات
         // =====================================================================
 
         /// <summary>
-        /// تهيئة نموذج العرض وتعبئة جميع الحقول ببيانات الوردية القادمة من الخادم.
+        /// تهيئة بيانات الوردية وحفظ نسخة من القيم الأصلية للمقارنة.
         /// </summary>
-        /// <param name="shift">كائن استجابة تفاصيل الوردية المجلوب عبر GetShiftByIdAsync.</param>
         public EditShiftViewModel(ShiftResponseModel shift)
         {
-            if (shift != null)
-            {
-                ShiftId = shift.ShiftId;
-                ShiftName = shift.ShiftName;
-                StartTime = shift.StartTime;
-                EndTime = shift.EndTime;
-                GracePeriodMinutes = shift.GracePeriodMinutes;
-                ShiftType = string.IsNullOrWhiteSpace(shift.ShiftType) ? "صباحية" : shift.ShiftType;
-                ShiftStatus = shift.ShiftStatus ?? "Active";
-                TotalHours = shift.TotalHours;
-               
-            }
+            if (shift == null)
+                throw new ArgumentNullException(nameof(shift));
 
-            // ربط الأوامر بالدوال التنفيذية مع تمرير كائن النافذة الحالية
-            SaveCommand = new RelayCommand(async param => await ExecuteUpdateShiftAsync(param));
-            CancelCommand = new RelayCommand(param => ExecuteCancel(param));
+            // تعبئة بيانات الوردية الحالية
+            ShiftId = shift.ShiftId;
+            ShiftName = shift.ShiftName ?? string.Empty;
+            StartTime = shift.StartTime ?? "08:00:00";
+            EndTime = shift.EndTime ?? "16:00:00";
+            GracePeriodMinutes = shift.GracePeriodMinutes;
+
+            ShiftType = string.IsNullOrWhiteSpace(shift.ShiftType)
+                ? "صباحية"
+                : shift.ShiftType;
+
+            ShiftStatus = shift.ShiftStatus ?? "Active";
+
+            // الاحتفاظ بالقيمة الأصلية لساعات العمل بعد حساب الأوقات
+            TotalHours = shift.TotalHours;
+
+            // حفظ القيم الأصلية قبل أن يبدأ المستخدم بالتعديل
+            _originalShiftName = ShiftName;
+            _originalStartTime = StartTime;
+            _originalEndTime = EndTime;
+            _originalGracePeriodMinutes = GracePeriodMinutes;
+            _originalTotalHours = TotalHours;
+            _originalShiftType = ShiftType;
+            _originalShiftStatus = ShiftStatus;
+
+            // ربط أمر الحفظ مع التحقق من الصلاحية وحالة التحميل
+            SaveCommand = new RelayCommand(
+                executeAsync: async parameter =>
+                    await ExecuteUpdateShiftAsync(parameter),
+                canExecute: parameter =>
+                    CanUpdateShift && !IsLoading
+            );
+
+            // ربط أمر الإلغاء
+            CancelCommand = new RelayCommand(
+                parameter => ExecuteCancel(parameter)
+            );
         }
 
         // =====================================================================
-        // 6. الدوال التنفيذية (التحقق، الحفظ، والإلغاء)
+        // 9. التحقق من صيغة الوقت
         // =====================================================================
 
         /// <summary>
-        /// التحقق من صحة المدخلات، بناء نموذج التحديث، وإرسال الطلب إلى FastAPI.
+        /// التأكد من صحة الوقت وأنه يقع ضمن ساعات اليوم.
         /// </summary>
-        /// <param name="windowObj">مرجع نافذة التعديل الحالية لإغلاقها عند نجاح العملية.</param>
-        private async Task ExecuteUpdateShiftAsync(object windowObj)
+        private static bool TryParseShiftTime(
+            string? value,
+            out TimeSpan parsedTime)
         {
-            // 1. التحقق من عدم ترك اسم الوردية فارغاً
-            if (string.IsNullOrWhiteSpace(ShiftName))
+            if (!TimeSpan.TryParse(value, out parsedTime))
+                return false;
+
+            return parsedTime >= TimeSpan.Zero &&
+                   parsedTime < TimeSpan.FromDays(1);
+        }
+
+        // =====================================================================
+        // 10. تنفيذ التعديل الجزئي
+        // =====================================================================
+
+        /// <summary>
+        /// مقارنة القيم الحالية بالأصلية،
+        /// والتحقق من صلاحية كل حقل،
+        /// ثم إرسال الحقول المتغيرة فقط.
+        /// </summary>
+        private async Task ExecuteUpdateShiftAsync(object? windowObj)
+        {
+            // -------------------------------------------------------------
+            // أولاً: التحقق من صلاحية العملية الأساسية
+            // -------------------------------------------------------------
+
+            if (!CanUpdateShift)
             {
-                MessageBox.Show("يرجى إدخال اسم الوردية.", "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ToastNotificationWindow.ShowToast(
+                    "ليس لديك صلاحية تعديل الورديات.",
+                    isError: true
+                );
+
                 return;
             }
 
-            // 2. التحقق من صحة صيغة وقت البداية والنهاية وتحويلهما إلى TimeSpan
-            if (!TimeSpan.TryParse(StartTime, out var parsedStart) ||
-                !TimeSpan.TryParse(EndTime, out var parsedEnd))
+            // -------------------------------------------------------------
+            // ثانياً: التحقق من صحة المدخلات
+            // -------------------------------------------------------------
+
+            if (string.IsNullOrWhiteSpace(ShiftName))
             {
-                MessageBox.Show("يرجى إدخال وقت البداية والنهاية بصيغة صحيحة (مثال: 08:00 أو 08:00:00).",
-                                "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ToastNotificationWindow.ShowToast(
+                    "يرجى إدخال اسم الوردية.",
+                    isError: true
+                );
+
                 return;
             }
+
+            if (!TryParseShiftTime(StartTime, out var parsedStart) ||
+                !TryParseShiftTime(EndTime, out var parsedEnd))
+            {
+                ToastNotificationWindow.ShowToast(
+                    "يرجى إدخال وقت البداية والنهاية بصيغة صحيحة (08:00 أو 08:00:00).",
+                    isError: true
+                );
+
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(ShiftType) ||
+                string.IsNullOrWhiteSpace(ShiftStatus))
+            {
+                ToastNotificationWindow.ShowToast(
+                    "يرجى تحديد نوع الوردية وحالتها.",
+                    isError: true
+                );
+
+                return;
+            }
+
+            if (GracePeriodMinutes < 0)
+            {
+                ToastNotificationWindow.ShowToast(
+                    "لا يمكن أن تكون فترة السماح قيمة سالبة.",
+                    isError: true
+                );
+
+                return;
+            }
+
+            // -------------------------------------------------------------
+            // ثالثاً: إنشاء نموذج التعديل الجزئي
+            // -------------------------------------------------------------
+
+            // النموذج يبدأ فارغاً؛ ولن نضيف إليه إلا الحقول المتغيرة
+            var updateRequest = new ShiftUpdateRequestModel();
+
+            // قائمة الحقول التي تغيرت ولا يمتلك المستخدم صلاحية تعديلها
+            var unauthorizedFields = new List<string>();
+
+            // -------------------------------------------------------------
+            // 1. مقارنة اسم الوردية
+            // -------------------------------------------------------------
+
+            if (!string.Equals(
+                ShiftName.Trim(),
+                _originalShiftName.Trim(),
+                StringComparison.Ordinal))
+            {
+                if (CanEditShiftName)
+                {
+                    updateRequest.ShiftName = ShiftName.Trim();
+                }
+                else
+                {
+                    unauthorizedFields.Add("اسم الوردية");
+                }
+            }
+
+            // -------------------------------------------------------------
+            // 2. مقارنة وقت البداية
+            // -------------------------------------------------------------
+
+            TimeSpan.TryParse(_originalStartTime, out var originalStart);
+
+            if (parsedStart != originalStart)
+            {
+                if (CanEditStartTime)
+                {
+                    updateRequest.StartTime =
+                        parsedStart.ToString(@"hh\:mm\:ss");
+                }
+                else
+                {
+                    unauthorizedFields.Add("وقت البداية");
+                }
+            }
+
+            // -------------------------------------------------------------
+            // 3. مقارنة وقت النهاية
+            // -------------------------------------------------------------
+
+            TimeSpan.TryParse(_originalEndTime, out var originalEnd);
+
+            if (parsedEnd != originalEnd)
+            {
+                if (CanEditEndTime)
+                {
+                    updateRequest.EndTime =
+                        parsedEnd.ToString(@"hh\:mm\:ss");
+                }
+                else
+                {
+                    unauthorizedFields.Add("وقت النهاية");
+                }
+            }
+
+            // -------------------------------------------------------------
+            // 4. مقارنة فترة السماح
+            // -------------------------------------------------------------
+
+            if (GracePeriodMinutes != _originalGracePeriodMinutes)
+            {
+                if (CanEditGracePeriod)
+                {
+                    updateRequest.GracePeriodMinutes =
+                        GracePeriodMinutes;
+                }
+                else
+                {
+                    unauthorizedFields.Add("دقائق السماح بالتأخير");
+                }
+            }
+
+            // -------------------------------------------------------------
+            // 5. مقارنة نوع الوردية
+            // -------------------------------------------------------------
+
+            if (!string.Equals(
+                ShiftType.Trim(),
+                _originalShiftType.Trim(),
+                StringComparison.Ordinal))
+            {
+                if (CanEditShiftType)
+                {
+                    updateRequest.ShiftType = ShiftType.Trim();
+                }
+                else
+                {
+                    unauthorizedFields.Add("نوع الوردية");
+                }
+            }
+
+            // -------------------------------------------------------------
+            // 6. مقارنة حالة الوردية
+            // -------------------------------------------------------------
+
+            if (!string.Equals(
+                ShiftStatus,
+                _originalShiftStatus,
+                StringComparison.Ordinal))
+            {
+                if (CanEditShiftStatus)
+                {
+                    updateRequest.ShiftStatus = ShiftStatus;
+                }
+                else
+                {
+                    unauthorizedFields.Add("حالة الوردية");
+                }
+            }
+
+            // -------------------------------------------------------------
+            // 7. مقارنة إجمالي ساعات العمل
+            // -------------------------------------------------------------
+
+            // إجمالي الساعات قيمة محسوبة من أوقات البداية والنهاية.
+            // لا نرسلها إلا إذا تغيرت وكانت صلاحية تعديلها ممنوحة.
+            if (Math.Abs(TotalHours - _originalTotalHours) > 0.0001 &&
+                CanEditTotalHours)
+            {
+                updateRequest.TotalHours = TotalHours;
+            }
+
+            // -------------------------------------------------------------
+            // رابعاً: منع التعديل إذا كانت هناك حقول متغيرة غير مسموحة
+            // -------------------------------------------------------------
+
+            if (unauthorizedFields.Count > 0)
+            {
+                ToastNotificationWindow.ShowToast(
+                    "غير مسموح لك بتعديل الحقول التالية: " +
+                    string.Join("، ", unauthorizedFields),
+                    isError: true
+                );
+
+                return;
+            }
+
+            // -------------------------------------------------------------
+            // خامساً: منع إرسال طلب فارغ
+            // -------------------------------------------------------------
+
+            bool hasChanges =
+                updateRequest.ShiftName != null ||
+                updateRequest.StartTime != null ||
+                updateRequest.EndTime != null ||
+                updateRequest.GracePeriodMinutes.HasValue ||
+                updateRequest.TotalHours.HasValue ||
+                updateRequest.ShiftType != null ||
+                updateRequest.ShiftStatus != null;
+
+            if (!hasChanges)
+            {
+                ToastNotificationWindow.ShowToast(
+                    "لم يتم إجراء أي تغييرات على بيانات الوردية.",
+                    isError: false
+                );
+
+                return;
+            }
+
+            // -------------------------------------------------------------
+            // سادساً: إرسال التعديلات إلى الباك إند
+            // -------------------------------------------------------------
 
             IsLoading = true;
 
-            // 3. تجهيز كائن طلب التعديل (ShiftUpdateRequestModel) بالبيانات النظيفة
-            var updateRequest = new ShiftUpdateRequestModel
+            try
             {
-                ShiftName = this.ShiftName?.Trim(),
-                StartTime = parsedStart.ToString(@"hh\:mm\:ss"),
-                EndTime = parsedEnd.ToString(@"hh\:mm\:ss"),
-                GracePeriodMinutes = this.GracePeriodMinutes,
-                ShiftType = this.ShiftType?.Trim(),
-                ShiftStatus = this.ShiftStatus,
-                TotalHours = this.TotalHours // <-- إرسال القيمة المحسوبة بدلاً من الصفر الافتراضي
-            };
+                var (success, data, error) =
+                    await _shiftService.UpdateShiftAsync(
+                        ShiftId,
+                        updateRequest
+                    );
 
-            // 4. إرسال طلب التحديث إلى الخادم وانتظار النتيجة
-            var (success, data, error) = await _shiftService.UpdateShiftAsync(this.ShiftId, updateRequest);
-
-            IsLoading = false;
-
-            // 5. معالجة الاستجابة: إظهار رسالة النجاح وإغلاق النافذة أو عرض الخطأ
-            if (success && data != null)
-            {
-                MessageBox.Show($"تم تحديث بيانات الوردية ({data.ShiftName}) بنجاح!",
-                                "نجاح العملية", MessageBoxButton.OK, MessageBoxImage.Information);
-
-                if (windowObj is Window win)
+                if (success && data != null)
                 {
-                    win.DialogResult = true;
-                    win.Close();
+                    // عرض إشعار النجاح الموحد
+                    ToastNotificationWindow.ShowToast(
+                        $"تم تحديث بيانات الوردية ({data.ShiftName}) بنجاح.",
+                        isError: false
+                    );
+
+                    // إغلاق النافذة بنتيجة نجاح لتحديث القائمة الرئيسية
+                    if (windowObj is Window window)
+                    {
+                        window.DialogResult = true;
+                    }
+                }
+                else
+                {
+                    // عرض رسالة الخطأ القادمة من الخدمة
+                    ToastNotificationWindow.ShowToast(
+                        string.IsNullOrWhiteSpace(error)
+                            ? "تعذر تحديث بيانات الوردية."
+                            : $"تعذر تحديث بيانات الوردية: {error}",
+                        isError: true
+                    );
                 }
             }
-            else
+            catch
             {
-                MessageBox.Show($"فشل تحديث بيانات الوردية:\n{error}",
-                                "خطأ", MessageBoxButton.OK, MessageBoxImage.Error);
+                ToastNotificationWindow.ShowToast(
+                    "حدث خطأ غير متوقع أثناء تحديث بيانات الوردية.",
+                    isError: true
+                );
+            }
+            finally
+            {
+                // إعادة تفعيل النافذة والأمر بعد انتهاء العملية
+                IsLoading = false;
             }
         }
 
-        /// <summary>
-        /// إلغاء عملية التعديل وإغلاق النافذة مع إرجاع النتيجة false.
-        /// </summary>
-        /// <param name="windowObj">مرجع نافذة التعديل الحالية.</param>
-        /// 
+        // =====================================================================
+        // 11. حساب إجمالي ساعات العمل
+        // =====================================================================
 
         /// <summary>
-        /// احتساب إجمالي ساعات العمل وتحديد ما إذا كانت الوردية تمتد لليوم التالي (ليلية).
+        /// حساب مدة الوردية وتحديد امتدادها إلى اليوم التالي.
         /// </summary>
         private void CalculateTotalHours()
         {
@@ -269,8 +659,8 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
             {
                 var duration = end - start;
 
-                // إذا كان وقت النهاية أصغر أو يساوي وقت البداية (مثل 22:00 إلى 06:00)
-                // فهذا يعني أن الوردية تمتد لليوم التالي
+                // إذا كانت النهاية قبل البداية أو مساوية لها،
+                // فإن الوردية تمتد إلى اليوم التالي.
                 if (duration <= TimeSpan.Zero)
                 {
                     duration += TimeSpan.FromDays(1);
@@ -289,12 +679,23 @@ namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.HumanResources.S
                 IsOvernight = false;
             }
         }
-        private void ExecuteCancel(object windowObj)
+
+        // =====================================================================
+        // 12. إلغاء عملية التعديل
+        // =====================================================================
+
+        /// <summary>
+        /// إغلاق نافذة التعديل دون حفظ.
+        /// </summary>
+        private void ExecuteCancel(object? windowObj)
         {
-            if (windowObj is Window win)
+            // منع إغلاق النافذة أثناء إرسال التعديلات
+            if (IsLoading)
+                return;
+
+            if (windowObj is Window window)
             {
-                win.DialogResult = false;
-                win.Close();
+                window.DialogResult = false;
             }
         }
     }

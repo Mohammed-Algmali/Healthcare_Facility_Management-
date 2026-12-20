@@ -3,7 +3,12 @@ from fastapi import APIRouter, Depends, status, Path, Body, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.modules.auth.dependencies import get_current_user
+from app.modules.auth.dependencies import (
+    get_current_user,
+    require_permission,
+)
+
+from app.modules.permissions.services import PermissionAccessResult
 from app.modules.users.models import User
 from app.modules.users.schemas import (
     RoleCreate,
@@ -19,7 +24,7 @@ from app.modules.users.schemas import (
     UserManagementResponse,
 )
 from app.modules.users.services import RoleService, UserService, PatientService
-
+from app.modules.permissions.services import PermissionAccessResult
 
 # ==============================================================================
 # 1. تهيئة موجهات المسارات (Routers)
@@ -40,6 +45,61 @@ patient_router = APIRouter(
 )
 
 
+
+
+# ------------------------------------------------------------------------------
+# 3. جلب الأدوار النشطة لاختيار دور الموظف عند الإضافة
+# ------------------------------------------------------------------------------
+@roles_router.get(
+    "/active-for-employee",
+    response_model=List[RoleResponse],
+    status_code=status.HTTP_200_OK,
+    summary="جلب الأدوار النشطة لاختيار دور الموظف",
+)
+def get_active_roles_for_employee(
+    current_user: User = Depends(get_current_user),
+    access: PermissionAccessResult = Depends(
+        require_permission("employees.create")
+    ),
+    db: Session = Depends(get_db),
+):
+    """
+    جلب الأدوار النشطة التابعة للمنشأة الحالية فقط،
+    لاستخدامها في قائمة اختيار الدور عند إضافة موظف.
+    """
+
+    service = RoleService(db)
+
+    return service.get_active_roles_by_facility(
+        facility_id=current_user.FacilityId
+    )
+#\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # ==============================================================================
 # 2. مسارات الأدوار (Roles)
 # ==============================================================================
@@ -58,6 +118,8 @@ def create_new_role(
     return service.create_new_role(data)
 
 
+
+
 @roles_router.get(
     "/",
     response_model=List[RoleResponse],
@@ -68,6 +130,18 @@ def get_all_roles(db: Session = Depends(get_db)):
     """مسار إرجاع قائمة بجميع الأدوار لملء القوائم المنسدلة في شاشات الإدارة"""
     service = RoleService(db)
     return service.list_all_roles()
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # ==============================================================================

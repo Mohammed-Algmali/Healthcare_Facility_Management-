@@ -1,46 +1,72 @@
-﻿
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace MyClinicProject_VersionOne.Services
 {
-    public class ShiftService:BaseService
+    public class ShiftService : BaseService
     {
         /// <summary>
-        /// دالة إنشاء وردية جديدة وإرسالها إلى FastAPI بنفس أسلوب إنشاء المنشأة
+        /// إنشاء وردية جديدة بعد التحقق من صلاحية الإنشاء.
         /// </summary>
-        public async Task<(bool Success, ShiftResponseModel? Data, string ErrorMessage)> CreateShiftAsync(ShiftCreateRequestModel newShift)
+        public async Task<(bool Success, ShiftResponseModel? Data, string ErrorMessage)>
+            CreateShiftAsync(ShiftCreateRequestModel newShift)
         {
-            return await SendPostRequestAsync<ShiftResponseModel, ShiftCreateRequestModel>("/shifts/", newShift);
+            // التحقق من امتلاك صلاحية إنشاء وردية
+            if (!UserSession.HasPermission(PermissionCodes.Shifts.Create))
+            {
+                return (false, null, "ليس لديك صلاحية إنشاء وردية جديدة.");
+            }
+
+            return await SendPostRequestAsync<ShiftResponseModel, ShiftCreateRequestModel>(
+                "/shifts/",
+                newShift
+            );
         }
 
         /// <summary>
-        /// جلب جميع قوالب المناوبات (صباحي، مسائي، ليلي) التابعة للمنشأة الحالية
+        /// جلب جميع الورديات التابعة للمنشأة الحالية.
         /// </summary>
-        public async Task<(bool Success, List<ShiftResponseModel>? Data, string ErrorMessage)> GetAllShiftsAsync()
+        public async Task<(bool Success, List<ShiftResponseModel>? Data, string ErrorMessage)>
+            GetAllShiftsAsync()
         {
+            // التحقق من امتلاك صلاحية عرض قائمة الورديات
+            if (!UserSession.HasPermission(PermissionCodes.Shifts.ViewList))
+            {
+                return (false, null, "ليس لديك صلاحية عرض قائمة الورديات.");
+            }
+
             return await SendGetRequestAsync<List<ShiftResponseModel>>("/shifts/");
         }
 
-
-
-
-
-
-
-
-
-        // 1. جلب التفاصيل الكاملة للوردية لفتح نافذة التعديل (يحتاج كل الحقول لتعبئة المربعات)
-        public async Task<(bool Success, ShiftResponseModel? Data, string ErrorMessage)> GetShiftByIdAsync(int shiftId)
+        /// <summary>
+        /// جلب التفاصيل الكاملة لوردية محددة.
+        /// </summary>
+        public async Task<(bool Success, ShiftResponseModel? Data, string ErrorMessage)>
+            GetShiftByIdAsync(int shiftId)
         {
-            return await SendGetRequestAsync<ShiftResponseModel>($"/shifts/{shiftId}");
+            // التحقق من امتلاك صلاحية عرض تفاصيل الوردية
+            if (!UserSession.HasPermission(PermissionCodes.Shifts.ViewDetails))
+            {
+                return (false, null, "ليس لديك صلاحية عرض تفاصيل الوردية.");
+            }
+
+            return await SendGetRequestAsync<ShiftResponseModel>(
+                $"/shifts/{shiftId}"
+            );
         }
 
-        // 2. إرسال التعديلات وحفظها في الخادم
-        public async Task<(bool Success, ShiftResponseModel? Data, string ErrorMessage)> UpdateShiftAsync(int shiftId,
-            ShiftUpdateRequestModel model)
+        /// <summary>
+        /// إرسال تعديلات الوردية إلى الخادم بعد التحقق من صلاحية التعديل.
+        /// </summary>
+        public async Task<(bool Success, ShiftResponseModel? Data, string ErrorMessage)>
+            UpdateShiftAsync(int shiftId, ShiftUpdateRequestModel model)
         {
+            // التحقق من امتلاك صلاحية تعديل الورديات
+            if (!UserSession.HasPermission(PermissionCodes.Shifts.Update))
+            {
+                return (false, null, "ليس لديك صلاحية تعديل الورديات.");
+            }
+
             return await SendPutRequestAsync<ShiftResponseModel, ShiftUpdateRequestModel>(
                 $"/shifts/{shiftId}",
                 model
@@ -48,7 +74,6 @@ namespace MyClinicProject_VersionOne.Services
         }
 
 
-       
 
 
 
@@ -59,44 +84,6 @@ namespace MyClinicProject_VersionOne.Services
 
 
 
-
-
-
-        /// <summary>
-        /// إرسال طلب إسناد مناوبة جديدة للموظف وحفظها في قاعدة البيانات
-        /// </summary>
-        /// <param name="request">بيانات الإسناد (الموظف، الوردية، الأيام، التواريخ)</param>
-        /// <returns>تفاصيل الإسناد بعد الحفظ أو رسالة الخطأ</returns>
-        public async Task<(bool Success, EmployeeShiftResponseModel? Data, string ErrorMessage)> AssignEmployeeShiftAsync(EmployeeShiftCreateModel request)
-
-        {
-            // إرسال طلب POST عبر القالب الموحد في BaseService
-            return await SendPostRequestAsync<EmployeeShiftResponseModel, EmployeeShiftCreateModel>("/employee-shifts/assign", request);
-
-
-        }
-
-       /// <summary>
-        /// جلب جدول جميع المناوبات المسندة لموظفي المنشأة الحالية لعرضها في DataGrid
-        /// </summary>
-        /// <returns>قائمة الإسنادات مع أسماء الموظفين والورديات</returns>
-        public async Task<(bool Success, List<EmployeeShiftResponseModel>? Data, string ErrorMessage)> GetFacilityAssignmentsAsync()
-        {
-            // إرسال طلب GET (التوكن يحدد المنشأة تلقائياً في الباك إند)
-            return await SendGetRequestAsync<List<EmployeeShiftResponseModel>>("/employee-shifts/assignments");
-        }
-
-
-
-        ///
-        /// 
-        /// 
-
-        public async Task<(bool Success, EmployeeShiftResponseModel? Data, string ErrorMessage)> UpdateEmployeeShiftAsync(int employeeShiftId,EmployeeShiftUpdateRequestModel model)
-        {
-            return await SendPutRequestAsync<EmployeeShiftResponseModel, EmployeeShiftUpdateRequestModel>($"/employee-shifts/{employeeShiftId}",model);
-        }
-
-
+        
     }
 }
