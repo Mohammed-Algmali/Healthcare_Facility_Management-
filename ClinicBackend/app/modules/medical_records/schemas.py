@@ -165,48 +165,8 @@ class PatientChronicDiseaseListResponse(BaseModel):
 
 
 
-
 # ==============================================================================
-# 1. مخطط إضافة زيارة طبية جديدة (VisitCreate - Request Body)
-# ==============================================================================
-class VisitCreate(BaseModel):
-    """
-    البيانات التي يتم إرسالها من واجهة إضافة زيارة طبية في WPF
-    """
-
-    appointment_id: Optional[int] = None   # رقم الموعد إذا كانت الزيارة مرتبطة بموعد مسبق
-    medical_file_id: int                   # رقم الملف الطبي للمريض
-    Employee_id: int                       # رقم الطبيب المسؤول عن الزيارة
-    visit_type: str = "Consultation"        # نوع الزيارة (Consultation / Follow-up / Emergency)
-
-
-# ==============================================================================
-# 2. مخطط الاستجابة بعد إضافة زيارة طبية (VisitResponse)
-# ==============================================================================
-class VisitResponse(BaseModel):
-    """
-    البيانات التي يتم إرجاعها إلى الواجهة بعد نجاح إضافة الزيارة
-    """
-
-    visit_id: int                           # رقم الزيارة الذي تم إنشاؤه
-    appointment_id: Optional[int] = None    # رقم الموعد المرتبط بالزيارة
-    medical_file_id: int                    # رقم الملف الطبي للمريض
-    Employee_id: int                        # رقم الطبيب المسؤول عن الزيارة
-    visit_checkintime: datetime             # تاريخ ووقت حضور المريض
-    visit_checkouttime: Optional[datetime] = None  # تاريخ ووقت انتهاء الزيارة
-    visit_type: str                         # نوع الزيارة
-    visit_status: str                       # حالة الزيارة
-    created_at: datetime                    # تاريخ إنشاء الزيارة
-
-    class Config:
-        from_attributes = True
-
-
-
-
-
-# ==============================================================================
-# لاضافه فصيله الدم و حاله التدخين و الملاحات في الملف الطبي الخاص بالمريض 
+# لاضافه فصيله الدم و حاله التدخين و الملاحات في الملف الطبي الخاص بالمريض
 # ==============================================================================
 class MedicalHistoryUpdate(BaseModel):
     # فصيلة الدم، واسم الحقل مطابق للعمود الموجود في قاعدة البيانات
@@ -221,3 +181,139 @@ class MedicalHistoryUpdate(BaseModel):
     # ملاحظات طبية عامة للمريض
     notes: Optional[str] = Field(default=None, max_length=255)
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ==============================================================================
+# 2. مخطط الاستجابة بعد إضافة زيارة طبية (VisitResponse)
+# ==============================================================================
+class VisitResponse(BaseModel):
+    visit_id: int
+    appointment_id: Optional[int] = None
+    medical_file_id: int
+    Employee_id: int
+    visit_checkintime: Optional[datetime] = None
+    visit_checkouttime: Optional[datetime] = None
+    visit_type: str
+    visit_status: str
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
+
+
+class VisitCheckInResponse(BaseModel):
+    appointment_id: int
+
+
+from decimal import Decimal  # يوضع أعلى الملف
+
+
+class VisitListItemResponse(VisitResponse):
+    patient_id: int
+    patient_name: str
+    record_num: str
+    doctor_name: str
+    appointment_datetime: datetime
+    appointment_fee: Decimal
+
+class VisitStartResponse(BaseModel):
+    visit_id: int
+
+
+
+
+
+from app.modules.medical_records.Enums import DiagnosisType, DiagnosisStatus
+# ==========================================
+# عرض التشخيصات المسجلة في كتالوج النظام
+# ==========================================
+class DiagnosisListResponse(BaseModel):
+    """بيانات التشخيص التي تظهر عند تحميل قائمة التشخيصات."""
+
+    # نستخدم هذا الرقم عند ربط التشخيص بزيارة المريض.
+    diagnosis_catalog_id: int
+
+    # الكود والاسم المعروضان للتعرّف على التشخيص.
+    diagnosis_code: str
+    diagnosis_name: str
+
+    # التصنيف والوصف اختياريان حسب المودل الموجود في المشروع.
+    category: Optional[str] = None
+    description: Optional[str] = None
+
+    # يبيّن ما إذا كان التشخيص مفعّلًا في الكتالوج.
+    is_active: bool
+
+
+    # يسمح بقراءة البيانات مباشرة من كائن DiagnosisCatalog.
+    class Config:
+        from_attributes = True
+
+
+
+# ==========================================
+# بيانات تسجيل تشخيص أثناء الكشف على المريض
+# ==========================================
+class PatientDiagnosisCreate(BaseModel):
+    """البيانات التي ترسلها شاشة الكشف عند إضافة تشخيص للزيارة."""
+
+    # رقم الزيارة المفتوحة عند الطبيب.
+    visit_id: int = Field(gt=0)
+
+    # رقم التشخيص المختار من الكتالوج.
+    diagnosis_catalog_id: int = Field(gt=0)
+
+    # نوع التشخيص. القيمة الافتراضية «أولي» كما في جدول المشروع.
+    diagnosis_type: DiagnosisType = DiagnosisType.PRELIMINARY
+
+    # حالة التشخيص. القيمة الافتراضية «نشط» كما في جدول المشروع.
+    status: DiagnosisStatus = DiagnosisStatus.ACTIVE
+
+    # ملاحظات الطبيب على هذا التشخيص تحديدًا.
+    notes: Optional[str] = None
+
+
+# ==========================================
+# بيانات تشخيص مسجّل للمريض أثناء الزيارة
+# ==========================================
+class PatientDiagnosisListResponse(BaseModel):
+    """البيانات التي تحتاجها الواجهة لعرض التشخيص المحفوظ ضمن الزيارة."""
+
+    # رقم سجل التشخيص ورقم الزيارة التي أُضيف إليها.
+    id: int
+    visit_id: int
+
+    # رقم التشخيص في الكتالوج، واسمه الذي سيظهر للطبيب في الجدول.
+    diagnosis_catalog_id: int
+    diagnosis_name: str
+
+    # النوع والحالة اللذان اختارهما الطبيب عند الإضافة.
+    diagnosis_type: DiagnosisType
+    status: DiagnosisStatus
+
+    # بيانات التسجيل والملاحظات الخاصة بهذا التشخيص.
+    diagnosis_date: date
+    doctor_name: Optional[str] = None
+    notes: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True

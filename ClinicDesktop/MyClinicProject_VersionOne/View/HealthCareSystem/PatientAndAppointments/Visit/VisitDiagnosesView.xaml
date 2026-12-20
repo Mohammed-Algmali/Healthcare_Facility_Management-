@@ -1,0 +1,205 @@
+﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Visit.VisitDiagnosesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:diagnosisVm="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Diagnosis"
+             mc:Ignorable="d"
+             d:DesignWidth="760"
+             d:DesignHeight="260"
+             FlowDirection="RightToLeft"
+             Background="White"
+             HorizontalContentAlignment="Stretch"
+             VerticalContentAlignment="Stretch"
+             FontFamily="{DynamicResource CairFont}">
+
+
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- حقول إدخال التشخيص. تتعطل أثناء إرسال طلب الحفظ. -->
+        <Grid Grid.Row="0" IsEnabled="{Binding CanEditDiagnosis}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- يعرض اسم التشخيص ويرسل رقمه إلى SelectedDiagnosisId. -->
+            <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,6,0">
+                <TextBlock Text="اسم التشخيص"
+                           Style="{StaticResource TextSecond}"
+                           Margin="0,0,0,2"/>
+
+                <ComboBox x:Name="DiagnosisPicker"
+                          Height="34"
+                          Style="{StaticResource ModernComboBoxStyle}"
+                          ItemsSource="{Binding Diagnoses}"
+                          DisplayMemberPath="DiagnosisName"
+                          SelectedValuePath="DiagnosisCatalogId"
+                          SelectedValue="{Binding SelectedDiagnosisId, Mode=TwoWay}"
+                          IsEditable="True"
+                          IsTextSearchEnabled="True"
+                          TextSearch.TextPath="DiagnosisName"/>
+            </StackPanel>
+
+            <!-- الطبيب يرى التسمية العربية، والفيو مودل يستقبل قيمة Tag. -->
+            <StackPanel Grid.Row="0" Grid.Column="1" Margin="0,0,6,0">
+                <TextBlock Text="نوع التشخيص"
+               Style="{StaticResource TextSecond}"
+               Margin="0,0,0,2"/>
+
+                <!-- يعرض التسمية العربية ويضع المفتاح في SelectedDiagnosisType. -->
+                <ComboBox x:Name="DiagnosisTypePicker"
+              Height="34"
+              Style="{StaticResource ModernComboBoxStyle}"
+              ItemsSource="{Binding DiagnosisTypes}"
+              DisplayMemberPath="Value"
+              SelectedValuePath="Key"
+              SelectedValue="{Binding SelectedDiagnosisType, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="0" Grid.Column="2">
+                <TextBlock Text="حالة التشخيص"
+               Style="{StaticResource TextSecond}"
+               Margin="0,0,0,2"/>
+
+                <!-- يعرض الحالة بالعربي ويحفظ مفتاحها في SelectedDiagnosisStatus. -->
+                <ComboBox x:Name="DiagnosisStatusPicker"
+              Height="34"
+              Style="{StaticResource ModernComboBoxStyle}"
+              ItemsSource="{Binding DiagnosisStatuses}"
+              DisplayMemberPath="Value"
+              SelectedValuePath="Key"
+              SelectedValue="{Binding SelectedDiagnosisStatus, Mode=TwoWay}"/>
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2"
+                        Margin="0,4,6,0">
+                <TextBlock Text="ملاحظات"
+                           Style="{StaticResource TextSecond}"
+                           Margin="0,0,0,2"/>
+
+                <TextBox x:Name="DiagnosisNotesBox"
+                         MinHeight="30"
+                         VerticalContentAlignment="Center"
+                         Text="{Binding DiagnosisNotes, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+
+            <Button Grid.Row="1" Grid.Column="2"
+                    Content="إضافة تشخيص"
+                    Height="30"
+                    HorizontalAlignment="Stretch"
+                    VerticalAlignment="Bottom"
+                    Style="{StaticResource ViewBButtonStyle}"
+                    Command="{Binding AddDiagnosisCommand}"/>
+        </Grid>
+
+        <!-- نتيجة الحفظ تظهر بجانب عنوان الجدول. -->
+        <Grid Grid.Row="1" Margin="0,6,0,4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Text="التشخيصات المضافة"
+                       Style="{StaticResource SectionTitle}"/>
+
+            <TextBlock Grid.Column="1"
+                       Margin="10,0"
+                       VerticalAlignment="Center"
+                       TextWrapping="Wrap"
+                       Text="{Binding SaveMessage}"/>
+        </Grid>
+
+        <!-- كل صف يمثل تشخيصًا حفظه الطبيب للزيارة الحالية. -->
+        <DataGrid Grid.Row="2"
+                  x:Name="DiagnosisGrid"
+                  ItemsSource="{Binding VisitDiagnoses}"
+                  AutoGenerateColumns="False"
+                  CanUserAddRows="False"
+                  IsReadOnly="True"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  Background="White"
+                  BorderBrush="#D9E3EE"
+                  BorderThickness="1"
+                  AlternatingRowBackground="#F8FAFC"
+                  HorizontalGridLinesBrush="#E5EBF2"
+                  RowHeight="34"
+                  ColumnHeaderHeight="34">
+
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="اسم التشخيص"
+                                    Binding="{Binding DiagnosisName}"
+                                    Width="2.3*" MinWidth="110"/>
+
+                <!-- يقرأ نوع التشخيص المحفوظ ويعرض اسمه العربي من DiagnosisTypes. -->
+                <DataGridComboBoxColumn Header="النوع"
+                        Width="*" MinWidth="62"
+                        IsReadOnly="True"
+                        DisplayMemberPath="Value"
+                        SelectedValuePath="Key"
+                        SelectedValueBinding="{Binding DiagnosisType, Mode=OneWay}">
+                    <DataGridComboBoxColumn.ElementStyle>
+                        <Style TargetType="ComboBox">
+                            <Setter Property="ItemsSource"
+                    Value="{Binding DataContext.DiagnosisTypes,
+                                    RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ComboBox">
+                                        <TextBlock Margin="4,0"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding SelectedItem.Value,
+                                                  RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DataGridComboBoxColumn.ElementStyle>
+                </DataGridComboBoxColumn>
+
+                <!-- يقرأ حالة التشخيص المحفوظ ويعرض اسمها العربي من DiagnosisStatuses. -->
+                <DataGridComboBoxColumn Header="الحالة"
+                        Width="*" MinWidth="65"
+                        IsReadOnly="True"
+                        DisplayMemberPath="Value"
+                        SelectedValuePath="Key"
+                        SelectedValueBinding="{Binding Status, Mode=OneWay}">
+                    <DataGridComboBoxColumn.ElementStyle>
+                        <Style TargetType="ComboBox">
+                            <Setter Property="ItemsSource"
+                    Value="{Binding DataContext.DiagnosisStatuses,
+                                    RelativeSource={RelativeSource AncestorType=DataGrid}}"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ComboBox">
+                                        <TextBlock Margin="4,0"
+                                   VerticalAlignment="Center"
+                                   Text="{Binding SelectedItem.Value,
+                                                  RelativeSource={RelativeSource TemplatedParent}}"/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </DataGridComboBoxColumn.ElementStyle>
+                </DataGridComboBoxColumn>
+
+                <DataGridTextColumn Header="ملاحظات"
+                                    Binding="{Binding Notes}"
+                                    Width="2*" MinWidth="85"/>
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</UserControl>

@@ -37,3 +37,24 @@ class ChronicDiseaseStatus(str, Enum):
     CONTROLLED = "Controlled"      # تحت السيطرة
     ACTIVE = "Active"              # نشط
     UNCONTROLLED = "Uncontrolled"  # غير منضبط
+
+
+
+
+
+
+
+
+
+# نوع التشخيص الذي يختاره الطبيب أثناء الكشف.
+class DiagnosisType(str, Enum):
+    PRELIMINARY = "Preliminary"     # أولي
+    FINAL = "Final"                 # نهائي
+    DIFFERENTIAL = "Differential"   # تفريقي
+
+
+# حالة التشخيص المسجّل للمريض.
+class DiagnosisStatus(str, Enum):
+    ACTIVE = "Active"               # نشط
+    STABLE = "Stable"               # مستقر
+    RESOLVED = "Resolved"           # تم الشفاء

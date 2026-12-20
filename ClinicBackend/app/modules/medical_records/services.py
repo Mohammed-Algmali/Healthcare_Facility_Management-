@@ -22,7 +22,6 @@ from app.modules.medical_records.schemas import (
     PatientSurgeryCreate,
     PatientSurgeryListResponse,
     PatientChronicDiseaseListResponse,
-    VisitCreate,
     VisitResponse,
     MedicalHistoryUpdate,
 )
@@ -51,7 +50,7 @@ from app.modules.human_resources.repository import EmployeeRepository
 # 4. استيراد معالجة الأخطاء
 # ==============================================================================
 from app.core.exceptions import InternalServerException
-
+#from app.modules.medical_records.schemas import VisitResponse
 
 
 
@@ -303,11 +302,6 @@ class PatientChronicDiseaseService:
 
 
 
-
-
-
-
-
 # ==============================================================================
 # حفظ بيانات التاريخ المرضي في الملف الطبي للمريض
 # ==============================================================================
@@ -368,6 +362,31 @@ class MedicalHistoryService:
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from app.modules.medical_records.repository import DiagnosisRepository
+from app.modules.medical_records.schemas import DiagnosisListResponse
+from app.modules.appointments.enums import VisitStatus
+from datetime import date
+from typing import List
+from app.modules.medical_records.schemas import VisitListItemResponse
+
 # ==============================================================================
 # 1. كلاس إدارة الزيارات الطبية (VisitService)
 # ==============================================================================
@@ -378,115 +397,300 @@ class VisitService:
     ثم تسجيل الزيارة داخل جدول tbVisits.
     """
 
+    # def __init__(self, db: Session):
+    #     self.db = db
+
+    #     # تهيئة المستودعات عبر جلسة قاعدة البيانات المشتركة
+    #     self.visit_repo = VisitRepository(db)
+    #     self.medical_file_repo = MedicalFileRepository(db)
+    #     self.employee_repo = EmployeeRepository(db)
+
     def __init__(self, db: Session):
         self.db = db
-
-        # تهيئة المستودعات عبر جلسة قاعدة البيانات المشتركة
         self.visit_repo = VisitRepository(db)
-        self.medical_file_repo = MedicalFileRepository(db)
-        self.employee_repo = EmployeeRepository(db)
 
-
-    # ==============================================================================
-    # 2. دالة إضافة زيارة طبية جديدة
-    # ==============================================================================
-    def create_visit(self, data: VisitCreate) -> VisitResponse:
-        """
-        تسجيل زيارة طبية جديدة:
-        1. التحقق من وجود الملف الطبي للمريض.
-        2. التحقق من وجود الموظف المسؤول عن الزيارة.
-        3. تجهيز بيانات الزيارة الجديدة.
-        4. حفظ الزيارة داخل جدول tbVisits.
-        5. بناء وإرجاع كائن الاستجابة VisitResponse.
-        """
-
-        # ----------------------------------------------------------------------
-        # 1. التحقق من صحة البيانات
-        # ----------------------------------------------------------------------
-
-        # أ. التأكد من وجود الملف الطبي للمريض
-        medical_file = self.medical_file_repo.get_by_id(
-            data.medical_file_id
-        )
-
-        if not medical_file:
+    # عند ضغط «تأكيد الحضور»، تسجّل وقت وصول المريض وتنقل الزيارة إلى قيد الانتظار وترجع رقم الموعد.
+    def confirm_check_in(self, visit_id: int, current_user: User) -> int:
+        # نأخذ العيادة من حساب الموظف المسجّل دخوله
+        facility_id = current_user.FacilityId
+        if facility_id is None:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="الملف الطبي للمريض غير موجود في النظام."
-            )
-
-        # ب. التأكد من وجود الموظف المسؤول عن الزيارة
-        employee = self.employee_repo.get_by_id(
-            data.Employee_id
-        )
-
-        if not employee:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="الموظف المسؤول عن الزيارة غير موجود في النظام."
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="حساب الموظف غير مرتبط بعيادة."
             )
 
         try:
-            # ----------------------------------------------------------------------
-            # 2. تجهيز بيانات الزيارة الطبية الجديدة
-            # ----------------------------------------------------------------------
-
-            # تحويل بيانات الطلب إلى قاموس
-            visit_dict = data.dict()
-
-            # تحديد وقت بداية الزيارة
-            visit_dict["visit_checkintime"] = datetime.now()
-
-            # وقت انتهاء الزيارة فارغ لأنها لم تنته بعد
-            visit_dict["visit_checkouttime"] = None
-
-            # الحالة الافتراضية للزيارة عند إنشائها
-            visit_dict["visit_status"] = "Waiting"
-
-            # ----------------------------------------------------------------------
-            # 3. إنشاء سجل الزيارة في قاعدة البيانات
-            # ----------------------------------------------------------------------
-
-            # إضافة الزيارة مؤقتاً دون تنفيذ Commit
-            new_visit = self.visit_repo.create_without_commit(
-                visit_dict
+            appointment_id = self.visit_repo.confirm_check_in(
+                visit_id=visit_id,
+                facility_id=facility_id
             )
 
-            # ----------------------------------------------------------------------
-            # 4. تثبيت الحفظ النهائي للزيارة
-            # ----------------------------------------------------------------------
+            if appointment_id is None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="لا توجد زيارة مجدولة متاحة لتأكيد الحضور بهذا الرقم في عيادتك."
+                )
 
+            # نثبّت الحضور قبل إرجاع رقم الموعد للطباعة
             self.db.commit()
-
-            # تحديث بيانات الزيارة بعد الحفظ
-            self.db.refresh(new_visit)
-
-            # ----------------------------------------------------------------------
-            # 5. بناء وإرجاع كائن الاستجابة
-            # ----------------------------------------------------------------------
-
-            return VisitResponse(
-                visit_id=new_visit.visit_id,
-                appointment_id=new_visit.appointment_id,
-                medical_file_id=new_visit.medical_file_id,
-                Employee_id=new_visit.Employee_id,
-                visit_checkintime=new_visit.visit_checkintime,
-                visit_checkouttime=new_visit.visit_checkouttime,
-                visit_type=new_visit.visit_type,
-                visit_status=new_visit.visit_status,
-                created_at=new_visit.created_at
-            )
+            return appointment_id
 
         except HTTPException:
-            # التراجع عن المعاملة عند وجود خطأ معروف
             self.db.rollback()
             raise
 
         except Exception as error:
-            # التراجع عن العملية إذا فشل الحفظ
             self.db.rollback()
+            raise InternalServerException("تأكيد حضور المريض", error)
 
-            raise InternalServerException(
-                "إضافة الزيارة الطبية",
-                error
+    # عند ضغط الطبيب «بدء الكشف»، تحوّل زيارته المختارة من قيد الانتظار إلى قيد الكشف وترجع رقم الزيارة.
+    def start_visit(self, visit_id: int, current_user: User) -> int:
+        facility_id = current_user.FacilityId
+        role = current_user.role
+        role_name = role.RoleName.strip().casefold() if role else ""
+
+        if facility_id is None or role_name not in {"طبيب", "doctor"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="بدء الكشف متاح للطبيب المرتبط بعيادة فقط."
             )
+
+        try:
+            started_visit_id = self.visit_repo.start_visit(
+                visit_id=visit_id,
+                doctor_user_id=current_user.UserId,
+                facility_id=facility_id,
+            )
+
+            if started_visit_id is None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="لا توجد زيارة قيد الانتظار متاحة لك بهذا الرقم."
+                )
+
+            self.db.commit()
+            return started_visit_id
+
+        except HTTPException:
+            self.db.rollback()
+            raise
+
+        except Exception as error:
+            self.db.rollback()
+            raise InternalServerException("بدء الكشف", error)
+
+
+
+    # تعرض للاستقبال والإدارة زيارات جميع أطباء عيادتهم في تاريخ الموعد المختار.
+    def get_visits_by_date(
+        self, visit_date: date, current_user: User
+    ) -> List[VisitListItemResponse]:
+        facility_id = current_user.FacilityId
+        role = current_user.role
+        role_name = role.RoleName.strip().casefold() if role else ""
+
+        if facility_id is None or role_name not in {"manger", "موظف استقبال", "receptionist"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="عرض زيارات العيادة متاح للاستقبال والإدارة فقط."
+            )
+
+        rows = self.visit_repo.get_visits_by_facility(
+            facility_id=facility_id,
+            visit_date=visit_date,
+        )
+        return [VisitListItemResponse.model_validate(row) for row in rows]
+
+
+
+
+    # تعرض للطبيب مرضاه المنتظرين في عيادته للتاريخ المختار، وتُظهر أول من سجّل حضوره أولًا.
+    def get_my_waiting_visits(
+        self, visit_date: date, current_user: User
+    ) -> List[VisitListItemResponse]:
+        facility_id = current_user.FacilityId
+        role = current_user.role
+        role_name = role.RoleName.strip().casefold() if role else ""
+
+        if facility_id is None or role_name not in {"طبيب", "doctor"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="قائمة انتظار الطبيب تتطلب حساب طبيب مرتبط بعيادة."
+            )
+
+        rows = self.visit_repo.get_visits_by_facility(
+            facility_id=facility_id,
+            visit_date=visit_date,
+            doctor_user_id=current_user.UserId,
+        )
+
+        # قراءة الحالتين waiting وWaiting الموجودتين في كود المشروع
+        waiting_visits = [
+            VisitListItemResponse.model_validate(row)
+            for row in rows
+            if row["visit_status"].strip().casefold() == VisitStatus.WAITING.value
+            and row["visit_checkintime"] is not None
+        ]
+
+        # أول مريض سجّل حضوره يظهر أولًا
+        waiting_visits.sort(key=lambda visit: (visit.visit_checkintime, visit.visit_id))
+        return waiting_visits
+
+
+
+
+    # تعرض للطبيب زياراته التي بدأ الكشف فيها ولم يُنهِها بعد، حسب تاريخ الموعد المختار.
+    def get_my_inprogress_visits(
+        self, visit_date: date, current_user: User
+    ) -> List[VisitListItemResponse]:
+        facility_id = current_user.FacilityId
+        role = current_user.role
+        role_name = role.RoleName.strip().casefold() if role else ""
+
+        if facility_id is None or role_name not in {"طبيب", "doctor"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="عرض الزيارات قيد الكشف يتطلب حساب طبيب مرتبط بعيادة.",
+            )
+
+        rows = self.visit_repo.get_visits_by_facility(
+            facility_id=facility_id,
+            visit_date=visit_date,
+            doctor_user_id=current_user.UserId,
+        )
+
+        return [
+            VisitListItemResponse.model_validate(row)
+            for row in rows
+            if row["visit_status"].strip().casefold() == VisitStatus.INPROGRESS.value
+            and row["visit_checkouttime"] is None
+        ]
+
+
+
+
+
+
+
+# ==========================================
+# خدمة عرض كتالوج التشخيصات الطبية
+# ==========================================
+class DiagnosisService:
+
+    def __init__(self, db: Session):
+        # ربط مستودع التشخيصات بجلسة قاعدة البيانات الخاصة بالطلب الحالي.
+        self.diagnosis_repo = DiagnosisRepository(db)
+
+    def get_diagnoses(self) -> List[DiagnosisListResponse]:
+        """جلب التشخيصات المسجلة في الكتالوج وتجهيز بياناتها للعرض."""
+        diagnoses = self.diagnosis_repo.get_all()
+
+        # يقرأ model_validate حقول كل تشخيص حسب تعريف DiagnosisListResponse.
+        return [
+            DiagnosisListResponse.model_validate(diagnosis)
+            for diagnosis in diagnoses
+        ]
+
+
+
+
+from datetime import date
+
+from fastapi import HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.core.exceptions import InternalServerException
+from app.modules.medical_records.repository import (
+    DiagnosisRepository,
+    PatientDiagnosisRepository,
+)
+from app.modules.medical_records.schemas import (
+    PatientDiagnosisCreate,
+    PatientDiagnosisListResponse,
+)
+from app.modules.users.models import User
+
+
+class PatientDiagnosisService:
+
+    def __init__(self, db: Session):
+        # المستودع الأول لقراءة التشخيص من الكتالوج، والثاني لحفظه على زيارة المريض.
+        self.diagnosis_repo = DiagnosisRepository(db)
+        self.patient_diagnosis_repo = PatientDiagnosisRepository(db)
+
+    # حفظ تشخيص واحد للزيارة المفتوحة وإرجاع بياناته لعرضها في جدول التشخيصات.
+    def create_patient_diagnosis(
+        self,
+        data: PatientDiagnosisCreate,
+        current_user: User,
+    ) -> PatientDiagnosisListResponse:
+        facility_id = current_user.FacilityId
+        role = current_user.role
+        role_name = role.RoleName.strip().casefold() if role else ""
+
+        if facility_id is None or role_name not in {"طبيب", "doctor"}:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="إضافة التشخيص متاحة للطبيب المرتبط بعيادة فقط.",
+            )
+
+        try:
+            # الدالة التي أضفناها في الخطوة السابقة تتحقق من الطبيب والعيادة
+            # وحالة الكشف، وتقفل صف الزيارة حتى تنتهي عملية الحفظ.
+            visit_id = self.patient_diagnosis_repo.get_inprogress_visit_for_diagnosis(
+                visit_id=data.visit_id,
+                doctor_user_id=current_user.UserId,
+                facility_id=facility_id,
+            )
+
+            if visit_id is None:
+                raise HTTPException(
+                    status_code=status.HTTP_409_CONFLICT,
+                    detail="لا توجد زيارة قيد الكشف متاحة لك بهذا الرقم.",
+                )
+
+            # التحقق أن التشخيص الذي اختاره الطبيب موجود ومفعّل في الكتالوج.
+            diagnosis = self.diagnosis_repo.get_by_id(data.diagnosis_catalog_id)
+
+            if diagnosis is None or not diagnosis.is_active:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="التشخيص المحدد غير متاح في قائمة التشخيصات.",
+                )
+
+            # نسجّل اسم الطبيب من حساب الدخول، وتاريخ التشخيص من السيرفر.
+            saved = self.patient_diagnosis_repo.create_without_commit({
+                "visit_id": visit_id,
+                "diagnosis_catalog_id": diagnosis.diagnosis_catalog_id,
+                "diagnosis_type": data.diagnosis_type.value,
+                "status": data.status.value,
+                "notes": data.notes,
+                "doctor_name": current_user.UserFullName,
+                "diagnosis_date": date.today(),
+            })
+
+            # نجهّز الصف الذي ستعرضه واجهة الكشف، بما فيه اسم التشخيص من الكتالوج.
+            response = PatientDiagnosisListResponse(
+                id=saved.id,
+                visit_id=saved.visit_id,
+                diagnosis_catalog_id=saved.diagnosis_catalog_id,
+                diagnosis_name=diagnosis.diagnosis_name,
+                diagnosis_type=saved.diagnosis_type,
+                status=saved.status,
+                diagnosis_date=saved.diagnosis_date,
+                doctor_name=saved.doctor_name,
+                notes=saved.notes,
+                created_at=saved.created_at,
+            )
+
+            self.patient_diagnosis_repo.commit()
+            return response
+
+        except HTTPException:
+            # ننهي المعاملة ونحرّر قفل الزيارة عند فشل التحقق.
+            self.patient_diagnosis_repo.rollback()
+            raise
+
+        except Exception as error:
+            self.patient_diagnosis_repo.rollback()
+            raise InternalServerException("إضافة تشخيص للزيارة", error) from error
