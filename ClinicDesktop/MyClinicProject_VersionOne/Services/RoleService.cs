@@ -17,6 +17,36 @@ namespace MyClinicProject_VersionOne.Services
     /// </summary>
     public class RoleService:BaseService
     {
+        // =====================================================================
+        // جلب الأدوار النشطة لاستخدامها عند إضافة موظف
+        // =====================================================================
+
+        /// <summary>
+        /// جلب الأدوار النشطة التابعة للمنشأة الحالية
+        /// لتعبئة قائمة اختيار الدور في واجهة إضافة الموظف.
+        /// </summary>
+        public async Task<(bool Success,List<RoleResponseModel>? Data,string ErrorMessage)> GetActiveRolesForEmployeeAsync()
+        {
+            // التحقق المسبق من صلاحية إضافة موظف
+            if (!UserSession.HasPermission(PermissionCodes.Employees.Create))
+            {
+                return (false, null,"ليس لديك صلاحية إضافة موظف أو الاطلاع على الأدوار المتاحة.");
+
+            }
+
+            return await SendGetRequestAsync<List<RoleResponseModel>>("/roles/active-for-employee");
+
+        }
+
+
+
+
+
+
+
+
+
+
 
 
 

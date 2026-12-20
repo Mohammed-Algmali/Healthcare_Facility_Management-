@@ -101,11 +101,40 @@ namespace MyClinicProject_VersionOne.Model.HealthCareSystem.HumanResources.Shift
 
 
 
-    public class ShiftUpdateRequestModel:ShiftCreateRequestModel
+    /// <summary>
+    /// نموذج طلب تعديل الوردية بشكل جزئي (PATCH).
+    /// لا يحتوي إلا على الحقول التي يريد المستخدم تعديلها.
+    /// الحقول التي قيمتها null لا تُرسل إلى الباك إند.
+    /// </summary>
+    public class ShiftUpdateRequestModel
     {
+        [JsonPropertyName("ShiftName")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ShiftName { get; set; }
+
+        [JsonPropertyName("StartTime")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? StartTime { get; set; }
+
+        [JsonPropertyName("EndTime")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? EndTime { get; set; }
+
+        [JsonPropertyName("GracePeriodMinutes")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public int? GracePeriodMinutes { get; set; }
+
+        [JsonPropertyName("TotalHours")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public double? TotalHours { get; set; }
+
+        [JsonPropertyName("ShiftType")]
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ShiftType { get; set; }
 
         [JsonPropertyName("ShiftStatus")]
-        public string ShiftStatus { get; set; } = "Active";
+        [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+        public string? ShiftStatus { get; set; }
     }
 
 

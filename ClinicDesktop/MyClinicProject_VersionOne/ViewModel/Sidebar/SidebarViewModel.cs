@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Collections.ObjectModel;
-
+using MyClinicProject_VersionOne.Services;
 
 namespace MyClinicProject_VersionOne.ViewModel.Sidebar
 {
@@ -41,7 +41,6 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
             }
         }
 
-
         // =========================================================================
         // 2. دوال البناء (Constructors)
         // =========================================================================
@@ -55,7 +54,6 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
             RefreshMenu();
         }
 
-      
         // =========================================================================
         // 3. بناء القائمة وتحديثها ديناميكياً حسب الصلاحيات
         // =========================================================================
@@ -75,8 +73,8 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
 
         /// <summary>
         /// بناء القائمة الجانبية الموحدة للنظام:
-        /// - العناصر المرتبطة بصلاحية (مثل وحدة المنشآت) تُفحص عبر UserSession.HasPermission.
-        /// - العناصر التي تُمرَّر لها صلاحية null تبقى ظاهرة مؤقتاً لحين إضافة صلاحيات وحداتها في قاعدة البيانات.
+        /// - العناصر المرتبطة بصلاحية تُفحص عبر UserSession.HasPermission أو HasAnyPermission.
+        /// - العناصر التي تُمرَّر لها صلاحية null تبقى ظاهرة مؤقتاً لحين تفعيل صلاحيات وحداتها.
         /// </summary>
         private void BuildDynamicMenu()
         {
@@ -88,7 +86,7 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
                 requiredPermission: null
             );
 
-            // 2. المنشأة والفروع (مربوطة حالياً بصلاحية facilities.view_list لشاشة قائمة المنشآت)
+            // 2. المنشأة والفروع (مربوطة بصلاحية facilities.view_list لشاشة قائمة المنشآت)
             AddGroupIfAllowed(
                 title: "المنشأة والفروع",
                 icon: "🏥",
@@ -106,12 +104,42 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
             AddGroupIfAllowed(
                 title: "الموارد البشرية",
                 icon: "👥",
-                childrenSpecs: new[]
+                childrenSpecs: new (string Title, string PageName, string[]? RequiredPermissions)[]
                 {
-                    ("ملفات الموظفين", "EmployeeListView", (string?)null),
+                    // يظهر لمن يملك صلاحية الدخول للوحدة أو عرض القائمة أو إضافة موظف جديد
+                    (
+                        "ملفات الموظفين",
+                        "EmployeeListView",
+                        new[]
+                        {
+                            PermissionCodes.Employees.Page,
+                            PermissionCodes.Employees.ViewList,
+                            PermissionCodes.Employees.Create
+                        }
+                    ),
                     ("الحضور والانصراف", "AttendanceListView", null),
-                    ("المناوبات", "DailyShiftsTabView", null),
-                    ("الدوام والمناوبات", "ShiftListView", null),
+                   // تظهر واجهة المناوبات لمن يملك إحدى صلاحيات دخول الوحدة أو عرض القائمة أو الإسناد
+                    (
+                        "المناوبات",
+                        "DailyShiftsTabView",
+                        new[]
+                        {
+                            PermissionCodes.EmployeeShifts.Page,
+                            PermissionCodes.EmployeeShifts.ViewAssignments,
+                            PermissionCodes.EmployeeShifts.Assign
+                        }
+                    ),
+                   // تظهر واجهة الورديات لمن يملك إحدى صلاحيات دخول الوحدة أو عرض القائمة أو الإنشاء
+                    (
+                        "الدوام والمناوبات",
+                        "ShiftListView",
+                        new[]
+                        {
+                            PermissionCodes.Shifts.Page,
+                            PermissionCodes.Shifts.ViewList,
+                            PermissionCodes.Shifts.Create
+                        }
+                    ),
                     ("تقييم الأداء والتدريب", "SurgeryListView", null)
                 }
             );
@@ -212,20 +240,21 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
             );
         }
 
-
         // =========================================================================
         // 4. دوال داخلية مساعدة للتحقق من الصلاحيات وإضافة العناصر
         // =========================================================================
 
         /// <summary>
         /// فحص هل العنصر مسموح بعرضه:
-        /// - إذا كانت الصلاحية المطلوبة فارغة/null: يُسمح بعرضه مؤقتاً لحين تفعيل صلاحيات وحدته.
-        /// - إذا كانت الصلاحية محددة: يتم فحصها مباشرة عبر UserSession.HasPermission.
+        /// - إذا لم تُحدد صلاحيات (null أو فارغة): يُسمح بعرضه مؤقتاً لحين تفعيل صلاحيات وحدته.
+        /// - إذا حُددت صلاحية واحدة أو أكثر: يكفي امتلاك المستخدم لإحداها عبر UserSession.HasAnyPermission.
         /// </summary>
-        private static bool IsAllowed(string? requiredPermission)
+        private static bool IsAllowed(params string[]? requiredPermissions)
         {
-            return string.IsNullOrWhiteSpace(requiredPermission)
-                || UserSession.HasPermission(requiredPermission);
+            if (requiredPermissions == null || requiredPermissions.Length == 0)
+                return true;
+
+            return UserSession.HasAnyPermission(requiredPermissions);
         }
 
         /// <summary>
@@ -237,8 +266,11 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
             string pageName,
             string? requiredPermission)
         {
-            // تجاهل العنصر بالكامل إذا لم يمتلك المستخدم الصلاحية المطلوبة
-            if (!IsAllowed(requiredPermission))
+            var perms = string.IsNullOrWhiteSpace(requiredPermission)
+                ? null
+                : new[] { requiredPermission };
+
+            if (!IsAllowed(perms))
                 return;
 
             MenuItems.Add(new SidebarItemViewModel
@@ -250,13 +282,34 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
         }
 
         /// <summary>
+        /// صيغة مختصرة لإضافة مجموعة عناصر بصلاحية مفردة لكل عنصر فرعي.
+        /// </summary>
+        private void AddGroupIfAllowed(
+            string title,
+            string icon,
+            IEnumerable<(string Title, string PageName, string? RequiredPermission)> childrenSpecs)
+        {
+            var normalizedSpecs = new List<(string Title, string PageName, string[]? RequiredPermissions)>();
+            foreach (var child in childrenSpecs)
+            {
+                var perms = string.IsNullOrWhiteSpace(child.RequiredPermission)
+                    ? null
+                    : new[] { child.RequiredPermission };
+
+                normalizedSpecs.Add((child.Title, child.PageName, perms));
+            }
+
+            AddGroupIfAllowed(title, icon, normalizedSpecs);
+        }
+
+        /// <summary>
         /// إنشاء قسم رئيسي وتعبئة العناصر الفرعية المسموحة فقط؛
         /// وفي حال لم يتبقَّ أي عنصر فرعي مسموح به، لا يُضاف القسم الرئيسي نهائياً للقائمة.
         /// </summary>
         private void AddGroupIfAllowed(
             string title,
             string icon,
-            IEnumerable<(string Title, string PageName, string? RequiredPermission)> childrenSpecs)
+            IEnumerable<(string Title, string PageName, string[]? RequiredPermissions)> childrenSpecs)
         {
             var group = new SidebarItemViewModel
             {
@@ -267,7 +320,7 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
             // فحص كل عنصر فرعي وإضافة المسموح به فقط
             foreach (var child in childrenSpecs)
             {
-                if (!IsAllowed(child.RequiredPermission))
+                if (!IsAllowed(child.RequiredPermissions))
                     continue;
 
                 group.Children.Add(new SidebarItemViewModel

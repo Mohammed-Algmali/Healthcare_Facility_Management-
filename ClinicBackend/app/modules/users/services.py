@@ -3,7 +3,7 @@ from uuid import uuid4                                               # استي�
 from fastapi import HTTPException, status                            # استيراد استثناءات ورموز HTTP
 from sqlalchemy.exc import IntegrityError                            # استيراد خطأ قيود قاعدة البيانات
 from sqlalchemy.orm import Session                                   # استيراد جلسة SQLAlchemy
-
+from app.core.BaseService import BaseService
 from app.core.exceptions import DuplicateException, NotFoundException, InternalServerException # استثناءات المشروع
 from app.modules.auth.utils import verify_password, get_password_hash # أدوات كلمات المرور
 from app.modules.medical_records.models import MedicalFile           # موديل الملف الطبي
@@ -12,27 +12,155 @@ from app.modules.users.models import User, UserFacility              # مودي�
 from app.modules.users.repository import RoleRepository, UserRepository # مستودعات الأدوار والمستخدمين
 from app.modules.users.schemas import (                              # مخططات البيانات
     RoleCreate, RoleUpdate, ManagerCreate,
-    PatientListResponse, PatientCreate,
+    PatientListResponse, PatientCreate,RoleResponse,
     PatientUpdateRequest, PatientDetailResponse,
     ResetPasswordRequest, UserAdminUpdate, UserManagementResponse,
 )
 
 
-class RoleService:                                                   # خدمة إدارة الأدوار الوظيفية
-    """خدمة إنشاء واستعراض الأدوار الوظيفية"""
 
-    def __init__(self, db: Session):                                 # مشيد الخدمة
-        self.repo = RoleRepository(db)                               # تهيئة مستودع الأدوار
 
-    def create_new_role(self, data: RoleCreate):                     # دالة إنشاء دور جديد
-        """فحص عدم التكرار ثم إنشاء دور جديد"""
-        if self.repo.get_by_name(data.RoleName):                     # التحقق من عدم تكرار اسم الدور
-            raise DuplicateException("الدور الوظيفي", data.RoleName) # إطلاق استثناء التكرار
-        return self.repo.create(data.dict())                         # حفظ الدور وإرجاعه
 
-    def list_all_roles(self):                                        # دالة جلب جميع الأدوار
-        """جلب قائمة بجميع الأدوار المسجلة في النظام"""
-        return self.repo.get_all()                                   # إرجاع القائمة كاملة
+class RoleService(BaseService):
+    """
+    خدمة إدارة الأدوار الوظيفية.
+
+    مسؤولة عن:
+    1. إنشاء الأدوار داخل المنشأة المالكة لها.
+    2. جلب جميع أدوار منشأة محددة.
+    3. جلب الأدوار النشطة فقط لاستخدامها عند إضافة الموظفين.
+    """
+
+    def __init__(self, db: Session) -> None:
+        # تهيئة الكلاس الأساسي للخدمات
+        super().__init__(db)
+
+        # تهيئة مستودع الأدوار
+        self.repo = RoleRepository(db)
+
+
+
+    # =========================================================
+    # 2. جلب جميع أدوار المنشأة (النشطة والمتوقفة)
+    # =========================================================
+
+    def list_all_roles(
+        self,
+        facility_id: int,
+    ) -> List[RoleResponse]:
+        """
+        جلب جميع أدوار المنشأة المحددة،
+        بما فيها الأدوار النشطة والمتوقفة.
+        """
+
+        roles = self.repo.get_all_by_facility(facility_id)
+
+        return [
+            RoleResponse.model_validate(role)
+            for role in roles
+        ]
+
+    # =========================================================
+    # 3. جلب الأدوار النشطة لاستخدامها عند إضافة موظف
+    # =========================================================
+
+    def get_active_roles_by_facility(
+        self,
+        facility_id: int,
+    ) -> List[RoleResponse]:
+        """
+        جلب الأدوار النشطة التابعة للمنشأة المحددة فقط.
+        """
+
+        roles = self.repo.get_active_by_facility(facility_id)
+
+        return [
+            RoleResponse.model_validate(role)
+            for role in roles
+        ]
+
+
+
+        
+
+#\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    # =========================================================
+    # 1. إنشاء دور جديد داخل المنشأة المحددة
+    # =========================================================
+
+    def create_new_role(
+        self,
+        data: RoleCreate,
+        facility_id: int,
+    ) -> RoleResponse:
+        """
+        إنشاء دور جديد داخل المنشأة المحددة فقط.
+        """
+
+        # التحقق من عدم تكرار اسم الدور داخل المنشأة نفسها
+        existing_role = self.repo.get_by_name(
+            data.RoleName,
+            facility_id,
+        )
+
+        if existing_role:
+            raise DuplicateException(
+                "الدور الوظيفي",
+                data.RoleName,
+            )
+
+        # تجهيز بيانات الدور وربطه بالمنشأة المالكة
+        role_data = data.model_dump()
+        role_data["FacilityId"] = facility_id
+
+        # إنشاء الدور
+        new_role = self.repo.create(role_data)
+
+        return RoleResponse.model_validate(new_role)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 class UserService:                                                   # خدمة إدارة المستخدمين

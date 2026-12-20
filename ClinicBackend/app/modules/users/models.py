@@ -106,8 +106,12 @@ class UserFacility(Base):                                            # جدول 
     "UserFacilityPermission",
     back_populates="user_facility",
     cascade="all, delete-orphan",
-    passive_deletes=True,
-)
+    passive_deletes=True,)   
+    # العضوية الواحدة يمكن أن تمتلك عدة إسنادات مناوبات
+    employee_shifts: Mapped[List["EmployeeShift"]] = relationship(
+        "EmployeeShift",
+        back_populates="user_facility"
+    )
 
 
 

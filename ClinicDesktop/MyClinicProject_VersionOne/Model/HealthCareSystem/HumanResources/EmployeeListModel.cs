@@ -9,6 +9,10 @@ namespace MyClinicProject_VersionOne.Model.HealthCareSystem.HumanResources
         [JsonPropertyName("EmployeeId")]
         public long EmployeeId { get; set; }
 
+        // رقم عضوية الموظف في المنشأة لاستخدامه عند إسناد المناوبة
+        [JsonPropertyName("UserFacilityId")]
+        public int UserFacilityId { get; set; }
+
         // الاسم الكامل للموظف/الطبيب
         [JsonPropertyName("UserFullName")]
         public string UserFullName { get; set; } = string.Empty;

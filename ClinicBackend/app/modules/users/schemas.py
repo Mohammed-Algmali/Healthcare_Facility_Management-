@@ -34,13 +34,27 @@ class RoleUpdate(BaseSchema):
     RoleLevel: ClinicValidators.int_range(1, 10, required=False, field_name="مستوى الدور") = None
 
 
+
+
 class RoleResponse(BaseResponseSchema):
-    """البيانات التي يعيدها السيرفر للواجهة بعد نجاح الحفظ"""
+    """البيانات التي يعيدها السيرفر للواجهة بعد نجاح الحفظ أو جلب الأدوار."""
     RoleId: int
     RoleName: str
     RoleDescription: Optional[str] = None
     RoleLevel: Optional[int] = 1
+    RoleStatus: str = "Active"
     RoleCreatedAt: datetime
+
+
+
+
+
+
+
+
+
+
+
 
 
 # ==============================================================================
@@ -91,9 +105,30 @@ class ManagerCreate(UserBase):
     Password: ClinicValidators.password(field_name="كلمة المرور")
 
 
+
+#\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
+
+
 class EmployeeUserCreate(UserBase):
+    """مخطط التحقق من بيانات حساب الموظف الأساسية عند الإنشاء."""
     Password: ClinicValidators.password(field_name="كلمة المرور")
     FacilityId: ClinicValidators.positive_id(required=False, field_name="رقم المنشأة") = None
+    gender: Literal["Male", "Female"] = "Male"
+
+    @field_validator("birth_date")
+    @classmethod
+    def _validate_employee_birth_date(cls, value: Optional[date]) -> Optional[date]:
+        """التحقق من أن تاريخ الميلاد في الماضي وأن عمر الموظف 18 سنة على الأقل."""
+        if value is None:
+            return None
+        today = date.today()
+        if value >= today:
+            raise ValueError("تاريخ الميلاد يجب أن يكون في الماضي.")
+        age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+        if age < 18:
+            raise ValueError("عمر الموظف يجب ألا يقل عن 18 سنة.")
+        return value
+
 
 
 class EmployeeUserUpdate(UserBase):

@@ -5,81 +5,105 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.HumanResources.Shifts"
         mc:Ignorable="d"
-        Width="580" Height="430"
+        Width="580"
+        Height="430"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None"
         Background="Transparent"
-           FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+        FlowDirection="RightToLeft">
+
+    <Border Background="#FFB4D7FA"
+            CornerRadius="2">
+
         <Grid>
+
             <Grid.RowDefinitions>
+                <!-- عنوان النافذة -->
                 <RowDefinition Height="Auto"/>
+
+                <!-- البيانات الأساسية -->
                 <RowDefinition Height="*"/>
+
+                <!-- أوقات الوردية -->
                 <RowDefinition Height="*"/>
+
+                <!-- أزرار التحكم -->
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
+            <!-- ================================================= -->
+            <!-- 1. عنوان النافذة -->
+            <!-- ================================================= -->
+
+            <Border Grid.Row="0"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
 
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
                         <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
                         <ColumnDefinition Width="*"/>
-
                     </Grid.ColumnDefinitions>
 
-
-                    <!-- صورة المستخدم -->
-
+                    <!-- صورة العنوان -->
                     <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                 Style="{StaticResource ImageHeaderStyle}"/>
-
+                           Source="/Styles/Images/user.png"
+                           Style="{StaticResource ImageHeaderStyle}"/>
 
                     <!-- العنوان والوصف -->
+                    <StackPanel Grid.Column="1">
 
-                    <StackPanel Grid.Column="1"
-                              
-                               >
+                        <TextBlock Text="إنشاء وردية جديدة"
+                                   Style="{StaticResource PrimaryTextTitleadd}"/>
 
-                        <TextBlock Text="إنشاء وارديه جديده"
-                                            Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock Text="قم بادخال بيانات الوارديه  الجديده في النظام"
-                                                Style="{StaticResource SecondaryTextTitlePage}"/>
+                        <TextBlock Text="أدخل بيانات الوردية الجديدة في النظام"
+                                   Style="{StaticResource SecondaryTextTitlePage}"/>
 
                     </StackPanel>
 
                 </Grid>
+
             </Border>
 
-            <!--"❶ البيانات الأساسية"-->
-            <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+            <!-- ================================================= -->
+            <!-- 2. البيانات الأساسية -->
+            <!-- ================================================= -->
+
+            <Border Grid.Row="1"
+                    Style="{StaticResource MainBorderStyle}">
+
                 <StackPanel>
-                    <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
+
+                    <TextBlock Text="❶ البيانات الأساسية"
+                               Style="{StaticResource CardHeaderStyle}"/>
 
                     <Grid>
+
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
+                        <!-- اسم الوردية -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
 
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            <TextBlock Text="اسم الوارديه" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtShiftName"
-                                        Text="{Binding ShiftName, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource TextBoxStyle}"/>
+                            <TextBlock Text="اسم الوردية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtShiftName"
+                                     Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding ShiftName, UpdateSourceTrigger=PropertyChanged}"/>
+
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
 
-                            <TextBlock Text="نوع الوارديه*"
-                                   Style="{StaticResource FiledLabelStyle}"/>
+                        <!-- نوع الوردية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="نوع الوردية *"
+                                       Style="{StaticResource FiledLabelStyle}"/>
 
                             <ComboBox ItemsSource="{Binding ShiftTypesList}"
                                       SelectedItem="{Binding SelectedShiftType}"
@@ -89,92 +113,182 @@
 
                         </StackPanel>
 
+                        <!-- إجمالي ساعات العمل -->
+                        <StackPanel Grid.Column="2"
+                                    Margin="0,0,5,0">
 
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="*ساعات العمل"  Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtTotalHours"
+                            <TextBlock Text="ساعات العمل"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtTotalHours"
                                      Style="{StaticResource TextBoxStyle}"
                                      IsReadOnly="True"
                                      Background="#F1F5F9"
                                      Foreground="#0284C7"
                                      FontWeight="Bold"
                                      Text="{Binding TotalHours, Mode=OneWay, StringFormat='{}{0} ساعات'}"/>
+
                         </StackPanel>
 
-
-                        
                     </Grid>
+
                 </StackPanel>
+
             </Border>
 
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+            <!-- ================================================= -->
+            <!-- 3. أوقات الوردية وفترة السماح -->
+            <!-- ================================================= -->
+
+            <Border Grid.Row="2"
+                    Style="{StaticResource MainBorderStyle}">
+
                 <StackPanel>
-                    <TextBlock Text="❶ البيانات الأساسية" Style="{StaticResource CardHeaderStyle}"/>
+
+                    <TextBlock Text="❷ أوقات الوردية وفترة السماح"
+                               Style="{StaticResource CardHeaderStyle}"/>
 
                     <Grid>
+
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
+                        <!-- وقت البداية -->
+                        <StackPanel Grid.Column="0"
+                                    Margin="0,0,5,0">
 
-                        <StackPanel Grid.Column="0" Margin="0,0,5,0">
-                            <TextBlock Text="وقت البدايه" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtStartTime"
-                                       Style="{StaticResource TextBoxStyle}"
-                                       Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"/>
+                            <TextBlock Text="وقت البداية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtStartTime"
+                                     Style="{StaticResource TextBoxStyle}"
+                                     Text="{Binding StartTime, UpdateSourceTrigger=PropertyChanged}"/>
+
                         </StackPanel>
 
-                        <StackPanel Grid.Column="1" Margin="0,0,5,0">
-                            <TextBlock Text="وقت النهايه" Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtEndTime"
+                        <!-- وقت النهاية -->
+                        <StackPanel Grid.Column="1"
+                                    Margin="0,0,5,0">
+
+                            <TextBlock Text="وقت النهاية"
+                                       Style="{StaticResource FiledLabelStyle}"/>
+
+                            <TextBox x:Name="TxtEndTime"
                                      Style="{StaticResource TextBoxStyle}"
                                      Text="{Binding EndTime, UpdateSourceTrigger=PropertyChanged}"/>
+
                         </StackPanel>
 
+                        <!-- دقائق السماح بالتأخير -->
+                        <StackPanel Grid.Column="2"
+                                    Margin="0,0,5,0">
 
+                            <TextBlock Text="دقائق السماح بالتأخير"
+                                       Style="{StaticResource FiledLabelStyle}"/>
 
-                        <StackPanel Grid.Column="2" Margin="0,0,5,0">
-                            <TextBlock Text="*دقائق التاخير "  Style="{StaticResource FiledLabelStyle}"/>
-                            <TextBox  x:Name="TxtGracePeriod"
+                            <TextBox x:Name="TxtGracePeriod"
                                      Style="{StaticResource TextBoxStyle}"
                                      Text="{Binding GracePeriodMinutes, UpdateSourceTrigger=PropertyChanged}"/>
+
                         </StackPanel>
 
-
-
                     </Grid>
-                </StackPanel>
-            </Border>
-
-
-            <Border Grid.Row="3"  Style="{StaticResource MainBorderStyle}">
-
-                <StackPanel 
-                            Orientation="Horizontal"
-                            FlowDirection="LeftToRight"
-                           >
-
-                    <!-- زر الحفظ -->
-
-                    <Button Style="{StaticResource ButtonSave}"
-                            Command="{Binding SaveShiftCommand}"
-                                 />
-
-                    <!-- زر الإلغاء -->
-
-                    <Button Style="{StaticResource ButtonExit}" 
-                               Command="{Binding CancelCommand}"
-                               CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
-                             />
 
                 </StackPanel>
 
             </Border>
+
+            <!-- ================================================= -->
+            <!-- 4. أزرار التحكم ومؤشر الحفظ -->
+            <!-- ================================================= -->
+
+            <Border Grid.Row="3"
+                    Style="{StaticResource MainBorderStyle}">
+
+                <Grid>
+
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- مؤشر حفظ البيانات -->
+                    <TextBlock Grid.Column="0"
+                               Text="جارٍ حفظ الوردية..."
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Right"
+                               Foreground="#1E40AF"
+                               FontWeight="SemiBold">
+
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+
+                                <Setter Property="Visibility"
+                                        Value="Collapsed"/>
+
+                                <Style.Triggers>
+
+                                    <DataTrigger Binding="{Binding IsLoading}"
+                                                 Value="True">
+
+                                        <Setter Property="Visibility"
+                                                Value="Visible"/>
+
+                                    </DataTrigger>
+
+                                </Style.Triggers>
+
+                            </Style>
+                        </TextBlock.Style>
+
+                    </TextBlock>
+
+                    <!-- أزرار الحفظ والإلغاء -->
+                    <StackPanel Grid.Column="1"
+                                Orientation="Horizontal"
+                                FlowDirection="LeftToRight">
+
+                        <!-- زر حفظ الوردية -->
+                        <Button Style="{StaticResource ButtonSave}"
+                                Command="{Binding SaveShiftCommand}"/>
+
+                        <!-- زر إلغاء العملية -->
+                        <Button Command="{Binding CancelCommand}"
+                                CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}">
+
+                            <Button.Style>
+                                <Style TargetType="Button"
+                                       BasedOn="{StaticResource ButtonExit}">
+
+                                    <Style.Triggers>
+
+                                        <!-- منع الإلغاء أثناء تنفيذ الحفظ -->
+                                        <DataTrigger Binding="{Binding IsLoading}"
+                                                     Value="True">
+
+                                            <Setter Property="IsEnabled"
+                                                    Value="False"/>
+
+                                        </DataTrigger>
+
+                                    </Style.Triggers>
+
+                                </Style>
+                            </Button.Style>
+
+                        </Button>
+
+                    </StackPanel>
+
+                </Grid>
+
+            </Border>
+
         </Grid>
 
-       
-        
     </Border>
+
 </Window>
