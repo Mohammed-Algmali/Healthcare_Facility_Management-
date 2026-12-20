@@ -1,193 +1,232 @@
 ﻿<UserControl x:Class="MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Visit.VisitListView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             xmlns:local="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Visit"
-             mc:Ignorable="d" 
-            d:DesignHeight="600" d:DesignWidth="900"
-               FlowDirection="RightToLeft">
-    <Border   Background="#FFB4D7FA" CornerRadius="2">
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:vm="clr-namespace:MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.Visits"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="600" d:DesignWidth="1000"
+             FlowDirection="RightToLeft">
 
+    <UserControl.Resources>
+        <!-- توسيط محتوى خلايا الجدول. -->
+        <Style x:Key="VisitCellStyle" TargetType="DataGridCell">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+        </Style>
 
-        <Grid Margin="5" >
+        <!-- ألوان ومحاذاة عناوين الأعمدة. -->
+        <Style x:Key="VisitHeaderStyle" TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="#E5EFFB"/>
+            <Setter Property="Foreground" Value="#163C65"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="BorderThickness" Value="0,0,0,1"/>
+            <Setter Property="BorderBrush" Value="#CADBEC"/>
+        </Style>
+
+        <!-- تنسيق مشترك لنصوص البيانات. -->
+        <Style x:Key="VisitCellText" TargetType="TextBlock">
+            <Setter Property="TextAlignment" Value="Center"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="6,0"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+        </Style>
+
+        <!-- ترجمة نوع الزيارة القادم من الخادم عند عرضه. -->
+        <DataTemplate x:Key="VisitTypeTemplate">
+            <TextBlock>
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock" BasedOn="{StaticResource VisitCellText}">
+                        <Setter Property="Text" Value="{Binding VisitType}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding VisitType}" Value="initial">
+                                <Setter Property="Text" Value="أولية"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VisitType}" Value="follow up">
+                                <Setter Property="Text" Value="متابعة"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding VisitType}" Value="emergency">
+                                <Setter Property="Text" Value="طارئة"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </DataTemplate>
+
+        <!-- لون الشارة يتبع الحالة المحفوظة للزيارة. -->
+        <DataTemplate x:Key="VisitStatusTemplate">
+            <Border HorizontalAlignment="Center" CornerRadius="8" Margin="3,0" Padding="8,3" VerticalAlignment="Center">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="Background" Value="#E8EEF6"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding StatusKey}" Value="waiting">
+                                <Setter Property="Background" Value="#FFF0C5"/>
+                            </DataTrigger>
+                            <DataTrigger Binding="{Binding StatusKey}" Value="inprogress">
+                                <Setter Property="Background" Value="#D8F2EF"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <TextBlock Text="{Binding VisitStatusText}" Foreground="#20354A" HorizontalAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+
+        <!-- الأمر موجود في ViewModel الشاشة، والمعامل هو الزيارة في صف الزر. -->
+        <DataTemplate x:Key="CheckInTemplate">
+            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                <!-- يظهر للزيارة المجدولة، ويمرّر الصف لأمر تأكيد الحضور. -->
+                <Button x:Name="CheckIn" Content="تأكيد الحضور" Style="{StaticResource ButtonSave}"
+                        Width="108" Height="40" Margin="4,0" Visibility="Collapsed"
+                        Command="{Binding DataContext.ConfirmCheckInCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                        CommandParameter="{Binding}"/>
+
+                <!-- زر مستقل عن أمر الحضور؛ يتم تفعيل الطباعة عند ربطها لاحقًا. -->
+                <!--<Button x:Name="PrintAppointment" Content="طباعة موعد" Style="{StaticResource ButtonSave}"
+                        Width="108" Height="40" Margin="4,0" Visibility="Collapsed" IsEnabled="False"
+                        ToolTipService.ShowOnDisabled="True" ToolTip="سيُفعّل عند ربط الطباعة"/>-->
+                <Button x:Name="PrintAppointment"
+                        Content="طباعة فاتورة"
+                        Style="{StaticResource ButtonSave}"
+                        Width="108"
+                        Height="40"
+                        Margin="4,0"
+                        Visibility="Collapsed"
+                        Command="{Binding DataContext.PrintInvoiceCommand,
+                                  RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                        CommandParameter="{Binding}"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding StatusKey}" Value="scheduled">
+                    <Setter TargetName="CheckIn" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CanReprint}" Value="True">
+                    <Setter TargetName="PrintAppointment" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Border Background="#FFB4D7FA" CornerRadius="2">
+        <Grid Margin="8">
             <Grid.RowDefinitions>
-
-                <!-- العنوان والنص التوضيحي -->
                 <RowDefinition Height="Auto"/>
-
-                <!-- بطاقات الإحصائيات -->
                 <RowDefinition Height="Auto"/>
-                <!-- شريط البحث والفلترة -->
                 <RowDefinition Height="Auto"/>
-                <!-- جدول البيانات -->
                 <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
 
-            <!-- 1. العنوان والنص التوضيحي -->
-            <!-- العنوان والوصف -->
-            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}"
-                            >
-                <Grid >
-
+            <!-- 1. عنوان الشاشة وأيقونة المواعيد. -->
+            <Border Grid.Row="0" Style="{StaticResource MainBorderStyle}">
+                <Grid MinHeight="60">
                     <Grid.ColumnDefinitions>
-
-                        <!-- الصورة -->
-                        <ColumnDefinition Width="Auto"/>
-
-                        <!-- العنوان والوصف -->
+                        <ColumnDefinition Width="58"/>
                         <ColumnDefinition Width="*"/>
-
                     </Grid.ColumnDefinitions>
-
-
-                    <!-- صورة المستخدم -->
-
-                    <Image Grid.Column="0"
-                                   Source="/Styles/Images/user.png"
-                                  Style="{StaticResource ImageHeaderStyle}"/>
-
-
-                    <!-- العنوان والوصف -->
-
-                    <StackPanel Grid.Column="1"
-                               
-                                >
-
-
-                        <TextBlock Text=" ادارة جميع الزيارات "
-                                    Style="{StaticResource PrimaryTextTitleadd}"/>
-
-                        <TextBlock   Text="عرض وادارة جميع الزيارات  في النظام" 
-                                      Style="{StaticResource SecondaryTextTitlePage}"/>
-
-
+                    <Border Width="48" Height="48" Background="#EAF3FE" CornerRadius="10">
+                        <Image Style="{StaticResource ImageHeaderStyle}" Source="/Styles/Images/appointment.png"
+                               Width="28" Height="28" MaxWidth="28" MaxHeight="28" Margin="0" Stretch="Uniform"/>
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0">
+                        <TextBlock Text="إدارة جميع الزيارات" Foreground="#15345A"
+                            Style="{StaticResource PrimaryTextTitleadd}"/>
+                        <TextBlock Text="عرض وإدارة جميع الزيارات" Margin="0,2,0,0"
+                            Style="{StaticResource SecondaryTextTitlePage}"/>
                     </StackPanel>
-
                 </Grid>
             </Border>
 
-            <!-- بطاقات الإحصائيات -->
+            <!-- 2. إحصائيات زيارات التاريخ المحدد من خصائص الـ ViewModel. -->
             <Border Grid.Row="1" Style="{StaticResource MainBorderStyle}">
+                <UniformGrid Rows="1" Columns="4">
+                    <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
+                        Header="إجمالي المواعيد" Padding="10,6" Margin="3,0" Content="{Binding VisitsList.Count}" d:Content="3" Tag="📅"/>
+                    <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
+                        Header="لم يحضر بعد" Padding="10,6" Margin="3,0" Content="{Binding ScheduledCount}" d:Content="1" Tag="◷"/>
+                    <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
+                        Header="قيد الانتظار" Padding="10,6" Margin="3,0" Content="{Binding WaitingCount}" d:Content="1" Tag="⌛"/>
+                    <HeaderedContentControl Style="{StaticResource StatisticCardStyle}"
+                        Header="قيد الكشف" Padding="10,6" Margin="3,0" Content="{Binding InProgressCount}" d:Content="1" Tag="✚"/>
+                </UniformGrid>
+            </Border>
 
-
-                <Grid Grid.Row="1">
+            <!-- 3. البحث باسم المريض واختيار تاريخ الموعد. -->
+            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
+                <Grid Margin="4">
                     <Grid.ColumnDefinitions>
-                        <!--البطاقه الاولى-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثانيه-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الثالث-->
-                        <ColumnDefinition Width="*"/>
-                        <!--البطاقه الرابعه-->
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="16"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
-
-                    <!--البطاقه الاولى وهي تجريبي-->
-
-                    <HeaderedContentControl Grid.Column="0"  Style="{StaticResource StatisticCardStyle}"
-                            Header="إجمالي الزيارات" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                  
-
-
-
-                    <!--البطاقه الثانيه-->
-                    <HeaderedContentControl  Grid.Column="1"  Style="{StaticResource StatisticCardStyle}"
-                            Header="مكتمله" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}" 
-                            Tag="👥" />
-                 
-
-                    <!--البطاقه الثالثه-->
-
-                    <HeaderedContentControl Grid.Column="2" Style="{StaticResource StatisticCardStyle}"
-                            Header="في الانتظار" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=142}"
-                            Tag="👥"/>
-                   
-                    <!--البطاقه الرابعه-->
-
-                    <HeaderedContentControl  Grid.Column="3" Style="{StaticResource StatisticCardStyle}"
-                            Header="معلقه" 
-                            Content="{Binding TotalEmployeesCount, FallbackValue=3}"
-                            Tag="👥"/>
-                    
-
-
-
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <Label Target="{Binding ElementName=PatientSearch}" Content="اسم المريض"/>
+                    <TextBox x:Name="PatientSearch" Grid.Row="1"
+                        Style="{DynamicResource searchTextBoxStyle}" Tag="ابحث باسم المريض"
+                        VerticalContentAlignment="Center"
+                        Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"/>
+                    <Label Grid.Column="2" Target="{Binding ElementName=VisitDate}" Content="تاريخ الموعد"/>
+                    <DatePicker x:Name="VisitDate" Grid.Column="2" Grid.Row="1"
+                        VerticalContentAlignment="Center" SelectedDateFormat="Short"
+                        SelectedDate="{Binding SelectedDate, Mode=TwoWay}"/>
                 </Grid>
-
             </Border>
 
-            <!-- 3. شريط البحث والفلترة (يتأقلم مع الشاشات الصغيرة) -->
-            <Border Grid.Row="2" Style="{StaticResource MainBorderStyle}">
-                <StackPanel>
+            <!-- 4. جدول زيارات الاستقبال ورسالة نتيجة العملية. -->
+            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Margin="8,4"
+                               Text="{Binding StatusMessage}" TextWrapping="Wrap"/>
+                    <DataGrid CellStyle="{StaticResource VisitCellStyle}"
+                              ItemsSource="{Binding VisitsList}" IsReadOnly="True" ColumnHeaderStyle="{StaticResource VisitHeaderStyle}"
+                              AutoGenerateColumns="False" CanUserAddRows="False"
+                              HeadersVisibility="Column" RowHeight="52" ColumnHeaderHeight="42"
+                              Background="White" BorderThickness="0" GridLinesVisibility="Horizontal"
+                              AlternatingRowBackground="#F6FAFF" HorizontalGridLinesBrush="#DDE7F1"
+                              HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
 
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
+                        <!-- صفوف للمعاينة داخل المصمم فقط. -->
+                        <d:DataGrid.ItemsSource>
+                            <x:Array Type="{x:Type vm:VisitListItemModel}">
+                                <vm:VisitListItemModel PatientName="وسام خليل" DoctorName="سارة علي حسن"
+                                    AppointmentFee="1500" VisitType="initial" VisitStatus="scheduled"
+                                    AppointmentDate="2026-11-28"/>
+                                <vm:VisitListItemModel PatientName="ريم سالم" DoctorName="سارة علي حسن"
+                                    AppointmentFee="800" VisitType="follow up" VisitStatus="waiting"
+                                    AppointmentDate="2026-11-28"/>
+                                <vm:VisitListItemModel PatientName="علي ناصر" DoctorName="عمر أحمد سالم"
+                                    AppointmentFee="900" VisitType="initial" VisitStatus="inprogress"
+                                    AppointmentDate="2026-11-28"/>
+                            </x:Array>
+                        </d:DataGrid.ItemsSource>
 
-
-
-                        <TextBox Grid.Column="0"  Margin="0,0,5,0"
-                                 Style="{DynamicResource searchTextBoxStyle}"
-                                 Tag="ابحث ب الاسم او برقم الهاتف"
-                                 />
-
-                        <ComboBox Grid.Column="1"  Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,5,0">
-                            <ComboBoxItem Content="جميع الحالات" />
-                        </ComboBox>
-
-                        <ComboBox Grid.Column="2"  Style="{StaticResource ModernComboBoxStyle}"  Margin="0,0,5,0">
-                            <ComboBoxItem Content=""/>
-                        </ComboBox>
-
-
-
-
-                        <Button Grid.Column="3" Content="فلترة 🔽" Background="White" Foreground="#475569" Padding="12,8" BorderBrush="#CBD5E1" BorderThickness="1" Margin="0,0,5,0"/>
-
-                        <RadioButton Grid.Column="4"
-                             Style="{StaticResource ButtonADD}"
-                             Content="اضافه زياره جديد"
-                             />
-
-
-                    </Grid>
-                </StackPanel>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="رقم المريض" Width="0.85*" MinWidth="78"
+                                ElementStyle="{StaticResource VisitCellText}" Binding="{Binding PatientId, TargetNullValue=—, FallbackValue=—}"/>
+                            <DataGridTextColumn Header="اسم المريض" Width="1.65*" MinWidth="110"
+                                ElementStyle="{StaticResource VisitCellText}" Binding="{Binding PatientName}"/>
+                            <DataGridTextColumn Header="الطبيب" Width="1.55*" MinWidth="110"
+                                ElementStyle="{StaticResource VisitCellText}" Binding="{Binding DoctorName}"/>
+                            <DataGridTextColumn Header="رسوم الموعد" Width="1.0*" MinWidth="82"
+                                ElementStyle="{StaticResource VisitCellText}" Binding="{Binding AppointmentFee, StringFormat={}{0:N2}, TargetNullValue=—}"/>
+                            <DataGridTemplateColumn Header="نوع الزيارة" Width="0.95*" MinWidth="75"
+                                                    CellTemplate="{StaticResource VisitTypeTemplate}"/>
+                            <DataGridTemplateColumn Header="حالة الزيارة" Width="1.18*" MinWidth="96"
+                                                    CellTemplate="{StaticResource VisitStatusTemplate}"/>
+                            <DataGridTextColumn Header="تاريخ الموعد" Width="1.15*" MinWidth="96"
+                                ElementStyle="{StaticResource VisitCellText}" Binding="{Binding AppointmentDate, StringFormat={}{0:dd/MM/yyyy}}"/>
+                            <DataGridTemplateColumn Header="الإجراء" Width="1.35*" MinWidth="124"
+                                                    CellTemplate="{StaticResource CheckInTemplate}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
             </Border>
-
-            <!-- 4. جدول البيانات (يدعم التمرير الأفقي عند انخفاض المساحة) -->
-            <Border Grid.Row="3" Style="{StaticResource MainBorderStyle}" >
-
-                <DataGrid >
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="#" Width="50"/>
-                        <DataGridTextColumn Header="اسم المريض" Width="2*"/>
-                        <DataGridTextColumn Header="التاريخ والوقت" Width="1.5*"/>
-                        <DataGridTextColumn Header="القسم" Width="1.5*"/>
-                        <DataGridTextColumn Header="نوع الزيارة" Width="120"/>
-                        <DataGridTextColumn Header="الحاله" Width="2*"/>
-                        <DataGridTextColumn Header="تاريخ الانشاء" Width="110"/>
-                        <DataGridTextColumn Header="الإجراءات" Width="100"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-
-            </Border>
-
-
-
-
-
         </Grid>
-
-
     </Border>
 </UserControl>

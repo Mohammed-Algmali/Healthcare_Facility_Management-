@@ -29,7 +29,7 @@ from app.modules.users.models import User
 
 
 
-from app.modules.medical_records.schemas import VisitCreate, VisitResponse
+
 from app.modules.medical_records.services import VisitService
 
 
@@ -285,6 +285,32 @@ def save_medical_history(
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+from app.modules.medical_records.schemas import DiagnosisListResponse
+from app.modules.medical_records.services import DiagnosisService
+from datetime import date
+from typing import List
+from app.modules.medical_records.schemas import (
+    VisitListItemResponse,
+    VisitCheckInResponse,
+    VisitStartResponse,
+)
+from app.modules.medical_records.schemas import VisitResponse
 # ==============================================================================
 # 1. إنشاء Router خاص بالزيارات الطبية
 # ==============================================================================
@@ -293,30 +319,159 @@ visits_router = APIRouter(
     tags=["إدارة الزيارات الطبية"]
 )
 # ==============================================================================
-# 2. إضافة زيارة طبية جديدة
+# اضافه زياره بنائا على الموعد
 # ==============================================================================
+
 @visits_router.post(
-    "/",
-    response_model=VisitResponse,
-    status_code=status.HTTP_201_CREATED,
-    summary="إضافة زيارة طبية جديدة"
+    "/{visit_id}/check-in",
+    response_model=VisitCheckInResponse,
+    status_code=status.HTTP_200_OK,
+    summary="تأكيد حضور المريض"
 )
-def create_visit(
-    data: VisitCreate,
+def confirm_check_in(
+    visit_id: int,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
-    """
-    إضافة زيارة طبية جديدة:
-    1. استقبال بيانات الزيارة من واجهة WPF.
-    2. استدعاء VisitService للتحقق من البيانات.
-    3. حفظ الزيارة في جدول tbVisits.
-    4. إرجاع بيانات الزيارة بعد الحفظ.
-    """
+    service = VisitService(db)
+    appointment_id = service.confirm_check_in(
+        visit_id=visit_id,
+        current_user=current_user
+    )
+    return VisitCheckInResponse(appointment_id=appointment_id)
 
+
+# ==============================================================================
+#   عرض الزيارات اللتي في حاله انتظار للطبيب
+# ==============================================================================
+@visits_router.get(
+    "/",
+    response_model=List[VisitListItemResponse],
+    summary="عرض زيارات العيادة حسب التاريخ"
+)
+def get_visits_by_date(
+    visit_date: date,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    service = VisitService(db)
+    return service.get_visits_by_date(
+        visit_date=visit_date,
+        current_user=current_user
+    )
+
+@visits_router.get(
+    "/me/waiting",
+    response_model=List[VisitListItemResponse],
+    summary="عرض قائمة انتظار الطبيب المسجّل دخوله",
+)
+def get_my_waiting_visits(
+    visit_date: date,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    service = VisitService(db)
+    return service.get_my_waiting_visits(
+        visit_date=visit_date,
+        current_user=current_user,
+    )
+
+@visits_router.post(
+    "/{visit_id}/start",
+    response_model=VisitStartResponse,
+    status_code=status.HTTP_200_OK,
+    summary="بدء الكشف للزيارة المنتظرة",
+)
+def start_visit(
+    visit_id: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
     service = VisitService(db)
 
-    return service.create_visit(data)
+    started_visit_id = service.start_visit(
+        visit_id=visit_id,
+        current_user=current_user,
+    )
+
+    return VisitStartResponse(visit_id=started_visit_id)
+
+
+# عند فتح تبويب «قيد الكشف»: نعرض زيارات الطبيب المسجّل دخوله
+# التي بدأ الكشف فيها داخل عيادته ولم يُنهِها بعد، حسب تاريخ الموعد المختار.
+@visits_router.get(
+    "/me/inprogress",
+    response_model=List[VisitListItemResponse],
+    summary="عرض زيارات الطبيب قيد الكشف",
+)
+def get_my_inprogress_visits(
+    visit_date: date,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    service = VisitService(db)
+    return service.get_my_inprogress_visits(
+        visit_date=visit_date,
+        current_user=current_user,
+    )
 
 
 
+
+
+
+
+
+
+
+
+
+
+from app.modules.medical_records.schemas import (
+    PatientDiagnosisCreate,
+    PatientDiagnosisListResponse,
+)
+from app.modules.medical_records.services import PatientDiagnosisService
+
+
+# ==========================================
+# راوتر كتالوج التشخيصات الطبية
+# ==========================================
+diagnoses_router = APIRouter(
+    prefix="/diagnoses",
+    tags=["التشخيصات الطبية"],
+)
+
+
+# جلب قائمة التشخيصات المسجلة في الكتالوج لعرضها في واجهة WPF.
+@diagnoses_router.get(
+    "/",
+    response_model=list[DiagnosisListResponse],
+    summary="عرض كتالوج التشخيصات الطبية",
+)
+def get_diagnoses(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    service = DiagnosisService(db)
+    return service.get_diagnoses()
+
+# حفظ تشخيص للزيارة الحالية وإرجاع الصف الذي سيظهر في جدول التشخيصات.
+@diagnoses_router.post(
+    "/patient/",
+    response_model=PatientDiagnosisListResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="إضافة تشخيص للمريض أثناء الكشف",
+)
+def create_patient_diagnosis(
+    data: PatientDiagnosisCreate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+) -> PatientDiagnosisListResponse:
+    service = PatientDiagnosisService(db)
+
+    # نمرّر حساب الطبيب المسجّل دخوله حتى تتحقق الخدمة من ملكية الزيارة وعيادتها.
+    return service.create_patient_diagnosis(
+        data=data,
+        current_user=current_user,
+    )
