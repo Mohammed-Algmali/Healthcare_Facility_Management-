@@ -42,4 +42,9 @@
     <Folder Include="View\PlatformAdmin\UserAndPermissions\FacilityManagers\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="FastReport.Data.Postgres" Version="2025.2.0" />
+    <PackageReference Include="FastReport.OpenSource" Version="2025.2.0" />
+  </ItemGroup>
+
 </Project>
