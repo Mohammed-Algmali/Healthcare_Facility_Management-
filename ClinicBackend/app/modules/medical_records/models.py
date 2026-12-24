@@ -445,41 +445,32 @@ class Visit(Base):
     visit_id: Mapped[int] = mapped_column(BigInteger, primary_key=True, autoincrement=True)
     # المعرف الأساسي للزيارة السريرية
 
-    facility_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("Facilities.FacilityId"), nullable=False, index=True)
-    # معرف المنشأة الطبية التي تمت فيها الزيارة (لعزل بيانات المنشآت)
-
-    appointment_id: Mapped[Optional[int]] = mapped_column(BigInteger, ForeignKey("tbAppointments.appointment_id"), nullable=True, index=True)
+    appointment_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbAppointments.appointment_id"), nullable=False, index=True)
     # معرف الموعد المسبق إن كانت الزيارة ناتجة عن حجز مسبق، أو Null إن كانت زيارة طارئة/مباشرة
 
-    medical_file_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbMedicalFiles.medical_file_id"), nullable=False, index=True)
-    # معرف الملف الطبي للمريض داخل المنشأة
-
-    employee_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbEmployees.EmployeeId"), nullable=False, index=True)
+    Employee_id: Mapped[int] = mapped_column(BigInteger, ForeignKey("tbEmployees.EmployeeId"), nullable=False, index=True)
     # معرف الطبيب المعالج الذي باشر الكشف على المريض في هذه الزيارة
 
-    visit_checkintime: Mapped[datetime] = mapped_column(DateTime, nullable=False)
-    # وقت دخول المريض إلى العيادة أو الاستقبال وبدء الزيارة
+    # وقت الحضور الفعلي، يبقى فارغًا عند حجز الموعد
+    visit_checkintime: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
 
-    visit_checkouttime: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
-    # وقت انتهاء الزيارة ومغادرة المريض للعيادة
-
+    # وقت انتهاء الزيارة، يُسجّل عند مغادرة المريض
+    visit_checkouttime: Mapped[Optional[datetime]] = mapped_column(
+        DateTime, nullable=True
+    )
     visit_type: Mapped[str] = mapped_column(String(50), default="Consultation")
     # نوع الزيارة: كشف جديد (New Visit)، مراجعة/استشارة مجانية (Follow-up)، أو طوارئ (Emergency)
 
-    visit_status: Mapped[str] = mapped_column(String(50), default="Completed")
+    visit_status: Mapped[str] = mapped_column(String(50), default="scheduled")
     # حالة الزيارة الحالية: قيد الانتظار (Waiting)، عند الطبيب (In-Consultation)، أو منتهية (Completed)
 
     created_at: Mapped[datetime] = mapped_column(DateTime, server_default=func.now())
+
     # تاريخ ووقت فتح سجل الزيارة
 
-    # العلاقات
-    medical_file: Mapped["MedicalFile"] = relationship(
-        "MedicalFile",
-        back_populates="visits"
-    )
-
+    # ربط الزيارة بتشخيصات الطبيب خلالها
     diagnoses: Mapped[list["PatientDiagnosis"]] = relationship(
-        "PatientDiagnosis",
+        "PatientDiagnosis", 
         back_populates="visit",
         cascade="all, delete-orphan"
     )
