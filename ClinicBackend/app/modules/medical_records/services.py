@@ -503,6 +503,35 @@ class VisitService:
 
 
 
+    # عرض السجل الشامل لزيارات العيادة
+    def get_all_clinic_visits(
+        self, current_user: User
+    ) -> List[VisitListItemResponse]:
+
+        facility_id = current_user.FacilityId
+
+        role_name = (current_user.RoleName or "").strip().casefold()
+
+        if facility_id is None or role_name not in {
+            "facilitymanager",
+            "manger",
+            "receptionist",
+            "موظف استقبال"
+        }:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="عرض سجل الزيارات متاح للإدارة والاستقبال فقط."
+            )
+
+        rows = self.visit_repo.get_all_clinic_visits(
+            facility_id=facility_id
+        )
+
+        return [
+            VisitListItemResponse.model_validate(row)
+            for row in rows
+        ]
+
 
     # تعرض للطبيب مرضاه المنتظرين في عيادته للتاريخ المختار، وتُظهر أول من سجّل حضوره أولًا.
     def get_my_waiting_visits(

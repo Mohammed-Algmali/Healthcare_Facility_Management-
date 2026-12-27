@@ -360,6 +360,26 @@ def get_visits_by_date(
         current_user=current_user
     )
 
+
+# عرض السجل الشامل لزيارات العيادة
+@visits_router.get(
+    "/all",
+    response_model=List[VisitListItemResponse],
+    summary="عرض جميع زيارات العيادة",
+    status_code=status.HTTP_200_OK
+)
+def get_all_clinic_visits(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    service = VisitService(db)
+
+    return service.get_all_clinic_visits(
+        current_user=current_user
+    )
+
+
+
 @visits_router.get(
     "/me/waiting",
     response_model=List[VisitListItemResponse],
