@@ -7,7 +7,7 @@ from app.modules.prescriptions.repository import MedicineRepository,Prescription
 from app.modules.prescriptions.models import Medicine,Prescription, PrescriptionItem
 
 
-
+from typing import List, Optional
 
 
 
