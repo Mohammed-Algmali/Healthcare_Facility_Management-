@@ -61,6 +61,15 @@ namespace MyClinicProject_VersionOne.Services
             return SendGetRequestAsync<List<VisitListItemModel>>(endpoint);
         }
 
+        // عرض السجل الشامل لزيارات العيادة
+        public Task<(bool Success, List<VisitListItemModel>? Data, string ErrorMessage)>
+            GetAllClinicVisitsAsync()
+        {
+            string endpoint = "/visits/all";
+
+            return SendGetRequestAsync<List<VisitListItemModel>>(endpoint);
+        }
+
     }
 
 }

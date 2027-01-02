@@ -204,6 +204,7 @@ class VisitRepository(BaseRepository[Visit]):
         super().__init__(Visit, db)
 
 
+    
 
 
 
@@ -368,6 +369,50 @@ class VisitRepository(BaseRepository[Visit]):
 
         return self.db.execute(statement).mappings().all()
 
+
+    # عرض جميع زيارات المنشأة
+    def get_all_clinic_visits(self, facility_id: int):
+
+        patient = aliased(User)
+        doctor = aliased(User)
+
+        statement = (
+            select(
+                Visit.visit_id,
+                Visit.appointment_id,
+                Appointment.medical_file_id,
+                Visit.Employee_id,
+                Visit.visit_checkintime,
+                Visit.visit_checkouttime,
+                Visit.visit_type,
+                Visit.visit_status,
+                Visit.created_at,
+                patient.UserId.label("patient_id"),
+                patient.UserFullName.label("patient_name"),
+                MedicalFile.record_num,
+                doctor.UserFullName.label("doctor_name"),
+                Appointment.appointment_datetime,
+                Appointment.appointment_fee,
+            )
+            .select_from(Visit)
+            .join(Appointment,
+                Appointment.appointment_id == Visit.appointment_id)
+            .join(MedicalFile,
+                MedicalFile.medical_file_id == Appointment.medical_file_id)
+            .join(patient,
+                patient.UserId == MedicalFile.user_id)
+            .join(Employee,
+                Employee.EmployeeId == Visit.Employee_id)
+            .join(doctor,
+                doctor.UserId == Employee.UserId)
+            .where(MedicalFile.facility_id == facility_id)
+            .order_by(
+                Appointment.appointment_datetime.desc(),
+                Visit.visit_id.desc()
+            )
+        )
+
+        return self.db.execute(statement).mappings().all()
 
 
 
