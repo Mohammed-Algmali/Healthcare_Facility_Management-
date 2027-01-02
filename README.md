@@ -24,6 +24,8 @@ A comprehensive platform designed to digitize and streamline operations for clin
 ---
 
 ## 🏗️ Project Architecture
+---
+*Developed by the Healthcare Facility Management Team © 2027*
 
 The repository is structured into two main components:
 * **`ClinicDesktop` (C#):** A responsive desktop client application for daily clinical and administrative workflows.
@@ -35,6 +37,8 @@ The repository is structured into two main components:
 
 This project was collaboratively developed by:
 * **Mohammed Al-Jamali** ([@Mohammed-Algmali](https://github.com))
-* **Anjed Tariq** ([@Anjedtariq](https://github.com))
-* **Wesam Khalil** ([@wesamkhalil-w](https://github.com))
+* **Amjed Tariq** ([@Amjedtariq](https://github.com))
+* **Wesam Khalil** ([@wesamKhalil-w](https://github.com))
 * **Hamza Al-Horaiby** ([@HamzaAl-horaiby](https://github.com))
+
+
