@@ -33,12 +33,15 @@ The repository is structured into two main components:
 
 ---
 
+
+
 ## 👥 Contributors & Development Team
 
 This project was collaboratively developed by:
-* **Mohammed Al-Jamali** ([@Mohammed-Algmali](https://github.com))
+* **Mohammed Al-Jamali** ([@Mohammed-Algmali](https://github.com/Mohammed-Algmali))
 * **Amjed Tariq** ([@Amjedtariq](https://github.com))
 * **Wesam Khalil** ([@wesamKhalil-w](https://github.com))
 * **Hamza Al-Horaiby** ([@HamzaAl-horaiby](https://github.com))
+
 
 
