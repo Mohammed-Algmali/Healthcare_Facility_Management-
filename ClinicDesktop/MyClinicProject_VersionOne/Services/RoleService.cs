@@ -47,9 +47,6 @@ namespace MyClinicProject_VersionOne.Services
 
 
 
-
-
-
         public async Task<(bool Success, RoleListModel? Data,string ErrorMessage)> CreateRoleAsync(CreateRoleModel newRole)
         {
             return await SendPostRequestAsync<RoleListModel, CreateRoleModel>("/roles/", newRole);
@@ -63,6 +60,31 @@ namespace MyClinicProject_VersionOne.Services
         {
             return await SendGetRequestAsync<List<RoleListModel>>("/roles/"); // توحيد الموديل إلى RoleListModel
         }
+
+
+
+        // =====================================================================
+        // جلب كتالوج الصلاحيات لاستخدامه في واجهة إنشاء وتعديل الأدوار
+        // =====================================================================
+
+        /// <summary>
+        /// جلب جميع الصلاحيات النشطة من كتالوج الصلاحيات في النظام.
+        /// تستخدم البيانات لبناء شجرة الصلاحيات داخل واجهة إدارة الأدوار.
+        /// </summary>
+        public async Task<(bool Success, List<PermissionCatalogItemModel>? Data, string ErrorMessage)>
+            GetPermissionsCatalogAsync()
+        {
+            return await SendGetRequestAsync<List<PermissionCatalogItemModel>>(
+                "/permissions/catalog"
+            );
+        }
+
+
+
+
+
+
+
     }
     
 }

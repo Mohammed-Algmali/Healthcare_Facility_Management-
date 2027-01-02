@@ -143,10 +143,20 @@ class PermissionRepository(BaseRepository[Permission]):
 
         تُستخدم داخل PermissionService لبناء فهرس الشجرة الهرمية
         والحقول الفرعية في الذاكرة المؤقتة للطلب دون Lazy Loading.
+
+        كما يمكن الاستفادة منها في تجهيز كتالوج الصلاحيات
+        المعروض في واجهة إنشاء وتعديل الأدوار.
         """
 
-        statement = select(Permission).where(
-            Permission.IsActive.is_(True)
+        statement = (
+            select(Permission)
+            .where(
+                Permission.IsActive.is_(True)
+            )
+            .order_by(
+                Permission.ModuleCode.asc(),
+                Permission.PermissionId.asc(),
+            )
         )
 
         return list(self.db.scalars(statement).all())

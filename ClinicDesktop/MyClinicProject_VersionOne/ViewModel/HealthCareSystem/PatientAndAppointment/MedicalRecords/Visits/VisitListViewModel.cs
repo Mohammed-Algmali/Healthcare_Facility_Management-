@@ -301,10 +301,6 @@ using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using System.Windows;
 
-using MyClinicProject_VersionOne.Command;
-using MyClinicProject_VersionOne.Model.Enums;
-using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.Visits;
-using MyClinicProject_VersionOne.Services;
 
 namespace MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Visits
 {

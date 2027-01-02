@@ -158,6 +158,15 @@ PERMISSION_DEFINITIONS: list[dict[str, Any]] = [
     {"code": "employee_shifts.update.effective_to", "name": "تعديل تاريخ نهاية المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "EffectiveTo"},
     {"code": "employee_shifts.update.status", "name": "تعديل حالة إسناد المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "Status"},
     {"code": "employee_shifts.update.notes", "name": "تعديل ملاحظات إسناد المناوبة", "module": "human_resources", "type": "FIELD", "parent": "employee_shifts.update", "field": "Notes"},
+
+       # =====================================================================
+    # إدارة أدوار المنصة وفريق العمل (المسارات الموجودة في users/router.py)
+    # =====================================================================
+    {"code": "roles.page", "name": "واجهة إدارة الأدوار", "module": "users", "type": "PAGE"},
+    {"code": "roles.view_list", "name": "عرض قائمة الأدوار", "module": "users", "type": "ACTION", "parent": "roles.page"},
+    {"code": "roles.create", "name": "إنشاء دور جديد", "module": "users", "type": "ACTION", "parent": "roles.page"},
+    {"code": "roles.view_permissions","name": "عرض كتالوج الصلاحيات","module": "users","type": "ACTION","parent": "roles.page",}
+
 ]
 
 

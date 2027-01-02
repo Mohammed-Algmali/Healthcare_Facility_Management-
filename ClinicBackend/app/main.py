@@ -43,7 +43,8 @@ from app.modules.medical_records.router import router_surger, chronic_router, al
 from app.modules.prescriptions.router import   medicines_router,prescriptions_router
 from app.modules.subscriptions.router import router as subscriptions_router
 from app.modules.laboratories.router import lab_router               # استيراد موجه المختبرات
-
+from app.modules.appointments.router import appointments_router
+from app.modules.permissions.router import router as permissions_router
 
 
 # # إضافة الراوتر مع بقية الراوترات
@@ -66,7 +67,7 @@ app.include_router(roles_router)
 app.include_router(user_router)
 app.include_router(facility_router)
 app.include_router(subscriptions_router)
-
+app.include_router(permissions_router)
 
 app.include_router(employees_router)
 app.include_router(employeeShift_router)
@@ -82,6 +83,7 @@ app.include_router(visits_router)
 app.include_router(medicines_router)
 app.include_router(prescriptions_router)
 app.include_router(lab_router)                                       # تسجيل مسارات /lab في التطبيق
+app.include_router(appointments_router)
 
 
 

@@ -1,10 +1,17 @@
-from typing import List, Optional                                    # استيراد أنواع القوائم والاختيارات
+from typing import Any, Dict, List, Optional                                 # استيراد أنواع القوائم والاختيارات
 from uuid import uuid4                                               # استيراد uuid4 لتوليد رقم طبي مؤقت
 from fastapi import HTTPException, status                            # استيراد استثناءات ورموز HTTP
 from sqlalchemy.exc import IntegrityError                            # استيراد خطأ قيود قاعدة البيانات
 from sqlalchemy.orm import Session                                   # استيراد جلسة SQLAlchemy
 from app.core.BaseService import BaseService
-from app.core.exceptions import DuplicateException, NotFoundException, InternalServerException # استثناءات المشروع
+from app.core.exceptions import (
+    DuplicateException,
+    NotFoundException,
+    ForbiddenException,
+    BusinessRuleException,
+)
+from app.modules.facilities.models import Facility
+from app.modules.permissions.models import Permission, RolePermission
 from app.modules.auth.utils import verify_password, get_password_hash # أدوات كلمات المرور
 from app.modules.medical_records.models import MedicalFile           # موديل الملف الطبي
 from app.modules.medical_records.repository import MedicalFileRepository # مستودع الملفات الطبية
@@ -20,120 +27,810 @@ from app.modules.users.schemas import (                              # مخطط�
 
 
 
-
 class RoleService(BaseService):
     """
     خدمة إدارة الأدوار الوظيفية.
 
-    مسؤولة عن:
-    1. إنشاء الأدوار داخل المنشأة المالكة لها.
-    2. جلب جميع أدوار منشأة محددة.
-    3. جلب الأدوار النشطة فقط لاستخدامها عند إضافة الموظفين.
+    المسؤوليات:
+    1. جلب أدوار المنشأة الحالية.
+    2. جلب الأدوار النشطة لاستخدامها عند تسجيل الموظفين.
+    3. إنشاء دور جديد داخل المنشأة الحالية.
+    4. تعديل بيانات الدور وفق صلاحيات FIELD.
+    5. التحقق من ملكية الدور للمنشأة قبل التعامل معه.
+    6. جلب الصلاحيات المسندة إلى الدور.
+    7. إسناد الصلاحيات إلى الدور ومزامنتها.
+    8. تنفيذ العمليات المركبة داخل معاملة واحدة.
+
+    تعتمد الخدمة على الصلاحيات الفعلية التي يتحقق منها Router
+    وPermissionService، ولا تعتمد على RoleId ثابت.
     """
 
+    # النطاقات المعتمدة للبيانات
+    VALID_DATA_SCOPES = {"ALL", "ASSIGNED"}
+
+    # أنواع الصلاحيات المعتمدة
+    VALID_PERMISSION_TYPES = {"PAGE", "ACTION", "FIELD"}
+
     def __init__(self, db: Session) -> None:
-        # تهيئة الكلاس الأساسي للخدمات
+        # تهيئة الخدمة الأساسية
         super().__init__(db)
 
         # تهيئة مستودع الأدوار
         self.repo = RoleRepository(db)
 
+    # =====================================================================
+    # 1. دوال التحقق المساعدة
+    # =====================================================================
 
+    @staticmethod
+    def _normalize_value(value) -> str:
+        """
+        توحيد قيمة النص أو Enum إلى نص.
+        """
 
-    # =========================================================
-    # 2. جلب جميع أدوار المنشأة (النشطة والمتوقفة)
-    # =========================================================
+        return str(
+            getattr(value, "value", value)
+        ).strip()
+
+    @staticmethod
+    def _normalize_data_scope(data_scope) -> str:
+        """
+        توحيد نطاق البيانات سواء وصل كنص أو Enum
+        أو نتيجة فحص الصلاحية.
+        """
+
+        # دعم نتيجة PermissionAccessResult
+        if hasattr(data_scope, "data_scope"):
+            data_scope = data_scope.data_scope
+
+        # دعم Enum
+        if hasattr(data_scope, "value"):
+            data_scope = data_scope.value
+
+        normalized_scope = str(
+            data_scope or "ASSIGNED"
+        ).strip().upper()
+
+        if normalized_scope not in RoleService.VALID_DATA_SCOPES:
+            raise ForbiddenException(
+                "نطاق البيانات المسموح به غير صالح."
+            )
+
+        return normalized_scope
+
+    def _get_facility_context(
+        self,
+        facility_id: int,
+        data_scope: Optional[str] = "ASSIGNED",
+    ):
+        """
+        التحقق من المنشأة الحالية ونطاق البيانات.
+
+        القاعدة:
+        - ALL لا يسمح به إلا داخل منشأة من نوع Platform.
+        - إذا كان المستخدم تابعاً لمنشأة طبية، يتم تقييد ALL إلى ASSIGNED.
+        """
+
+        # التأكد من تحديد المنشأة
+        self.ensure_condition(
+            facility_id is not None and facility_id > 0,
+            "لا يمكن تحديد المنشأة الحالية للمستخدم.",
+        )
+
+        # توحيد نطاق البيانات
+        normalized_scope = self._normalize_data_scope(
+            data_scope
+        )
+
+        # التأكد من وجود المنشأة
+        facility = self.ensure_exists(
+            lambda fid: self.db.get(Facility, fid),
+            facility_id,
+            "منشأة المستخدم الحالي",
+        )
+
+        # تحديد نوع المنشأة
+        facility_type = self._normalize_value(
+            facility.FacilityType
+        ).upper()
+
+        is_platform_facility = (
+            facility_type == "PLATFORM"
+        )
+
+        # تطبيق قاعدة حصر ALL على منشأة المنصة
+        if (
+            normalized_scope == "ALL"
+            and not is_platform_facility
+        ):
+            normalized_scope = "ASSIGNED"
+
+        return (
+            facility,
+            normalized_scope,
+            is_platform_facility,
+        )
+
+    def _get_role_in_facility(
+        self,
+        role_id: int,
+        facility_id: int,
+        with_permissions: bool = False,
+    ):
+        """
+        جلب الدور بشرط انتمائه إلى المنشأة المحددة.
+
+        لا يتم استخدام get_by_id وحدها هنا؛
+        لأن رقم الدور وحده لا يكفي لإثبات ملكية المنشأة.
+        """
+
+        return self.ensure_exists(
+            lambda rid: self.repo.get_by_id_and_facility(
+                role_id=rid,
+                facility_id=facility_id,
+                with_permissions=with_permissions,
+            ),
+            role_id,
+            "الدور الوظيفي",
+        )
+
+    # =====================================================================
+    # 2. جلب جميع أدوار المنشأة
+    # =====================================================================
 
     def list_all_roles(
         self,
         facility_id: int,
     ) -> List[RoleResponse]:
         """
-        جلب جميع أدوار المنشأة المحددة،
+        جلب جميع أدوار المنشأة الحالية،
         بما فيها الأدوار النشطة والمتوقفة.
         """
 
-        roles = self.repo.get_all_by_facility(facility_id)
+        # التحقق من المنشأة الحالية
+        self._get_facility_context(
+            facility_id=facility_id,
+            data_scope="ASSIGNED",
+        )
+
+        # جلب أدوار المنشأة المحددة فقط
+        roles = self.repo.get_all_by_facility(
+            facility_id
+        )
 
         return [
             RoleResponse.model_validate(role)
             for role in roles
         ]
 
-    # =========================================================
-    # 3. جلب الأدوار النشطة لاستخدامها عند إضافة موظف
-    # =========================================================
+    # =====================================================================
+    # 3. جلب الأدوار النشطة للمنشأة
+    # =====================================================================
 
     def get_active_roles_by_facility(
         self,
         facility_id: int,
     ) -> List[RoleResponse]:
         """
-        جلب الأدوار النشطة التابعة للمنشأة المحددة فقط.
+        جلب الأدوار النشطة التابعة للمنشأة الحالية فقط.
+
+        تستخدم عند تسجيل موظف جديد.
         """
 
-        roles = self.repo.get_active_by_facility(facility_id)
+        # التحقق من المنشأة الحالية
+        self._get_facility_context(
+            facility_id=facility_id,
+            data_scope="ASSIGNED",
+        )
+
+        # جلب الأدوار النشطة
+        roles = self.repo.get_active_by_facility(
+            facility_id
+        )
 
         return [
             RoleResponse.model_validate(role)
             for role in roles
         ]
 
-
-
-        
-
-#\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    # =========================================================
-    # 1. إنشاء دور جديد داخل المنشأة المحددة
-    # =========================================================
+    # =====================================================================
+    # 4. إنشاء دور جديد داخل المنشأة الحالية
+    # =====================================================================
 
     def create_new_role(
         self,
         data: RoleCreate,
-        facility_id: int,
+        current_user_facility_id: int,
+        data_scope: Optional[str] = "ASSIGNED",
     ) -> RoleResponse:
         """
-        إنشاء دور جديد داخل المنشأة المحددة فقط.
+        إنشاء دور جديد داخل المنشأة الحالية.
+
+        يتم:
+        1. التحقق من المنشأة ونطاق الصلاحية.
+        2. منع تكرار اسم الدور داخل المنشأة.
+        3. ربط الدور بالمنشأة الحالية.
+        4. تمرير حقول موديل Role المعتمدة فقط.
+        5. تنفيذ الإنشاء داخل معاملة واحدة.
+
+        صلاحية roles.create يتم فرضها في Router.
         """
 
-        # التحقق من عدم تكرار اسم الدور داخل المنشأة نفسها
-        existing_role = self.repo.get_by_name(
-            data.RoleName,
-            facility_id,
+        # ================================================================
+        # 1. تحديد المنشأة الحالية والتحقق من نطاق الصلاحية
+        # ================================================================
+
+        facility, normalized_scope, is_platform = (
+            self._get_facility_context(
+                facility_id=current_user_facility_id,
+                data_scope=data_scope,
+            )
         )
 
-        if existing_role:
-            raise DuplicateException(
-                "الدور الوظيفي",
-                data.RoleName,
+        # تحديد المنشأة المالكة للدور من الخادم
+        target_facility_id = facility.FacilityId
+
+        # ================================================================
+        # 2. التحقق من عدم تكرار اسم الدور داخل المنشأة
+        # ================================================================
+
+        self.ensure_unique(
+            lambda name: self.repo.get_by_name(
+                role_name=name,
+                facility_id=target_facility_id,
+            ),
+            data.RoleName,
+            "اسم الدور الوظيفي داخل المنشأة",
+        )
+
+        # ================================================================
+        # 3. تجهيز حقول موديل Role فقط
+        # ================================================================
+
+        role_data = {
+            "RoleName": data.RoleName,
+            "RoleDescription": data.RoleDescription,
+            "RoleLevel": data.RoleLevel,
+
+            # تحديد المنشأة من المستخدم الحالي
+            "FacilityId": target_facility_id,
+        }
+
+        # ================================================================
+        # 4. تنفيذ الإنشاء داخل معاملة واحدة
+        # ================================================================
+
+        def operation():
+
+            # إنشاء الدور دون Commit مستقل
+            return self.repo.create_without_commit(
+                role_data
             )
 
-        # تجهيز بيانات الدور وربطه بالمنشأة المالكة
-        role_data = data.model_dump()
-        role_data["FacilityId"] = facility_id
+        new_role = self.run_in_transaction(
+            operation,
+            "إنشاء دور وظيفي جديد",
+        )
 
-        # إنشاء الدور
-        new_role = self.repo.create(role_data)
+        # تحديث الكائن بعد الحفظ
+        self.db.refresh(new_role)
 
+        # تجهيز استجابة الدور
         return RoleResponse.model_validate(new_role)
 
+        # =====================================================================
+        # 5. تعديل بيانات دور وفق صلاحيات FIELD
+        # =====================================================================
+
+    def update_role(
+        self,
+        role_id: int,
+        data: RoleUpdate,
+        update_access: dict,
+    ) -> RoleResponse:
+        """
+        تعديل بيانات دور موجود وفق الصلاحيات الفعلية.
+
+        يتم:
+        1. استخراج نطاق البيانات والمنشأة من سياق الصلاحيات.
+        2. جلب الدور من المنشأة المسموح بها فقط.
+        3. استخراج الحقول المرسلة.
+        4. مقارنة القيم الجديدة بالقيم الموجودة.
+        5. التحقق من allowed_fields.
+        6. فحص تكرار اسم الدور عند تغييره.
+        7. تطبيق التعديلات داخل معاملة واحدة.
+
+        صلاحية roles.update يتم فرضها في Router،
+        بينما تحدد allowed_fields الحقول المسموح بتعديلها.
+        """
+
+        # ================================================================
+        # 1. التحقق من سياق الصلاحيات
+        # ================================================================
+
+        if not isinstance(update_access, dict):
+            raise ForbiddenException(
+                "سياق صلاحيات تعديل الدور غير صالح."
+            )
+
+        # استخراج المنشأة من سياق الصلاحيات
+        facility_id = update_access.get("facility_id")
+
+        if facility_id is None:
+            raise ForbiddenException(
+                "لم يتم تحديد المنشأة المرتبطة بصلاحية تعديل الدور."
+            )
+
+        # استخراج نطاق البيانات
+        normalized_scope = self._normalize_data_scope(
+            update_access.get("data_scope")
+        )
+
+        # التحقق من المنشأة ونطاقها
+        self._get_facility_context(
+            facility_id=facility_id,
+            data_scope=normalized_scope,
+        )
+
+        # ================================================================
+        # 2. التأكد من وجود قائمة الحقول المسموح بتعديلها
+        # ================================================================
+
+        if "allowed_fields" not in update_access:
+            raise ForbiddenException(
+                "لم يتم تحديد الحقول المسموح بتعديلها في الدور."
+            )
+
+        raw_allowed_fields = update_access["allowed_fields"]
+
+        allowed_fields = set(
+            raw_allowed_fields or []
+        )
+
+        # ================================================================
+        # 3. تنفيذ التعديل داخل معاملة واحدة
+        # ================================================================
+
+        def operation():
+
+            # ------------------------------------------------------------
+            # جلب الدور من المنشأة الحالية فقط
+            # ------------------------------------------------------------
+
+            role = self._get_role_in_facility(
+                role_id=role_id,
+                facility_id=facility_id,
+            )
+
+            # ------------------------------------------------------------
+            # استخراج الحقول المرسلة فقط
+            # ------------------------------------------------------------
+
+            update_dict = data.model_dump(
+                exclude_unset=True
+            )
+
+            # ------------------------------------------------------------
+            # تحديد الحقول التي تغيرت فعلياً
+            # ------------------------------------------------------------
+
+            changed_fields = {
+                field: new_value
+                for field, new_value in update_dict.items()
+                if getattr(role, field) != new_value
+            }
+
+            # لا توجد تغييرات فعلية
+            if not changed_fields:
+                return role
+
+            # ============================================================
+            # 4. فحص الحقول التي تغيرت مقابل allowed_fields
+            # ============================================================
+
+            forbidden_fields = (
+                set(changed_fields.keys()) - allowed_fields
+            )
+
+            if forbidden_fields:
+                raise ForbiddenException(
+                    "غير مسموح لك بتعديل الحقول التالية: "
+                    + ", ".join(sorted(forbidden_fields))
+                )
+
+            # ============================================================
+            # 5. التحقق من القيم الأساسية
+            # ============================================================
+
+            # لا نسمح بتفريغ اسم الدور
+            if "RoleName" in changed_fields:
+
+                self.ensure_condition(
+                    changed_fields["RoleName"] is not None
+                    and bool(str(changed_fields["RoleName"]).strip()),
+                    "اسم الدور مطلوب ولا يمكن أن يكون فارغاً.",
+                )
+
+            # لا نسمح بتفريغ حالة الدور
+            if "RoleStatus" in changed_fields:
+
+                self.ensure_condition(
+                    changed_fields["RoleStatus"] is not None
+                    and bool(str(changed_fields["RoleStatus"]).strip()),
+                    "حالة الدور مطلوبة ولا يمكن أن تكون فارغة.",
+                )
+
+            # ============================================================
+            # 6. فحص تكرار اسم الدور عند تغييره
+            # ============================================================
+
+            if "RoleName" in changed_fields:
+
+                self.ensure_unique(
+                    lambda name: self.repo.get_by_name(
+                        role_name=name,
+                        facility_id=facility_id,
+                        exclude_role_id=role.RoleId,
+                    ),
+                    changed_fields["RoleName"],
+                    "اسم الدور الوظيفي داخل المنشأة",
+                )
+
+            # ============================================================
+            # 7. إنشاء مخطط جزئي بالحقول المتغيرة فقط
+            # ============================================================
+
+            role_patch = RoleUpdate.model_construct(
+                _fields_set=set(changed_fields.keys()),
+                **changed_fields,
+            )
+
+            # ============================================================
+            # 8. تطبيق التغييرات باستخدام BaseService
+            # ============================================================
+
+            self.apply_patch(
+                db_obj=role,
+                schema_data=role_patch,
+                repo=self.repo,
+            )
+
+            return role
+
+        # ================================================================
+        # 9. حفظ التغييرات داخل معاملة واحدة
+        # ================================================================
+
+        updated_role = self.run_in_transaction(
+            operation,
+            "تعديل بيانات الدور الوظيفي",
+        )
+
+        # تحديث الكائن بعد الحفظ
+        self.db.refresh(updated_role)
+
+        # إرجاع الدور بعد التعديل
+        return RoleResponse.model_validate(updated_role)
+
+    # =====================================================================
+    # 6. جلب الصلاحيات المسندة إلى دور
+    # =====================================================================
+
+    def get_role_permissions(
+        self,
+        role_id: int,
+        facility_id: int,
+    ) -> List[RolePermission]:
+        """
+        جلب الصلاحيات المسندة إلى دور محدد داخل المنشأة الحالية.
+
+        صلاحية roles.view_permissions يتم فرضها في Router.
+        """
+
+        # التحقق من المنشأة الحالية
+        self._get_facility_context(
+            facility_id=facility_id,
+            data_scope="ASSIGNED",
+        )
+
+        # التأكد من أن الدور تابع للمنشأة
+        self._get_role_in_facility(
+            role_id=role_id,
+            facility_id=facility_id,
+        )
+
+        # جلب الإسنادات بشرط تطابق الدور والمنشأة
+        return self.repo.get_role_permissions(
+            role_id=role_id,
+            facility_id=facility_id,
+        )
+
+    # =====================================================================
+    # 7. التحقق من التسلسل الهرمي للصلاحيات
+    # =====================================================================
+
+    def _validate_permission_hierarchy(
+        self,
+        permissions: List[Permission],
+        permission_ids: set,
+    ) -> None:
+        """
+        التأكد من إسناد الصلاحيات الأبوية المطلوبة.
+
+        لأن PermissionService يتحقق من التسلسل الهرمي:
+        PAGE -> ACTION -> FIELD
+
+        لذلك لا يكفي إسناد FIELD أو ACTION دون صلاحياته الأبوية.
+        """
+
+        # تجهيز فهرس الصلاحيات المطلوبة
+        permissions_by_id = {
+            permission.PermissionId: permission
+            for permission in permissions
+        }
+
+        for permission in permissions:
+
+            # بدء الفحص من الصلاحية الأب
+            parent_id = permission.ParentPermissionId
+
+            # منع الدوران عند وجود علاقة أبوية دائرية
+            visited_ids = {
+                permission.PermissionId
+            }
+
+            while parent_id is not None:
+
+                if parent_id in visited_ids:
+                    raise BusinessRuleException(
+                        "يوجد تسلسل هرمي دائري في تعريف الصلاحيات."
+                    )
+
+                visited_ids.add(parent_id)
+
+                # يجب أن تكون الصلاحية الأبوية ضمن الصلاحيات المسندة
+                if parent_id not in permission_ids:
+                    raise BusinessRuleException(
+                        "يجب إسناد الصلاحيات الأبوية قبل إسناد "
+                        f"الصلاحية التابعة. معرف الصلاحية الأب: {parent_id}"
+                    )
+
+                parent_permission = permissions_by_id.get(
+                    parent_id
+                )
+
+                if parent_permission is None:
+                    raise BusinessRuleException(
+                        "تعذر التحقق من إحدى الصلاحيات الأبوية."
+                    )
+
+                parent_id = parent_permission.ParentPermissionId
+
+    # =====================================================================
+    # 8. إسناد الصلاحيات إلى دور ومزامنتها
+    # =====================================================================
+
+    def assign_permissions_to_role(
+        self,
+        role_id: int,
+        permissions: List[Dict[str, Any]],
+        current_user_facility_id: int,
+        created_by: Optional[int] = None,
+        data_scope: Optional[str] = "ASSIGNED",
+    ) -> List[RolePermission]:
+        """
+        إسناد الصلاحيات إلى دور محدد ومزامنة الإسنادات السابقة.
+
+        يتم:
+        1. التحقق من المنشأة ونطاق البيانات.
+        2. التأكد من ملكية الدور للمنشأة.
+        3. التأكد من وجود الصلاحيات وأنها نشطة.
+        4. منع تكرار معرفات الصلاحيات.
+        5. التحقق من التسلسل الهرمي PAGE -> ACTION -> FIELD.
+        6. تحديد DataScope المناسب لكل صلاحية.
+        7. مزامنة الإسنادات داخل معاملة واحدة.
+
+        صلاحية roles.assign_permissions يتم فرضها في Router.
+
+        permissions:
+            [
+                {
+                    "PermissionId": 1,
+                    "DataScope": None
+                },
+                {
+                    "PermissionId": 2,
+                    "DataScope": "ASSIGNED"
+                }
+            ]
+
+        ملاحظة:
+        تمرير قائمة فارغة يعني إزالة جميع صلاحيات الدور.
+        """
+
+        # ================================================================
+        # 1. التحقق من المنشأة ونطاق البيانات
+        # ================================================================
+
+        facility, normalized_scope, is_platform = (
+            self._get_facility_context(
+                facility_id=current_user_facility_id,
+                data_scope=data_scope,
+            )
+        )
+
+        facility_id = facility.FacilityId
+
+        # ================================================================
+        # 2. التحقق من شكل بيانات الصلاحيات
+        # ================================================================
+
+        self.ensure_condition(
+            isinstance(permissions, list),
+            "قائمة صلاحيات الدور غير صحيحة.",
+        )
+
+        permission_ids: List[int] = []
+        requested_scopes: Dict[int, Optional[str]] = {}
+
+        for item in permissions:
+
+            self.ensure_condition(
+                isinstance(item, dict),
+                "بيانات إحدى الصلاحيات غير صحيحة.",
+            )
+
+            permission_id = item.get("PermissionId")
+
+            # التحقق من معرف الصلاحية
+            self.ensure_condition(
+                isinstance(permission_id, int)
+                and not isinstance(permission_id, bool)
+                and permission_id > 0,
+                "معرف الصلاحية غير صحيح.",
+            )
+
+            permission_ids.append(permission_id)
+
+            requested_scopes[permission_id] = item.get(
+                "DataScope"
+            )
+
+        # منع تكرار الصلاحية داخل الطلب
+        if len(permission_ids) != len(set(permission_ids)):
+            raise BusinessRuleException(
+                "لا يمكن إسناد الصلاحية نفسها أكثر من مرة للدور."
+            )
+
+        permission_id_set = set(permission_ids)
+
+        # ================================================================
+        # 3. تنفيذ المزامنة داخل معاملة واحدة
+        # ================================================================
+
+        def operation():
+
+            # ------------------------------------------------------------
+            # التأكد من أن الدور تابع للمنشأة الحالية
+            # ------------------------------------------------------------
+
+            role = self._get_role_in_facility(
+                role_id=role_id,
+                facility_id=facility_id,
+                with_permissions=True,
+            )
+
+            # ------------------------------------------------------------
+            # جلب الصلاحيات النشطة المطلوبة
+            # ------------------------------------------------------------
+
+            active_permissions = (
+                self.repo.get_active_permissions_by_ids(
+                    permission_ids
+                )
+            )
+
+            # يجب أن تكون جميع المعرفات موجودة وصلاحياتها نشطة
+            if len(active_permissions) != len(permission_ids):
+                raise BusinessRuleException(
+                    "توجد صلاحيات غير موجودة أو غير نشطة ضمن القائمة المرسلة."
+                )
+
+            # ------------------------------------------------------------
+            # التحقق من صحة أنواع الصلاحيات
+            # ------------------------------------------------------------
+
+            for permission in active_permissions:
+
+                permission_type = self._normalize_value(
+                    permission.PermissionType
+                ).upper()
+
+                if permission_type not in self.VALID_PERMISSION_TYPES:
+                    raise BusinessRuleException(
+                        "يوجد نوع صلاحية غير معتمد في الكتالوج."
+                    )
+
+            # ------------------------------------------------------------
+            # التحقق من التسلسل الهرمي للصلاحيات
+            # ------------------------------------------------------------
+
+            self._validate_permission_hierarchy(
+                permissions=active_permissions,
+                permission_ids=permission_id_set,
+            )
+
+            # ------------------------------------------------------------
+            # تجهيز الإسنادات الجديدة
+            # ------------------------------------------------------------
+
+            permissions_data = []
+
+            for permission in active_permissions:
+
+                permission_type = self._normalize_value(
+                    permission.PermissionType
+                ).upper()
+
+                # PAGE و FIELD لا تحتاج إلى DataScope
+                if permission_type != "ACTION":
+
+                    data_scope_value = None
+
+                else:
+
+                    # صلاحيات ACTION فقط تحتاج نطاق بيانات
+                    requested_scope = self._normalize_data_scope(
+                        requested_scopes.get(
+                            permission.PermissionId
+                        )
+                    )
+
+                    # منع ALL عن أدوار المنشآت الطبية
+                    if (
+                        requested_scope == "ALL"
+                        and not is_platform
+                    ):
+                        requested_scope = "ASSIGNED"
+
+                    data_scope_value = requested_scope
+
+                permissions_data.append(
+                    {
+                        "PermissionId": permission.PermissionId,
+                        "DataScope": data_scope_value,
+                    }
+                )
+
+            # ------------------------------------------------------------
+            # استبدال الإسنادات القديمة بالإسنادات الجديدة
+            # ------------------------------------------------------------
+
+            self.repo.sync_role_permissions(
+                role=role,
+                permissions=permissions_data,
+                created_by=created_by,
+            )
+
+            return role
+
+        # ================================================================
+        # 4. حفظ المزامنة داخل معاملة واحدة
+        # ================================================================
+
+        self.run_in_transaction(
+            operation,
+            "إسناد صلاحيات الدور",
+        )
+
+        # ------------------------------------------------------------
+        # إعادة جلب الإسنادات بعد نجاح الحفظ
+        # ------------------------------------------------------------
+
+        return self.repo.get_role_permissions(
+            role_id=role_id,
+            facility_id=facility_id,
+        )
 
 
 
@@ -154,14 +851,7 @@ class RoleService(BaseService):
 
 
 
-
-
-
-
-
-
-
-
+#//////////////////////////////////////////////////////////////////////////////////////////////
 
 class UserService:                                                   # خدمة إدارة المستخدمين
     """خدمة إدارة المستخدمين وتعديلهم وإعادة تعيين كلمات المرور"""
@@ -341,7 +1031,7 @@ class PatientService:                                                # خدمة 
                 medical_file_id=r.medical_file_id,                   # رقم الملف الطبي
                 record_num=r.record_num,                             # الرقم الطبي
                 UserPhone=r.UserPhone,                               # هاتف المريض
-                emergency_content_phone=r.emergency_content_phone,   # هاتف الطوارئ
+                emergency_content_phone=r.emergency_contact_phone,   # هاتف الطوارئ
                 birth_date=r.birth_date,                             # تاريخ الميلاد
                 gender=r.gender,                                     # الجنس
                 status=r.status,                                     # حالة الملف
@@ -379,9 +1069,9 @@ class PatientService:                                                # خدمة 
             UserAddress=user.UserAddress,                            # العنوان
             medical_file_id=medical_file.medical_file_id,            # رقم الملف الطبي
             record_num=medical_file.record_num,                      # الرقم الطبي
-            emergency_content_phone=medical_file.emergency_content_phone, # هاتف الطوارئ
+            emergency_contact_phone=medical_file.emergency_contact_phone, # هاتف الطوارئ
             status=medical_file.status,                              # حالة الملف
-            groub_blood=medical_file.groub_blood,                    # فصيلة الدم
+            blood_group=medical_file.blood_group,                    # فصيلة الدم
             smoking_status=medical_file.smoking_status,              # حالة التدخين
         )
 

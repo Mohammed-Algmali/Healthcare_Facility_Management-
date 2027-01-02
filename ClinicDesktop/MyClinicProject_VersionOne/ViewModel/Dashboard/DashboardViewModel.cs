@@ -217,6 +217,10 @@ namespace MyClinicProject_VersionOne.ViewModel.Dashboard
                     CurrentView = new AppointmentListViewModel();
                     break;
 
+                case "VisitListView":
+                    CurrentView = new VisitListViewModel();
+                    break;
+
                 case "SurgeryListView":
                     CurrentView = new SurgeryListViewModel();
                     break;

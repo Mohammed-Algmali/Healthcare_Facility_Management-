@@ -13,12 +13,7 @@ namespace MyClinicProject_VersionOne.View.PlatformAdmin.UserAndPermissions.RoleA
         {
             InitializeComponent();
 
-            this.DataContext = new CreateRoleViewModel();
         }
 
-        private void txtPatientCreateExit_Click(object sender, RoutedEventArgs e)
-        {
-            this.Close();
-        }
     }
 }

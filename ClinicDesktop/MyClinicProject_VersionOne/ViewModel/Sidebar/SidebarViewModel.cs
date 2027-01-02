@@ -179,13 +179,13 @@ namespace MyClinicProject_VersionOne.ViewModel.Sidebar
                 childrenSpecs: new[]
                 {
                     ("جميع المرضى", "PatientListView", (string?)null),
-                    ("إضافة مريض جديد", "llPatient", null),
+                  /*  ("إضافة مريض جديد", "llPatient", null),*/
                     ("الملفات الطبية", "MedicalRecords", null),
-                    ("تاريخ الزيارات", "PatientVisits", null),
+                    ("تاريخ الزيارات", "VisitListView", null),
                     ("جميع المواعيد", "AppointmentListView", null),
                     ("الامراض المزمنه", "ChronicDiseasesListView", null),
-                    ("الحضور وقوائم الانتظار", "WaitingList", null),
-                    ("إعادة الجدولة والإلغاء", "AppointmentChanges", null)
+                   /* ("الحضور وقوائم الانتظار", "WaitingList", null),
+                    ("إعادة الجدولة والإلغاء", "AppointmentChanges", null)*/
                 }
             );
 

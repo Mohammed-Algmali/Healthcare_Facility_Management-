@@ -85,6 +85,9 @@ global using MyClinicProject_VersionOne.ViewModel;
 global using MyClinicProject_VersionOne.Model.Enums;
 global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Settings.Tabs;
 global using MyClinicProject_VersionOne.View.HealthCareSystem.Settings.Tabs;
+global using MyClinicProject_VersionOne.Model.HealthCareSystem.PatientAndAppointment.MedicalRecords.Visits;
+global using MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Visits;
+global using MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Visit;
 
 
 

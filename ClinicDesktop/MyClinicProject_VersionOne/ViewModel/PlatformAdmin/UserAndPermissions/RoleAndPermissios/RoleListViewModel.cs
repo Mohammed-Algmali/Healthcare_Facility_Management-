@@ -1,17 +1,18 @@
 ﻿
 using System;                                                          // استخدام StringComparison في البحث النصي
-using System.Collections.Generic;                                      // استخدام List لحفظ النسخة الكاملة من الأدوار في الذاكرة
-using System.Collections.ObjectModel;                                  // استخدام ObservableCollection لتحديث DataGrid تلقائياً
-using System.Linq;                                                     // استخدام LINQ لتصفية الأدوار وحساب الإحصائيات
-using System.Threading.Tasks;                                          // دعم الدوال غير المتزامنة async/await
-using System.Windows;
+using System.Collections.Generic;                                      // استخدام List لحفظ النسخة الكاملة من الأدوار
+using System.Collections.ObjectModel;                                  // استخدام ObservableCollection لتحديث DataGrid
+using System.Linq;                                                     // استخدام LINQ للتصفية وحساب الإحصائيات
+using System.Threading.Tasks;                                          // دعم الدوال غير المتزامنة
+using System.Windows;                                                  // التعامل مع نوافذ WPF
+using MyClinicProject_VersionOne.Helpers;                              // استخدام نافذة الإشعارات Toast
 
 namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.RoleAndPermissios
 {
     public class RoleListViewModel : ViewModelBase
     {
         private readonly RoleService _roleService = new();             // خدمة التواصل مع API الأدوار
-        private List<RoleListModel> _allRoles = new();                 // نسخة كاملة في الذاكرة لتسريع البحث المحلي بدون طلبات متكررة
+        private List<RoleListModel> _allRoles = new();                 // نسخة كاملة من الأدوار في الذاكرة
 
         public ObservableCollection<RoleListModel> RolesList { get; } = new(); // قائمة الأدوار المعروضة في DataGrid
 
@@ -33,162 +34,325 @@ namespace MyClinicProject_VersionOne.ViewModel.PlatformAdmin.UserAndPermissions.
         public int ActiveRolesCount
         {
             get => _activeRolesCount;                                  // إرجاع النشطة
-            set { _activeRolesCount = value; OnPropertyChanged(); }    // تحديث النشطة
+            set { _activeRolesCount = value; OnPropertyChanged(); }    // تحديث الإجمالي
         }
 
         private int _inactiveRolesCount;                               // عدد الأدوار الموقفة
         public int InactiveRolesCount
         {
             get => _inactiveRolesCount;                                // إرجاع الموقفة
-            set { _inactiveRolesCount = value; OnPropertyChanged(); }  // تحديث الموقفة
+            set { _inactiveRolesCount = value; OnPropertyChanged(); }  // تحديث الإجمالي
         }
 
         private int _cancelledRolesCount;                              // عدد الأدوار الملغاة
         public int CancelledRolesCount
         {
             get => _cancelledRolesCount;                               // إرجاع الملغاة
-            set { _cancelledRolesCount = value; OnPropertyChanged(); } // تحديث الملغاة
+            set { _cancelledRolesCount = value; OnPropertyChanged(); } // تحديث الإجمالي
         }
 
-        public ObservableCollection<string> LevelFilters { get; } = new() { "كل الأدوار" }; // خيارات فلتر المستوى
-        private string _selectedLevelFilter = "كل الأدوار";            // المستوى المختار حالياً
+        // =====================================================================
+        // فلاتر مستوى الدور وحالته
+        // =====================================================================
+
+        public ObservableCollection<string> LevelFilters { get; } = new() { "كل الأدوار" };
+
+        private string _selectedLevelFilter = "كل الأدوار";
         public string SelectedLevelFilter
         {
-            get => _selectedLevelFilter;                               // إرجاع المستوى المختار
-            set { _selectedLevelFilter = value; OnPropertyChanged(); ApplyFilter(); } // إعادة الفلترة عند التغيير
-        }
-
-        public ObservableCollection<string> StatusFilters { get; } = new() { "كل الحالات", "Active", "Inactive", "Cancelled" }; // خيارات فلتر الحالة
-        private string _selectedStatusFilter = "كل الحالات";          // الحالة المختارة حالياً
-        public string SelectedStatusFilter
-        {
-            get => _selectedStatusFilter;                              // إرجاع الحالة المختارة
-            set { _selectedStatusFilter = value; OnPropertyChanged(); ApplyFilter(); } // إعادة الفلترة عند التغيير
-        }
-
-        private string _searchText = string.Empty;                     // نص البحث المباشر
-        public string SearchText
-        {
-            get => _searchText;                                        // إرجاع نص البحث
+            get => _selectedLevelFilter;
             set
             {
-                _searchText = value;                                   // تحديث نص البحث
-                OnPropertyChanged();                                   // إشعار الواجهة
-                ApplyFilter();                                         // تنفيذ التصفية بمجرد الكتابة
+                _selectedLevelFilter = value;
+                OnPropertyChanged();
+                ApplyFilter();
             }
         }
 
-        private bool _isLoading;                                       // مؤشر حالة التحميل
-        public bool IsLoading
+        public ObservableCollection<string> StatusFilters { get; } =
+            new() { "كل الحالات", "Active", "Inactive", "Cancelled" };
+
+        private string _selectedStatusFilter = "كل الحالات";
+        public string SelectedStatusFilter
         {
-            get => _isLoading;                                         // إرجاع حالة التحميل
-            set { _isLoading = value; OnPropertyChanged(); }           // تحديث حالة التحميل
+            get => _selectedStatusFilter;
+            set
+            {
+                _selectedStatusFilter = value;
+                OnPropertyChanged();
+                ApplyFilter();
+            }
         }
 
-        public RelayCommand RefreshCommand { get; }                      // أمر تحديث القائمة يدوياً
-        public RelayCommand EditRoleCommand { get; }                     // أمر تعديل الدور المحدد
-        public RelayCommand OpenAddRoleCommand { get; }                  // أمر فتح نافذة إضافة دور جديد
+        // =====================================================================
+        // البحث النصي
+        // =====================================================================
+
+        private string _searchText = string.Empty;
+
+        public string SearchText
+        {
+            get => _searchText;
+            set
+            {
+                _searchText = value;
+                OnPropertyChanged();
+                ApplyFilter();
+            }
+        }
+
+        // =====================================================================
+        // حالة تحميل البيانات
+        // =====================================================================
+
+        private bool _isLoading;
+
+        public bool IsLoading
+        {
+            get => _isLoading;
+            set
+            {
+                _isLoading = value;
+                OnPropertyChanged();
+            }
+        }
+
+        // =====================================================================
+        // أوامر الواجهة
+        // =====================================================================
+
+        public RelayCommand RefreshCommand { get; }
+        public RelayCommand EditRoleCommand { get; }
+        public RelayCommand OpenAddRoleCommand { get; }
+
+        // =====================================================================
+        // المشيد
+        // =====================================================================
 
         public RoleListViewModel()
         {
-            RefreshCommand = new RelayCommand(async _ => await LoadRolesAsync()); // ربط زر التحديث بدالة الجلب
+            // أمر تحديث قائمة الأدوار
+            RefreshCommand = new RelayCommand(
+                async _ => await LoadRolesAsync()
+            );
 
-            // أمر فتح نافذة إضافة دور جديد وإضافته للجدول محلياً عند نجاح الحفظ
+            // =================================================================
+            // فتح نافذة إضافة دور جديد
+            // =================================================================
+
             OpenAddRoleCommand = new RelayCommand(_ =>
             {
-                var vm = new CreateRoleViewModel();                    // إنشاء ViewModel الإضافة
-                var win = new CreateRoleView { Owner = Application.Current.MainWindow }; // إنشاء نافذة الإضافة
+                var vm = new CreateRoleViewModel();
 
-                vm.CloseWithSuccess = () => win.DialogResult = true;   // ربط دالة الإغلاق بإرجاع true عند نجاح الحفظ
-                win.DataContext = vm;                                  // إسناد الـ DataContext للنافذة
-
-                if (win.ShowDialog() == true && vm.CreatedRole != null) // عند إغلاق النافذة بنجاح
+                var win = new CreateRoleView
                 {
-                    _allRoles.Insert(0, vm.CreatedRole);               // إدراج الدور الجديد في أول القائمة محلياً بدون طلب السيرفر
-                    UpdateStatistics();                                // إعادة حساب عدادات بطاقات الإحصائيات الأربع
+                    Owner = Application.Current.MainWindow
+                };
 
-                    if (vm.CreatedRole.RoleLevel > 0)                  // إضافة المستوى إلى قائمة الفلتر إذا كان جديداً
+                // ربط إغلاق النافذة بنتيجة نجاح العملية
+                vm.CloseWithSuccess = () => win.DialogResult = true;
+
+                // تعيين ViewModel للنافذة
+                win.DataContext = vm;
+
+                // عرض النافذة وانتظار نتيجة الإغلاق
+                if (win.ShowDialog() == true && vm.CreatedRole != null)
+                {
+                    // إضافة الدور الجديد محلياً إلى بداية القائمة
+                    _allRoles.Insert(0, vm.CreatedRole);
+
+                    // تحديث إحصائيات الأدوار
+                    UpdateStatistics();
+
+                    // إضافة المستوى إلى قائمة الفلترة إذا لم يكن موجوداً
+                    if (vm.CreatedRole.RoleLevel > 0)
                     {
-                        string lvl = $"المستوى {vm.CreatedRole.RoleLevel}";
-                        if (!LevelFilters.Contains(lvl))
-                            LevelFilters.Add(lvl);
+                        string level = $"المستوى {vm.CreatedRole.RoleLevel}";
+
+                        if (!LevelFilters.Contains(level))
+                        {
+                            LevelFilters.Add(level);
+                        }
                     }
 
-                    ApplyFilter();                                     // تحديث الجدول الظاهر في الشاشة فوراً
+                    // تحديث الجدول حسب الفلاتر الحالية
+                    ApplyFilter();
                 }
             });
 
-            // أمر فتح نافذة تعديل الدور عند النقر على زر "تعديل"
-            EditRoleCommand = new RelayCommand(p =>
+            // =================================================================
+            // أمر تعديل الدور
+            // =================================================================
+
+            EditRoleCommand = new RelayCommand(parameter =>
             {
-                if (p is RoleListModel row)                            // التحقق من نوع العنصر الممرر من الصف
+                if (parameter is RoleListModel row)
                 {
-                    // سيتم تفعيله عند إنشاء نافذة EditRoleView بنفس الأسلوب
+                    // سيتم ربط نافذة تعديل الدور عند تنفيذها.
                 }
             });
 
-            _ = LoadRolesAsync();                                      // تحميل جميع الأدوار تلقائياً بمجرد فتح الشاشة
+            // تحميل الأدوار تلقائياً عند فتح الشاشة
+            _ = LoadRolesAsync();
         }
 
+        // =====================================================================
+        // جلب جميع الأدوار من FastAPI
+        // =====================================================================
+
         /// <summary>
-        /// جلب جميع الأدوار من FastAPI وتحديث الجدول
+        /// جلب الأدوار المسجلة في النظام وتحديث الجدول والإحصائيات.
         /// </summary>
         public async Task LoadRolesAsync()
         {
-            IsLoading = true;                                          // تفعيل مؤشر التحميل
-            var (ok, data, error) = await _roleService.GetAllRolesAsync(); // طلب جميع الأدوار من السيرفر
-            if (ok && data != null)
-            {
-                _allRoles = data;                                      // حفظ القائمة الكاملة في الذاكرة
+            IsLoading = true;
 
-                LevelFilters.Clear();                                  // تفريغ قائمة فلتر المستويات القديمة
-                LevelFilters.Add("كل الأدوار");                        // إضافة الخيار الافتراضي
-                foreach (var lvl in data.Where(r => r.RoleLevel > 0).Select(r => $"المستوى {r.RoleLevel}").Distinct())
+            try
+            {
+                // طلب جميع الأدوار من الخادم
+                var (ok, data, error) =
+                    await _roleService.GetAllRolesAsync();
+
+                if (ok && data != null)
                 {
-                    LevelFilters.Add(lvl);                             // استخراج المستويات بدون تكرار وإضافتها للفلتر
-                }
+                    // حفظ القائمة الكاملة في الذاكرة
+                    _allRoles = data;
 
-                SelectedLevelFilter = "كل الأدوار";                    // تحديد الخيار الافتراضي
-                UpdateStatistics();                                    // تحديث عدادات البطاقات الأربع
-                ApplyFilter();                                         // عرض جميع الأدوار وتطبيق الفلترة
+                    // تفريغ فلاتر المستويات السابقة
+                    LevelFilters.Clear();
+
+                    // إضافة الخيار الافتراضي
+                    LevelFilters.Add("كل الأدوار");
+
+                    // استخراج المستويات بدون تكرار
+                    foreach (var level in data
+                        .Where(r => r.RoleLevel > 0)
+                        .Select(r => $"المستوى {r.RoleLevel}")
+                        .Distinct())
+                    {
+                        LevelFilters.Add(level);
+                    }
+
+                    // إعادة تحديد الفلتر الافتراضي
+                    SelectedLevelFilter = "كل الأدوار";
+
+                    // تحديث إحصائيات الأدوار
+                    UpdateStatistics();
+
+                    // تحديث الجدول
+                    ApplyFilter();
+                }
+                else
+                {
+                    // عرض الخطأ باستخدام إشعار النظام بدلاً من MessageBox
+                    ToastNotificationWindow.ShowToast(
+                        string.IsNullOrWhiteSpace(error)
+                            ? "تعذر تحميل قائمة الأدوار."
+                            : $"تعذر تحميل الأدوار: {error}",
+                        true
+                    );
+                }
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show($"تعذر تحميل الأدوار:\n{error}", "خطأ", MessageBoxButton.OK, MessageBoxImage.Error); // عرض الخطأ إن وجد
+                // معالجة أخطاء الاتصال أو التنفيذ
+                ToastNotificationWindow.ShowToast(
+                    $"حدث خطأ أثناء تحميل الأدوار: {ex.Message}",
+                    true
+                );
             }
-            IsLoading = false;                                         // إيقاف مؤشر التحميل
+            finally
+            {
+                // إيقاف مؤشر التحميل في جميع الحالات
+                IsLoading = false;
+            }
         }
 
+        // =====================================================================
+        // حساب وتحديث إحصائيات الأدوار
+        // =====================================================================
+
         /// <summary>
-        /// حساب وتحديث عدادات بطاقات الإحصائيات الأربع
+        /// حساب إجمالي الأدوار والنشطة والموقفة والملغاة.
         /// </summary>
         private void UpdateStatistics()
         {
-            TotalRolesCount = _allRoles.Count;                         // إجمالي الأدوار
-            ActiveRolesCount = _allRoles.Count(r => string.IsNullOrEmpty(r.RoleStatus) || string.Equals(r.RoleStatus, "Active", StringComparison.OrdinalIgnoreCase)); // النشطة
-            InactiveRolesCount = _allRoles.Count(r => string.Equals(r.RoleStatus, "Inactive", StringComparison.OrdinalIgnoreCase)); // الموقفة
-            CancelledRolesCount = _allRoles.Count(r => string.Equals(r.RoleStatus, "Cancelled", StringComparison.OrdinalIgnoreCase)); // الملغاة
+            TotalRolesCount = _allRoles.Count;
+
+            ActiveRolesCount = _allRoles.Count(r =>
+                string.IsNullOrEmpty(r.RoleStatus) ||
+                string.Equals(
+                    r.RoleStatus,
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+            InactiveRolesCount = _allRoles.Count(r =>
+                string.Equals(
+                    r.RoleStatus,
+                    "Inactive",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
+
+            CancelledRolesCount = _allRoles.Count(r =>
+                string.Equals(
+                    r.RoleStatus,
+                    "Cancelled",
+                    StringComparison.OrdinalIgnoreCase
+                )
+            );
         }
 
+        // =====================================================================
+        // تصفية الأدوار محلياً
+        // =====================================================================
+
         /// <summary>
-        /// تصفية الأدوار محلياً حسب الاسم أو الوصف أو المستوى أو الحالة
+        /// تصفية الأدوار حسب الاسم والوصف والمستوى والحالة.
         /// </summary>
         private void ApplyFilter()
         {
-            RolesList.Clear();                                         // تفريغ الجدول قبل إعادة التعبئة
+            // تفريغ الجدول قبل إعادة التعبئة
+            RolesList.Clear();
 
             var filtered = _allRoles.Where(r =>
-                (string.IsNullOrWhiteSpace(SearchText) ||               // الشرط الأول: البحث بالاسم أو الوصف
-                 (r.RoleName?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false) ||
-                 (r.RoleDescription?.Contains(SearchText, StringComparison.OrdinalIgnoreCase) ?? false)) &&
-                (string.IsNullOrEmpty(SelectedLevelFilter) || SelectedLevelFilter == "كل الأدوار" || // الشرط الثاني: فلتر المستوى
-                 $"المستوى {r.RoleLevel}" == SelectedLevelFilter) &&
-                (string.IsNullOrEmpty(SelectedStatusFilter) || SelectedStatusFilter == "كل الحالات" || // الشرط الثالث: فلتر الحالة
-                 string.Equals(r.RoleStatus ?? "Active", SelectedStatusFilter, StringComparison.OrdinalIgnoreCase)));
 
+                // البحث بالاسم أو الوصف
+                (string.IsNullOrWhiteSpace(SearchText) ||
+                 (r.RoleName?.Contains(
+                     SearchText,
+                     StringComparison.OrdinalIgnoreCase
+                 ) ?? false) ||
+                 (r.RoleDescription?.Contains(
+                     SearchText,
+                     StringComparison.OrdinalIgnoreCase
+                 ) ?? false))
+
+                &&
+
+                // فلترة مستوى الدور
+                (string.IsNullOrEmpty(SelectedLevelFilter) ||
+                 SelectedLevelFilter == "كل الأدوار" ||
+                 $"المستوى {r.RoleLevel}" == SelectedLevelFilter)
+
+                &&
+
+                // فلترة حالة الدور
+                (string.IsNullOrEmpty(SelectedStatusFilter) ||
+                 SelectedStatusFilter == "كل الحالات" ||
+                 string.Equals(
+                     r.RoleStatus ?? "Active",
+                     SelectedStatusFilter,
+                     StringComparison.OrdinalIgnoreCase
+                 ))
+            );
+
+            // إضافة النتائج المطابقة إلى الجدول
             foreach (var item in filtered)
             {
-                RolesList.Add(item);                                   // إضافة العناصر المطابقة للجدول
+                RolesList.Add(item);
             }
         }
     }

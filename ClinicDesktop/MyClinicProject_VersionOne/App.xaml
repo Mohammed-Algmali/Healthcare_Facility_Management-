@@ -60,6 +60,9 @@
               xmlns:setview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.Settings"
              xmlns:setvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.Settings"
              
+             xmlns:visview="clr-namespace:MyClinicProject_VersionOne.View.HealthCareSystem.PatientAndAppointments.Visit"
+             xmlns:visvms="clr-namespace:MyClinicProject_VersionOne.ViewModel.HealthCareSystem.PatientAndAppointment.MedicalRecords.Visits"
+             
              
              StartupUri="View/Authentication/LoginView.xaml">
     <!--StartupUri="View/Authentication/LoginView.xaml"-->
@@ -174,6 +177,10 @@
 
             <DataTemplate DataType="{x:Type labvms:LabOrdersTabViewModel}">
                 <labview:LabOrderTabView/>
+            </DataTemplate>
+
+            <DataTemplate DataType="{x:Type visvms:VisitListViewModel}">
+                <visview:VisitListView/>
             </DataTemplate>
 
 

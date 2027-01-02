@@ -11,46 +11,228 @@ from app.modules.medical_records.Enums import (
 )
 
 
+from datetime import datetime
+from typing import Optional, Literal
+
+from pydantic import Field, field_validator
+
+from app.core.BaseSchema import BaseSchema, BaseResponseSchema
+from app.core.Validators import ClinicValidators
+
+
 # ==============================================================================
-# 1. مخططات الأدوار (Roles)
+# 1. مخطط إسناد صلاحية واحدة إلى دور
+# ==============================================================================
+
+class RolePermissionCreate(BaseSchema):
+    """
+    بيانات إسناد صلاحية واحدة إلى دور.
+
+    PermissionId:
+        معرف الصلاحية في tbPermissions.
+
+    DataScope:
+        نطاق البيانات الخاص بصلاحيات ACTION.
+        يكون null بالنسبة إلى PAGE و FIELD.
+    """
+
+    PermissionId: int = Field(
+        ...,
+        gt=0,
+        description="المعرف الفريد للصلاحية"
+    )
+
+    DataScope: Optional[Literal["ALL", "ASSIGNED"]] = Field(
+        default=None,
+        description="نطاق البيانات المسموح به"
+    )
+
+
+# ==============================================================================
+# 2. مخطط أساسي مشترك للأدوار
 # ==============================================================================
 
 class RoleBase(BaseSchema):
-    RoleName: ClinicValidators.required_text(2, 100, "اسم الدور")
-    RoleDescription: ClinicValidators.optional_text(max_len=255, field_name="وصف الدور") = None
-    RoleLevel: ClinicValidators.int_range(1, 10, required=False, field_name="مستوى الدور") = 1
 
+    RoleName: ClinicValidators.required_text(
+        2,
+        100,
+        "اسم الدور"
+    )
+
+    RoleDescription: ClinicValidators.optional_text(
+        max_len=255,
+        field_name="وصف الدور"
+    ) = None
+
+    RoleLevel: ClinicValidators.int_range(
+        1,
+        10,
+        required=False,
+        field_name="مستوى الدور"
+    ) = 1
+
+
+# ==============================================================================
+# 3. مخطط إنشاء دور جديد
+# ==============================================================================
 
 class RoleCreate(RoleBase):
-    """البيانات المطلوبة عند إرسال طلب إنشاء دور جديد من الشاشة"""
-    pass
+    """
+    إنشاء دور جديد مع الصلاحيات المحددة له.
+    """
 
+    RolePermissions: list[RolePermissionCreate] = Field(
+        default_factory=list,
+        description="الصلاحيات التي سيتم إسنادها إلى الدور"
+    )
+
+    @field_validator("RolePermissions")
+    @classmethod
+    def validate_unique_permissions(
+        cls,
+        permissions: list[RolePermissionCreate]
+    ):
+        """منع تكرار الصلاحية نفسها."""
+
+        permission_ids = [
+            permission.PermissionId
+            for permission in permissions
+        ]
+
+        if len(permission_ids) != len(set(permission_ids)):
+            raise ValueError(
+                "لا يمكن إسناد الصلاحية نفسها إلى الدور أكثر من مرة."
+            )
+
+        return permissions
+
+
+# ==============================================================================
+# 4. مخطط تحديث دور موجود
+# ==============================================================================
 
 class RoleUpdate(BaseSchema):
-    """البيانات القابلة للتعديل في الدور (جميع الحقول اختيارية)"""
-    RoleName: ClinicValidators.optional_text(max_len=100, min_len=2, field_name="اسم الدور") = None
-    RoleDescription: ClinicValidators.optional_text(max_len=255, field_name="وصف الدور") = None
-    RoleStatus: ClinicValidators.optional_text(max_len=50, field_name="حالة الدور") = None
-    RoleLevel: ClinicValidators.int_range(1, 10, required=False, field_name="مستوى الدور") = None
+    """
+    تحديث بيانات دور موجود وصلاحياته.
+
+    RolePermissions:
+        None:
+            عدم تغيير الإسنادات الحالية.
+
+        []:
+            إلغاء جميع إسنادات الصلاحيات.
+
+        قائمة تحتوي على صلاحيات:
+            استبدال الإسنادات الحالية بالقائمة الجديدة.
+    """
+
+    RoleName: ClinicValidators.optional_text(
+        max_len=100,
+        min_len=2,
+        field_name="اسم الدور"
+    ) = None
+
+    RoleDescription: ClinicValidators.optional_text(
+        max_len=255,
+        field_name="وصف الدور"
+    ) = None
+
+    RoleStatus: ClinicValidators.optional_text(
+        max_len=50,
+        field_name="حالة الدور"
+    ) = None
+
+    RoleLevel: ClinicValidators.int_range(
+        1,
+        10,
+        required=False,
+        field_name="مستوى الدور"
+    ) = None
+
+    # None تعني عدم تغيير الصلاحيات الحالية.
+    # [] تعني إزالة جميع الصلاحيات المسندة.
+    RolePermissions: Optional[list[RolePermissionCreate]] = Field(
+        default=None,
+        description="الصلاحيات الجديدة للدور عند الرغبة في تحديثها"
+    )
+
+    @field_validator("RolePermissions")
+    @classmethod
+    def validate_unique_permissions(
+        cls,
+        permissions: Optional[list[RolePermissionCreate]]
+    ):
+        """منع تكرار معرف الصلاحية في طلب التحديث."""
+
+        if permissions is None:
+            return None
+
+        permission_ids = [
+            permission.PermissionId
+            for permission in permissions
+        ]
+
+        if len(permission_ids) != len(set(permission_ids)):
+            raise ValueError(
+                "لا يمكن إسناد الصلاحية نفسها إلى الدور أكثر من مرة."
+            )
+
+        return permissions
 
 
+# ==============================================================================
+# 5. مخطط بيانات الصلاحية عند عرض تفاصيل الدور
+# ==============================================================================
 
+class RolePermissionResponse(BaseResponseSchema):
+    """
+    بيانات الصلاحية المسندة إلى الدور عند جلب تفاصيله.
+    """
+
+    PermissionId: int
+
+    DataScope: Optional[Literal["ALL", "ASSIGNED"]] = None
+
+
+# ==============================================================================
+# 6. مخطط استجابة الأدوار
+# ==============================================================================
 
 class RoleResponse(BaseResponseSchema):
-    """البيانات التي يعيدها السيرفر للواجهة بعد نجاح الحفظ أو جلب الأدوار."""
+    """
+    البيانات الأساسية للدور، وتستخدم في قائمة الأدوار.
+    """
+
     RoleId: int
+    FacilityId: int
+
     RoleName: str
+
     RoleDescription: Optional[str] = None
-    RoleLevel: Optional[int] = 1
+
+    RoleLevel: Optional[int] = None
+
     RoleStatus: str = "Active"
+
     RoleCreatedAt: datetime
 
 
+# ==============================================================================
+# 7. مخطط استجابة تفاصيل الدور مع صلاحياته
+# ==============================================================================
 
+class RoleDetailResponse(RoleResponse):
+    """
+    بيانات الدور كاملة مع الصلاحيات المسندة إليه.
 
+    يستخدم عند فتح نافذة تعديل الدور
+    لتحديد الصلاحيات الحالية وإظهار نطاقاتها.
+    """
 
-
-
+    RolePermissions: list[RolePermissionResponse] = Field(
+        default_factory=list
+    )
 
 
 
@@ -146,6 +328,37 @@ class UserResponse(BaseResponseSchema):
     birth_date: Optional[date] = None
     UserAddress: Optional[str] = None
     CreatedAt: datetime
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 # ==============================================================================
