@@ -35,7 +35,7 @@ The repository is structured into two main components:
 
 
 
-## 👥 Contributors & Development Team
+### 👥 Contributors & Development Team
 
 This project was collaboratively developed by:
 * **Mohammed Al-Jamali** ([@Mohammed-Algmali](https://github.com/Mohammed-Algmali))
