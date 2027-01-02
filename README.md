@@ -39,9 +39,9 @@ The repository is structured into two main components:
 
 This project was collaboratively developed by:
 * **Mohammed Al-Jamali** ([@Mohammed-Algmali](https://github.com/Mohammed-Algmali))
-* **Amjed Tariq** ([@Amjedtariq](https://github.com))
-* **Wesam Khalil** ([@wesamKhalil-w](https://github.com))
-* **Hamza Al-Horaiby** ([@HamzaAl-horaiby](https://github.com))
+* **Amjed Tariq** ([@Amjedtariq](https://github.com/Amjedtariq))
+* **Wesam Khalil** ([@wesamKhalil-w](https://github.com/wesamKhalil-w))
+* **Hamza Al-Horaiby** ([@HamzaAl-horaiby](https://github.com/HamzaAl-horaiby))
 
 
 
